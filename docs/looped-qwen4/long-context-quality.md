@@ -45,3 +45,22 @@ whole-response JSON requirement. Every request accounted for 65,408 input
 tokens including prefix hits, with 128 tokens reserved for generation.
 Seven text responses reached the output limit and nine ended naturally.
 All 20 requests received API responses.
+
+## Stock model at 128K
+
+All 20 requests used 130,944 input tokens, including cached tokens. Four
+cases were evaluated per workload. The diagnostic column checks the first
+JSON object at the start of the text after an optional Markdown opening
+fence. It permits trailing explanations and leaves the strict score intact.
+
+| Workload | Strict passes | Correct first object | Reached 128 output tokens |
+| --- | ---: | ---: | ---: |
+| Value lookup | 0/4 | 4/4 | 0/4 |
+| Cross-file dependency | 0/4 | 4/4 | 4/4 |
+| Multi-hop calculation | 0/4 | 2/4 | 4/4 |
+| Release selection | 0/4 | 4/4 | 0/4 |
+| Tool calls | 4/4 | Inapplicable | 0/4 |
+
+All 60 T=1 records across the three contexts matched the complete case
+manifest and expected input counts. The raw JSONL SHA-256 is
+`7f625f4ca6166ad85be0f78d94d1f3ec4515173a1633b7a46291e8f0a2d25964`.
