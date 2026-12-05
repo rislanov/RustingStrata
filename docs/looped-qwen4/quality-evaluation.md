@@ -93,3 +93,37 @@ rounds were supplied and whether later attempts fit the matched budget.
 This harness covers executable coding tasks only. Agentic coding, long-context
 retrieval, tool calling, full token accounting, and a quality conclusion remain
 outstanding.
+
+## Agentic repository tasks
+
+`tools/looped_qwen4/agentic_eval.py` contains 20 synthetic, deterministic
+repository tasks. Eight ask for arithmetic bug diagnosis and repair, four
+require coordinated contract and client changes, four ask for tests that kill
+known mutants, and four review purpose-built least-privilege configurations.
+Each task supplies a fresh in-memory repository. The tool interface only lists,
+reads, and edits existing virtual files and submits the result. It exposes no
+shell or host file access. Arithmetic grading uses a restricted AST interpreter
+with integer addition, subtraction, and multiplication. No generated code is
+executed. Interface and security checks compare JSON values. Test-generation
+checks validate each case against a fixed function and require a mutant to be
+killed. These fixtures are small and do not replace real repository tasks.
+
+Run the built-in fixture checks and, with an isolated model instance for each
+mode, collect sessions with the same configuration files used above.
+
+```powershell
+python tools/looped_qwen4/agentic_eval.py --self-test
+python tools/looped_qwen4/agentic_eval.py --url http://127.0.0.1:8080 --config "$out\t1-config.json" --output $out
+python tools/looped_qwen4/agentic_eval.py --url http://127.0.0.1:8080 --config "$out\t2-config.json" --output $out
+python tools/looped_qwen4/agentic_eval.py --url http://127.0.0.1:8080 --config "$out\t3-config.json" --output $out
+```
+
+Each record preserves task and initial-file hashes, model messages, final
+virtual files, tool call and failure counts, usage returned by the API, elapsed
+wall time, submission status, and outcome. Manifests record model and adapter
+provenance, generation settings, tool-turn budget, and suite hash. Compare
+manifests and task hashes before interpreting paired results. Each task gets a
+separate message history. Capture server startup configuration and ensure the
+model instance is isolated from other users and sessions. The fixture
+self-check and mock tool-call sessions passed. No model has been evaluated on
+these tasks, and no agentic quality result is claimed.
