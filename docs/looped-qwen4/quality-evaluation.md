@@ -189,6 +189,13 @@ cycle with unsuccessful model responses from an interrupted run.
 
 Fixed-cycle mode also issues a follow-up with an identical assistant history in every arm. It uses the exact marker as the preceding assistant response. The `fixed_history_tool` record captures the input count, output blocks, stop reason and exact-argument result separately from the natural conversation.
 
+In one completed F16 cycle per depth, T=1 missed the recall marker and
+T=2 returned it. Both produced the expected natural-history and fixed-history
+tool calls, finished the long-generation check, and returned each client's
+own marker in all four isolation probes. Cycle duration was 351 seconds
+for T=1 and 509 seconds for T=2. One cycle per depth does not establish a
+reliability rate. [Cycle results and trace hashes](results/matched-tool-cycle.json)
+
 ### Arithmetic grader limitation
 
 During the first T=1 agentic run, the predeclared grader accepted 18 of 20
