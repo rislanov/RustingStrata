@@ -1,0 +1,72 @@
+{
+  "config": {
+    "mode": "T1",
+    "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+    "engine_sha256": "12e64d1919541b5cc3ab90a42484b19ff9429398030e562aa22eb9b14a72f923",
+    "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+    "model_sha256": [
+      "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76",
+      "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    ],
+    "adapter_revision": null,
+    "adapter_sha256": null,
+    "chat_template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+    "model_name": "qwen4-35b-a3b",
+    "max_tokens": 1024,
+    "ctx": 131072,
+    "kv": "f16",
+    "mtp": 0,
+    "threads": 6,
+    "gpu": "RTX 4070 Ti 12 GB",
+    "cpu": "Intel Core i5-14600KF",
+    "driver": "616.56",
+    "nvrtc": "13.1",
+    "backend": "cuda",
+    "chunk": 4096,
+    "prefill_cpu": true,
+    "vram_margin_mib": 512,
+    "parallel": 1,
+    "arena": true,
+    "default_reasoning_effort": "none",
+    "os": "Windows 11 Home 10.0.26300",
+    "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
+  },
+  "runs": [
+    {
+      "run": "agentic",
+      "records_sha256": "e393fcb2406558ddaaae63f87d8e21d1158724f4362364fc5a36e4b86bb3785e",
+      "tasks": 20,
+      "passed": 18,
+      "unsuccessful": [
+        "repair_offset",
+        "security_storage"
+      ],
+      "elapsed_seconds": 112.36477109996486,
+      "tool_calls": 101
+    },
+    {
+      "run": "agentic-t1-retry-1",
+      "records_sha256": "a587fa9555cdbdb417b3670186a0c096ddf13dfe5d9391ccde9ad8f93c61ede0",
+      "tasks": 20,
+      "passed": 17,
+      "unsuccessful": [
+        "repair_remainder",
+        "repair_offset",
+        "security_storage"
+      ],
+      "elapsed_seconds": 109.57670250003866,
+      "tool_calls": 107
+    },
+    {
+      "run": "agentic-t1-retry-2",
+      "records_sha256": "8f2e7abefb722e0b5b10cbf409f2f2bdbc91562a91a6a5b4521fbf31991f2d03",
+      "tasks": 20,
+      "passed": 19,
+      "unsuccessful": [
+        "repair_offset"
+      ],
+      "elapsed_seconds": 103.50604020002356,
+      "tool_calls": 103
+    }
+  ]
+}
