@@ -24,4 +24,15 @@ python tools/looped_qwen4/context_eval.py compare-kv D:/eval/context/results/T3.
 
 Scoring requires a valid JSON object with exactly the expected keys and typed values, or a single correctly named tool call with all expected arguments. The harness saves the complete server responses, request hashes, elapsed time and usage. Infrastructure errors count as unsuccessful attempts and are reported separately. Each paired summary includes the sample count, accuracy, difference from T=1, a task-resampled 95% percentile interval, output tokens, tool calls and successful tasks per hour. With four cases per workload and context, the individual intervals are exploratory. Results at different context lengths share task identities and should be analyzed separately.
 
-Three offline unit tests passed. They exercised calibration at all three target sizes with a deterministic mock counter, oracle grading for each task type, paired reporting and rejection of incomplete results. No GGUF inference or measured long-context quality results were available for this report.
+Three offline unit tests passed. They exercised calibration at all three target sizes with a deterministic mock counter, oracle grading for each task type, paired reporting and rejection of incomplete results.
+
+## Stock model at 32K
+
+With the pinned UD-Q4_K_M GGUF, F16 KV and the 128-token output budget,
+T=1 passed 3 of 20 strict checks. All three successes were tool calls
+(3 of 4). All 16 text responses failed whole-response JSON parsing.
+Eight returned the correct object inside a Markdown fence. Seven more
+began with a fenced object containing the correct value and then added
+explanations. One trace response lacked a complete object. All 20
+requests received API responses. These diagnostics preserve the strict
+score. Paired results at the other depths are pending.
