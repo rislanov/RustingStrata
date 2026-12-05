@@ -68,8 +68,10 @@ def soak(args):
         def record(phase, **data):
             live = read("/api/stats")
             mem = psutil.virtual_memory()
+            process_memory = process.memory_info()
             log.write(json.dumps(dict(phase=phase, elapsed=time.monotonic()-started, sequence=sequence,
-                                      rss=process.memory_info().rss, system_used=mem.used, vram=live["vram"],
+                                      rss=process_memory.rss, private_bytes=getattr(process_memory, "private", None),
+                                      system_used=mem.used, vram=live["vram"],
                                       experts=live["experts"], cached=live["cached_tokens"], **data)) + "\n")
 
         def check_overlapping_requests():

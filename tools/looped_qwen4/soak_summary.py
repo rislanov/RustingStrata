@@ -28,7 +28,8 @@ def summarize(path):
                            tool_output_tokens=tool.get("output_tokens"), sequence=sequence, input_tokens=phases["recall"]["tokens"],
                            recall=phases["recall"]["passed"], tool=phases["tool"]["passed"],
                            prefix_hit=phases["tool"]["cache_hit"], erased=reset["erased"],
-                           cleanup_seconds=reset["cleanup_seconds"], rss_after_reset_bytes=reset["rss"]))
+                           cleanup_seconds=reset["cleanup_seconds"], rss_after_reset_bytes=reset["rss"],
+                           private_after_reset_bytes=reset.get("private_bytes")))
     last = rows[-1]
     finished = last["phase"] == "finished"
     if finished and last["cycles"] != len(cycles):
