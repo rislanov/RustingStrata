@@ -32,6 +32,21 @@ fn checkpoint_and_reset_reproduce_logits_at_each_depth() -> anyhow::Result<()> {
         engine.reset()?;
         assert_eq!(engine.prefill(&ids)?, first, "T={depth} reset");
         assert_eq!(engine.step(1234)?, continuation, "T={depth} decode");
+        engine.reset()?;
+        engine.prefill(&ids[..16])?;
+        assert_eq!(engine.prefill(&ids[16..])?, first, "T={depth} split prefill");
+        assert_eq!(engine.step(1234)?, continuation, "T={depth} split decode");
+
+        engine.reset()?;
+        let (cold, reused) = engine.prefill_cached(&ids, 16, 32)?;
+        assert_eq!(reused, 0, "T={depth} cold cache");
+        assert_eq!(cold, first, "T={depth} cold logits");
+        let mut branch = ids.clone();
+        branch[38] += 1;
+        let (warm, reused) = engine.prefill_cached(&branch, 16, 32)?;
+        assert_eq!(reused, 32, "T={depth} shared prefix");
+        engine.reset()?;
+        assert_eq!(engine.prefill(&branch)?, warm, "T={depth} branch logits");
     }
     Ok(())
 }
