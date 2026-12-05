@@ -188,3 +188,15 @@ returns a nonzero status. A final `finished` event distinguishes a completed
 cycle with unsuccessful model responses from an interrupted run.
 
 Fixed-cycle mode also issues a follow-up with an identical assistant history in every arm. It uses the exact marker as the preceding assistant response. The `fixed_history_tool` record captures the input count, output blocks, stop reason and exact-argument result separately from the natural conversation.
+
+### Arithmetic grader limitation
+
+During the first T=1 agentic run, the predeclared grader accepted 18 of 20
+submissions. On `repair_offset`, the model read and submitted the required
+file with the requested signature and the expression `coordinate + offset`.
+It also included a function docstring. The grader requires a single return
+statement in the function body and rejected this correct implementation.
+Keep the original score for paired comparisons and identify docstring-only
+rejections separately in every arm. On `security_storage`, T=1 stopped
+issuing tool calls before submission. The latter failure is independent of
+the arithmetic grader.
