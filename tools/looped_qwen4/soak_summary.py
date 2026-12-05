@@ -35,6 +35,10 @@ def summarize(path):
     if finished and last["cycles"] != len(cycles):
         raise ValueError("cycle count differs from terminal record")
     return dict(finished=finished, observed_seconds=last["elapsed"], completed_cycles=cycles,
+                concurrent_clients=[dict(sequence=r["sequence"], clients=len(r["results"]),
+                                         recalled=sum(c["recalled"] for c in r["results"]),
+                                         foreign_markers=sum(c["foreign_marker"] for c in r["results"]))
+                                    for r in rows if r["phase"] == "concurrent_clients"],
                 fixed_history_tools=[dict(sequence=r["sequence"], input_tokens=r["input_tokens"],
                                           passed=r["passed"], stop_reason=r["stop_reason"])
                                      for r in rows if r["phase"] == "fixed_history_tool"],
