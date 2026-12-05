@@ -132,6 +132,17 @@ def soak(args):
                 failures += int(emitted < 128)
                 record("long_generation", input_tokens=review_input, output_tokens=emitted,
                        stop_reason=reply.get("stop_reason"), passed=emitted >= 128)
+            if args.cycles is not None:
+                fixed_history = first["messages"] + [{"role": "assistant", "content": marker}]
+                fixed = message("Call record_marker with that marker.", fixed_history)
+                fixed["tools"] = first["tools"]
+                fixed_input = read("/v1/messages/count_tokens", fixed)["input_tokens"]
+                reply = read("/v1/messages", fixed)
+                correct = any(block.get("name") == "record_marker" and block.get("input") == {"marker": marker}
+                              for block in reply["content"] if block["type"] == "tool_use")
+                failures += int(not correct)
+                record("fixed_history_tool", input_tokens=fixed_input, passed=correct,
+                       stop_reason=reply.get("stop_reason"), response=reply["content"])
             stream = message("Write a detailed review of the build history.", history)
             stream.update(stream=True, max_tokens=256)
             with request("/v1/messages", stream) as response:

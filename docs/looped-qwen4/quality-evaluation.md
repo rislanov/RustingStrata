@@ -182,3 +182,5 @@ can differ between depths. Compare the recorded token counts, stop reasons
 in the server log, prefix hits, tool names and arguments. A failed check
 returns a nonzero status. A final `finished` event distinguishes a completed
 cycle with unsuccessful model responses from an interrupted run.
+
+Fixed-cycle mode also issues a follow-up with an identical assistant history in every arm. It uses the exact marker as the preceding assistant response. The `fixed_history_tool` record captures the input count, output blocks, stop reason and exact-argument result separately from the natural conversation.
