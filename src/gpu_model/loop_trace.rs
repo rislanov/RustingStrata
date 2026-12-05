@@ -1,4 +1,5 @@
 use super::{Adapter, GpuModel, Model};
+use super::{Ffn, Layer, LoopState, Mixer};
 use anyhow::{Context, Result, ensure};
 use std::{
     env, fs,
@@ -14,6 +15,113 @@ pub(super) fn write(dir: &Path, label: &str, values: &[f32]) -> Result<()> {
     let bytes: Vec<u8> = values.iter().flat_map(|x| x.to_le_bytes()).collect();
     fs::File::create_new(dir.join(format!("{label}.f32")))?.write_all(&bytes)?;
     Ok(())
+}
+
+fn core_allocations(layer: &Layer) -> (Vec<u64>, Vec<u64>, Option<u64>) {
+    let mut weights = Vec::new();
+    for h in layer.hc.as_ref().expect("Qwen4 hyper-connections") {
+        weights.extend([h.norm.ptr, h.down.ptr, h.up.ptr]);
+        weights.extend(h.inject.iter().map(|t| t.ptr));
+    }
+    let Ffn::Moe {
+        router,
+        shared: Some(shared),
+    } = &layer.ffn
+    else {
+        panic!("expected Qwen4 MoE")
+    };
+    weights.extend([router.ptr, shared.gate.ptr, shared.up.ptr, shared.down.ptr]);
+    weights.extend(shared.gate_inp.iter().map(|t| t.ptr));
+    match &layer.mixer {
+        Mixer::Attn {
+            q,
+            k,
+            v,
+            qn,
+            kn,
+            o,
+            kc,
+            vc,
+            qsa: Some(idx),
+            ..
+        } => {
+            weights.extend([
+                q.ptr, k.ptr, v.ptr, qn.ptr, kn.ptr, o.ptr, idx.kp.ptr, idx.qp.ptr, idx.kn.ptr,
+                idx.qn.ptr,
+            ]);
+            (
+                weights,
+                vec![kc[0].addr(), vc[0].addr(), idx.pool[0].addr()],
+                Some(idx.ring),
+            )
+        }
+        Mixer::Delta {
+            qkv,
+            gate,
+            beta,
+            alpha,
+            dt_bias,
+            a,
+            conv_w,
+            norm,
+            out,
+            conv,
+            s,
+            ..
+        } => {
+            weights.extend([
+                qkv.ptr,
+                gate.ptr,
+                beta.ptr,
+                alpha.ptr,
+                dt_bias.ptr,
+                a.ptr,
+                conv_w.ptr,
+                norm.ptr,
+                out.ptr,
+            ]);
+            (weights, vec![conv[0].addr(), s[0].addr()], None)
+        }
+        _ => panic!("expected DeltaNet or QSA"),
+    }
+}
+
+fn check_ownership(engine: &GpuModel, depth: usize) {
+    let mut states = std::collections::HashSet::new();
+    let mut rings = std::collections::HashSet::new();
+    for logical in 12..12 + 16 * depth {
+        let (physical, pass) = LoopState::visit(depth, logical);
+        let (weights, mutable, ring) = core_allocations(&engine.layers[logical]);
+        if pass > 0 {
+            assert_eq!(
+                weights,
+                core_allocations(&engine.layers[physical]).0,
+                "duplicated layer {physical} weights at pass {pass}"
+            );
+        }
+        assert!(
+            mutable.into_iter().all(|ptr| states.insert(ptr)),
+            "aliased state at {logical}"
+        );
+        if let Some(offset) = ring {
+            assert!(rings.insert(offset), "aliased QSA ring offset at {logical}");
+        }
+    }
+    if let Some(memory) = engine.loop_memory() {
+        let attn = (10 + 4 * (depth - 1)) as u64;
+        let delta = (30 + 12 * (depth - 1)) as u64;
+        assert_eq!(
+            memory["kv_bytes"].as_u64(),
+            Some(attn * 1024 * 2 * 2 * 256 * 2)
+        );
+        assert_eq!(
+            memory["gdn_bytes"].as_u64(),
+            Some(delta * 32 * 128 * 128 * 4)
+        );
+        assert_eq!(memory["conv_bytes"].as_u64(), Some(delta * 3 * 8192 * 4));
+    } else {
+        assert_eq!(depth, 1);
+    }
 }
 
 #[test]
@@ -43,6 +151,7 @@ fn export_loop_trace() -> Result<()> {
     };
     engine.short = 0;
     engine.adapt_every = 0;
+    check_ownership(&engine, depth);
     fs::create_dir(&out).context("use a new trace directory")?;
     let logits = engine.prefill(&ids)?;
     write(&out, "logits", &logits)?;
