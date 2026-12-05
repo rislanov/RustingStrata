@@ -46,6 +46,15 @@ def main():
     base = Qwen4MoeForConditionalGeneration.from_pretrained(
         args.base, local_files_only=True, trust_remote_code=False, torch_dtype=torch.bfloat16
     ).to(args.device).eval()
+    # Transformers 5.26 expresses the QSA budget in tokens. The pinned reference
+    # consumes the corresponding number of whole compression groups.
+    for layer in base.model.language_model.layers:
+        if hasattr(layer, "self_attn"):
+            indexer = layer.self_attn.indexer
+            blocks, remainder = divmod(indexer.token_budget, indexer.compress_ratio)
+            if remainder or blocks != 512 or getattr(indexer, "block_topk", blocks) != blocks:
+                parser.error("incompatible Qwen4 QSA compression or token budget")
+            indexer.block_topk = blocks
     model = LoopedQwen4Exp.from_checkpoint(base, args.checkpoint).eval()
     if (model.loop_cfg.core_start, model.loop_cfg.core_end) != (12, 28):
         parser.error("checkpoint has unexpected core boundaries")

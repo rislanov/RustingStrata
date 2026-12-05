@@ -569,10 +569,10 @@ impl GpuModel<'_> {
             })
         };
         #[cfg(test)]
-        let capture = |label: String| -> anyhow::Result<()> {
+        let capture = |rows: usize, label: String| -> anyhow::Result<()> {
             if let Some(directory) = std::env::var_os("STRATA_LOOP_TRACE_OUTPUT") {
                 let width = c.hc_n * ne;
-                let last: Vec<f32> = g.get(&pf.slab, (t - 1) * width, width)?;
+                let last: Vec<f32> = g.get(&pf.slab, (rows - 1) * width, width)?;
                 super::loop_trace::write(&std::path::PathBuf::from(directory), &label, &last)?;
             }
             Ok(())
@@ -587,10 +587,10 @@ impl GpuModel<'_> {
             if c.hc_n == 4 {
                 let pass = super::LoopState::visit(self.loop_state.as_ref().map_or(1, |s| s.depth), logical).1;
                 if il == 12 {
-                    if pass > 0 { capture(format!("workspace_{pass}"))?; }
-                    capture(format!("core_entry_{pass}"))?;
+                    if pass > 0 { capture(t, format!("workspace_{pass}"))?; }
+                    capture(t, format!("core_entry_{pass}"))?;
                 } else if pass > 0 && matches!(il, 15 | 19 | 23 | 27) {
-                    capture(format!("mixer_{il}_{pass}"))?;
+                    capture(t, format!("mixer_{il}_{pass}"))?;
                 }
             }
             let cpu_frac = if cpu_enabled { fixed_cpu_frac.unwrap_or(self.cpu_frac) } else { 0.0 };
@@ -1128,9 +1128,9 @@ impl GpuModel<'_> {
             #[cfg(test)]
             if c.hc_n == 4 {
                 match il {
-                    11 => capture("prelude_exit".into())?,
-                    27 => capture(format!("core_exit_{}", (logical - 27) / 16))?,
-                    39 => capture("coda_exit".into())?,
+                    11 => capture(t, "prelude_exit".into())?,
+                    27 => capture(t, format!("core_exit_{}", (logical - 27) / 16))?,
+                    39 => capture(t, "coda_exit".into())?,
                     _ => {}
                 }
             }
