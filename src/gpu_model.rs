@@ -2499,12 +2499,14 @@ impl<'a> GpuModel<'a> {
             Ok(())
         };
         for (i, l) in self.layers.iter().enumerate().skip(from.map_or(0, |il| il - self.first)) {
+            let mailbox = self.first + i;
+            let resume = from == Some(mailbox);
             let il = if let Some(state) = &self.loop_state {
                 let (physical, pass) = LoopState::visit(state.depth, i);
-                state.before(&**g, physical, pass, &self.x, nt)?;
+                if !resume { state.before(&**g, physical, pass, &self.x, nt)?; }
                 physical
             } else { self.first + i };
-            if from != Some(il) {
+            if !resume {
                 if let Some(eg) = self.mtp.as_ref().and_then(|h| h.eagle.as_ref()) {
                     if let Some(idx) = eg.cfg.extract_layers.iter().position(|&el| el == il) {
                         if res != 0 { g.add(x, res, nt * ne)?; res = 0; }
@@ -2517,7 +2519,7 @@ impl<'a> GpuModel<'a> {
                     }
                 }
             }
-            res = self.layer(il, self.first + i, l, x, step, self.worker.as_ref(), nt, res, gq, from == Some(il))?;
+            res = self.layer(il, mailbox, l, x, step, self.worker.as_ref(), nt, res, gq, resume)?;
             if let Some(df) = &self.dflash {
                 if let Some(idx) = df.cfg.target_layer_ids.iter().position(|&tl| tl == il) {
                     if res != 0 { g.add(x, res, nt * ne)?; res = 0; }
