@@ -112,6 +112,18 @@ def soak(args):
                                for block in result["content"] if block["type"] == "tool_use")
             failures += int(not cache_hit) + int(not correct_tool)
             record("tool", cache_hit=cache_hit, passed=correct_tool)
+            if sequence % 5 == 0:
+                review = message("Write a numbered checklist of 40 distinct build validation steps. "
+                                 "Explain each step in a complete sentence.", history)
+                review.update(max_tokens=256, tools=first["tools"])
+                review_input = read("/v1/messages/count_tokens", review)["input_tokens"]
+                if review_input + review["max_tokens"] > stats["ctx"]:
+                    raise RuntimeError("long-generation request exceeds the configured context")
+                reply = read("/v1/messages", review)
+                emitted = reply["usage"]["output_tokens"]
+                failures += int(emitted < 128)
+                record("long_generation", input_tokens=review_input, output_tokens=emitted,
+                       stop_reason=reply.get("stop_reason"), passed=emitted >= 128)
             stream = message("Write a detailed review of the build history.", history)
             stream.update(stream=True, max_tokens=256)
             with request("/v1/messages", stream) as response:
@@ -127,7 +139,7 @@ def soak(args):
         failures += check_overlapping_requests()
         record("finished", cycles=sequence, failed_checks=failures)
         if failures:
-            raise RuntimeError(f"{failures} recall, tool, or prefix checks failed during the session")
+            raise RuntimeError(f"{failures} validation checks failed during the session")
 
 
 if __name__ == "__main__":
