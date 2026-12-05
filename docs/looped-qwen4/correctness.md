@@ -141,3 +141,13 @@ With the real Qwen4 GGUF loaded on CPU, the server returned the expected HTTP
 400 for unsupported image input on both tested routes. Six newly added Rust
 files passed rustfmt directly. Workspace-wide rustfmt also reports differences
 on the unmodified upstream baseline.
+
+### Windows CUDA regression run
+
+On the RTX 4070 Ti, the Qwen4 CPU/CUDA comparison and the Inkling regression
+passed with real model weights. Both Q8 KV tests passed, including the
+multi-slot comparison. With looping disabled, the Qwen4 server passed
+`serve_slot_save_restore`, `serve_parallel_smoke` and
+`serve_auto_unload_loads_again_on_a_chat`. These server tests exercise stock
+behavior. Loop-mode cancellation, reset and concurrent client observations
+are recorded separately in the [128K stability results](results/stability-t3-f16.json).
