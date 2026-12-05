@@ -132,4 +132,16 @@ model instance is isolated from other users and sessions. The fixture
 self-check and mock tool-call sessions passed. No model has been evaluated on
 these tasks, and no agentic quality result is claimed.
 
+Repeat the T=1 collection in a fresh output directory per retry round using
+the same runtime settings and a fresh slot. The paired report checks the
+suite, tool schema, system instruction, initial files, prompts and runtime
+provenance. It reports time, tokens and calls spent on all attempts per
+successful task. A T=1 attempt that crosses the matched deadline counts as
+unsuccessful. Its partial token and tool-call costs are unknown. The paired
+95% interval resamples the 20 task identities with replacement.
+
+```powershell
+python tools/looped_qwen4/agentic_report.py --directory $out --retry-directory "${out}-retry1" --retry-directory "${out}-retry2" --output "$out/agentic-summary.json"
+```
+
 The paired retrieval, cross-file reasoning and tool-argument workload uses 20 cases at each of 32K, 64K and 128K combined context. Its three offline tests passed. The model runs are pending. [Long-context quality methodology](long-context-quality.md)

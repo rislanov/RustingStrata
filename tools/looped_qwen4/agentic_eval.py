@@ -124,7 +124,7 @@ def grade(task, files, reads):
             return all(safe_node(fn.body[0].value, dict(zip(task['args'], vals))) == safe_expr(task['expr'], dict(zip(task['args'], vals))) for vals in task['cases'])
         if task['kind'] == 'json_pair':
             required = set(task['expected']) | ({task['extra_read']} if task.get('extra_read') else set())
-            return required.issubset(reads) and all(json.loads(files[path]) == value for path, value in task['expected'].items())
+            return required.issubset(reads) and all(json_text(json.loads(files[path])) == json_text(value) for path, value in task['expected'].items())
         if task['source'] not in reads:
             return False
         rows = json.loads(files[task['path']])
@@ -166,6 +166,8 @@ TOOLS = [
     {'type':'function','function':{'name':'submit','description':'Submit the virtual repository for grading','parameters':{'type':'object','properties':{},'additionalProperties':False}}},
 ]
 
+SYSTEM = 'Use the provided tools to inspect and modify only this virtual repository. Submit when finished.'
+
 
 def self_test():
     suite = tasks()
@@ -178,6 +180,12 @@ def self_test():
         files.update(golden)
         assert grade(task, files, reads), task['id']
         assert not grade(task, files, set()), task['id']
+        for path, value in task.get('expected', {}).items():
+            for key, field in value.items():
+                if isinstance(field, bool):
+                    wrong = dict(files)
+                    wrong[path] = json_text(dict(value, **{key: int(field)}))
+                    assert not grade(task, wrong, reads), task['id']
     for name, args in [('read_file', {'path':'../../secret'}), ('edit_file', {'path':'../x','content':'x'}), ('submit', {'x':1}), ('shell', {}), ('list_files', {'x':1})]:
         try:
             tool_call(name, args, {'x':'y'}, set())
@@ -207,12 +215,13 @@ def run(args):
         raise FileExistsError('Output already exists')
     suite = tasks()
     suite_hash = digest(json.dumps(suite, sort_keys=True))
-    manifest.write_text(json.dumps(dict(config, suite_sha256=suite_hash, temperature=0, top_p=1, max_tool_turns=args.max_turns), indent=2), encoding='utf-8')
+    manifest.write_text(json.dumps(dict(config, suite_sha256=suite_hash, tools_sha256=digest(json.dumps(TOOLS, sort_keys=True)),
+                                        system_sha256=digest(SYSTEM), temperature=0, top_p=1, max_tool_turns=args.max_turns), indent=2), encoding='utf-8')
     with target.open('x', encoding='utf-8') as sink:
         for task in suite:
             files = copy.deepcopy(task['files'])
             reads = set()
-            messages = [{'role':'system','content':'Use the provided tools to inspect and modify only this virtual repository. Submit when finished.'},{'role':'user','content':task['prompt']}]
+            messages = [{'role':'system','content':SYSTEM},{'role':'user','content':task['prompt']}]
             start = time.perf_counter()
             calls = 0
             failures = 0

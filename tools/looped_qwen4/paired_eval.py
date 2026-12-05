@@ -3,6 +3,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import platform
 import random
 import statistics
 import time
@@ -84,11 +85,14 @@ def read_lines(path):
     return [json.loads(line) for line in Path(path).read_text(encoding='utf-8').splitlines() if line]
 
 
-def syntax_valid(solution, error):
+def syntax_valid(solution, error, *, bytecode=False):
     if error or not solution.strip():
         return False
     try:
-        ast.parse(solution)
+        if bytecode:
+            compile(solution, '<submission>', 'exec', dont_inherit=True)
+        else:
+            ast.parse(solution)
         return True
     except (SyntaxError, ValueError, MemoryError, RecursionError):
         return False
@@ -99,6 +103,8 @@ def budget_metrics(ids, attempts, budgets, passed):
     spent_total = 0.0
     token_total = 0
     tokens_known = True
+    tool_total = 0
+    tools_known = True
     successful_times = []
     for key in ids:
         budget = budgets[key]
@@ -121,6 +127,7 @@ def budget_metrics(ids, attempts, budgets, passed):
                 timed_out += 1
                 failed += 1
                 tokens_known = False
+                tools_known = False
                 consumed_all = False
                 break
             spent += duration
@@ -130,6 +137,11 @@ def budget_metrics(ids, attempts, budgets, passed):
                 token_total += tokens
             else:
                 tokens_known = False
+            calls = record.get('tool_calls')
+            if type(calls) is int and calls >= 0:
+                tool_total += calls
+            else:
+                tools_known = False
             if not record['error'] and passed(results[key]):
                 successes += 1
                 successful_times.append(spent)
@@ -145,14 +157,15 @@ def budget_metrics(ids, attempts, budgets, passed):
             'tasks_exhausted_attempts': exhausted, 'spent_seconds': spent_total,
             'successful_tasks_per_hour': successes * 3600 / spent_total if spent_total else None,
             'median_success_seconds': statistics.median(successful_times) if successful_times else None,
-            'tokens_per_successful_solution': token_total / successes if successes and tokens_known else None}
+            'tokens_per_successful_solution': token_total / successes if successes and tokens_known else None,
+            'tool_calls_per_successful_solution': tool_total / successes if successes and tools_known else None}
 
 
 def report(args):
     root = Path(args.directory)
     modes = ('T1', 'T2', 'T3')
     runs = {}
-    shared_fields = ('dataset_sha256', 'dataset_version', 'evalplus_revision', 'instruction', 'temperature', 'top_p', 'max_tokens', 'model_revision', 'model_sha256', 'chat_template_sha256', 'model_name', 'engine_revision', 'engine_sha256')
+    varied = {'mode', 'adapter_revision', 'adapter_sha256'}
     for mode in modes:
         manifest = json.loads((root / (mode + '.manifest.json')).read_text(encoding='utf-8'))
         records = read_lines(root / (mode + '.records.jsonl'))
@@ -179,7 +192,7 @@ def report(args):
     baseline = runs['T1'][0]
     for mode in modes[1:]:
         manifest, rec, _ = runs[mode]
-        if any(manifest.get(k) != baseline.get(k) for k in shared_fields):
+        if {k: v for k, v in manifest.items() if k not in varied} != {k: v for k, v in baseline.items() if k not in varied}:
             raise ValueError(f'{mode}: settings or provenance differ from T1')
         if set(rec) != set(runs['T1'][1]) or any(rec[k]['prompt_sha256'] != runs['T1'][1][k]['prompt_sha256'] for k in rec):
             raise ValueError(f'{mode}: prompts differ from T1')
@@ -195,6 +208,9 @@ def report(args):
         parse_count = sum(syntax_valid(result[k][0]['solution'], rec[k]['error']) for k in ids)
         tokens = sum(token_counts) if all(type(x) is int and x >= 0 for x in token_counts) else None
         summary[mode] = {'n':len(ids), 'pass_at_1':sum(success)/len(ids), 'successes':sum(success), 'attempted':len(ids), 'failed_attempts':len(ids)-sum(success), 'python_parse_valid':parse_count, 'errors':sum(bool(rec[k]['error']) for k in ids), 'total_seconds':sum(durations), 'successful_tasks_per_hour':sum(success)*3600/sum(durations), 'median_success_seconds':statistics.median(success_times) if success_times else None, 'completion_tokens':tokens, 'tokens_per_successful_solution':tokens/sum(success) if tokens is not None and sum(success) else None}
+        summary[mode]['python_compile_valid'] = sum(syntax_valid(result[k][0]['solution'], rec[k]['error'], bytecode=True) for k in ids)
+        summary[mode]['official_base_tests_passed'] = sum(result[k][0]['base_status'] == 'pass' and not rec[k]['error'] for k in ids)
+        summary[mode]['official_plus_tests_passed'] = sum(result[k][0]['plus_status'] == 'pass' and not rec[k]['error'] for k in ids)
     rng = random.Random(20261205)
     diffs = {}
     for mode in modes[1:]:
@@ -213,7 +229,7 @@ def report(args):
             rec = {row['task_id']: row for row in records}
             sample = {row['task_id']: row for row in samples}
             result = official['eval']
-            if manifest.get('mode') != 'T1' or any(manifest.get(k) != baseline.get(k) for k in shared_fields):
+            if manifest != baseline:
                 raise ValueError('Retry settings or provenance differ from T1')
             if official.get('hash') != 'fe585eb4df8c88d844eeb463ea4d0302' or len(records) != 164 or len(samples) != 164 or set(rec) != set(ids) or set(sample) != set(ids) or set(result) != set(ids):
                 raise ValueError('Retry tasks or dataset differ')
@@ -225,6 +241,8 @@ def report(args):
             budgets = {key: runs[mode][1][key]['elapsed_seconds'] for key in ids}
             retry_summary[mode] = dict(budget_metrics(ids, attempts, budgets, passed), budget_source=mode)
     output = {'modes':summary, 'paired_difference_vs_T1':diffs, 'equivalent_budget_retries':retry_summary, 'retry_note':'Greedy retries may repeat results. Attempts exceeding the remaining budget are charged until the deadline and counted as failed.'}
+    output['provenance'] = {mode: runs[mode][0] for mode in modes}
+    output['syntax_compiler_python'] = platform.python_version()
     target = root / 'paired-summary.json'
     if target.exists():
         raise FileExistsError(target)

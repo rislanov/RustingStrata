@@ -16,6 +16,9 @@ class PairedEvaluationTests(unittest.TestCase):
         self.assertFalse(syntax_valid('x = 1', 'transport error'))
         self.assertFalse(syntax_valid('def broken(', None))
         self.assertTrue(syntax_valid('x = 1', None))
+        self.assertTrue(syntax_valid('return', None))
+        self.assertFalse(syntax_valid('return', None, bytecode=True))
+        self.assertTrue(syntax_valid('def f(): return 1', None, bytecode=True))
 
     def test_first_attempt_over_budget_charges_the_full_budget(self):
         result = budget_metrics(['task'], [attempt(8, True)], {'task': 5}, bool)
