@@ -1,0 +1,83 @@
+"""Generate local FP32 adapter-op fixtures using the pinned training implementation.
+
+Run on CPU. Pass --adapter pointing at mlx/default_t2 or mlx/default_t3.
+The corresponding compact export uses the same expected outputs.
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import sys
+
+import torch
+from safetensors.torch import load_file
+
+REFERENCE_SHA256 = "0e684c8188b7e002d868d2e9c3ab823f1b6cda178cbcb4f101a7ded8d8060e7b"
+
+
+def reference_module(checkout):
+    source = checkout / "src/looped_qwen_next/loop_math.py"
+    if hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != REFERENCE_SHA256:
+        raise ValueError("use loopedqwen-next commit 8288d80a2ae6c81ce73a7fc45cfa6f6723b5f2fe")
+    spec = importlib.util.spec_from_file_location("loop_math_reference", source)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@torch.inference_mode()
+def generate(checkout, adapter, output):
+    ref = reference_module(checkout)
+    meta = json.loads((adapter / "loop_adapter_mlx.json").read_text())
+    if meta["sushi_compat"] or not meta["delta_rms_match"]:
+        raise ValueError("the fixture oracle needs raw gates from the full mlx v4 bundle")
+    path = adapter / "loop_adapter_mlx.safetensors"
+    if hashlib.sha256(path.read_bytes()).hexdigest() != meta["sha256"]:
+        raise ValueError("sidecar checksum mismatch")
+    weights = load_file(path, device="cpu")
+    output.mkdir(parents=True, exist_ok=True)
+    torch.set_num_threads(1)
+    rng = torch.Generator().manual_seed(37271)
+    # Exercise multiple GEMV launches and both sides of a workspace tile boundary.
+    rows = 33
+    def sample():
+        x = torch.randn(rows, 4, 2048, generator=rng)
+        x[0] = 0
+        x *= torch.tensor([0.01, 1.0, 0.1, 4.0]).view(1, 4, 1)
+        return x.flatten(1)
+    def save(name, tensor):
+        tensor.contiguous().numpy().astype("<f4").tofile(output / (name + ".f32"))
+    anchor, prev, current = sample(), sample(), sample()
+    save("anchor", anchor)
+    save("previous", prev)
+    save("current", current)
+    entry = ref.FourStreamWorkspaceEntry(4, 2048, per_pass_conditioning=False, delta_rms_match=True)
+    entry.norm_s.weight.copy_(weights["workspace_entry.norm_s.weight"])
+    entry.norm_a.weight.copy_(weights["workspace_entry.norm_a.weight"])
+    entry.entry_a.copy_(weights["workspace_entry.entry_a_t"].T)
+    entry.entry_b.copy_(weights["workspace_entry.entry_b_t"].T)
+    for p in range(1, meta["num_passes"]):
+        prefix = f"pass.{p}.workspace_entry"
+        entry.g_state_base.copy_(weights[prefix + ".gs_tanh"].atanh())
+        entry.g_mix_base.copy_(weights[prefix + ".gm"])
+        save(f"p{p}_entry", entry(anchor, prev))
+        for layer in meta["mixer_layers"]:
+            prefix = f"mixer.{layer}"
+            m = ref.GroupedCrossPassMixer(4, 2048, per_pass_conditioning=False, delta_rms_match=True)
+            m.norm.weight.copy_(weights[prefix + ".norm.weight"])
+            m.mix_a.copy_(weights[prefix + ".mix_a_t"].T)
+            m.mix_b.copy_(weights[prefix + ".mix_b_t"].T)
+            gates = f"pass.{p}.{prefix}."
+            m.gamma.copy_(weights[gates + "gamma"])
+            m.delta_kappa.copy_(weights[gates + "one_plus_dkappa"] - 1)
+            save(f"p{p}_m{layer}", m(current, prev))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ["checkout", "adapter", "output"]:
+        parser.add_argument("--" + name, type=Path, required=True)
+    args = parser.parse_args()
+    generate(args.checkout, args.adapter, args.output)
