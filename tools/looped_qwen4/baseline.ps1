@@ -89,6 +89,17 @@ try {
             prefill_tok_s=@{ min=$prefill[0]; median=$prefill[$middle]; max=$prefill[-1]; values=$prefill };
             decode_tok_s=@{ min=$decode[0]; median=$decode[$middle]; max=$decode[-1]; values=$decode } }
     }
+    $memoryPattern = 'GPU memory: (\d+) MB for weights and state \(KV (\d+) MB for (\d+) tokens, prefill (\d+) MB\), (\d+) of (\d+) experts on the GPU in (\d+) MB'
+    $memoryRows = @(Select-String -LiteralPath $log -Pattern $memoryPattern)
+    if ($memoryRows.Count -ne 1) { throw "Expected one GPU memory report in $log." }
+    $fields = $memoryRows[0].Matches[0].Groups
+    $memory = [ordered]@{
+        weights_and_state_mib=[int]$fields[1].Value; kv_mib=[int]$fields[2].Value
+        context_tokens=[int]$fields[3].Value; prefill_mib=[int]$fields[4].Value
+        gpu_experts=[int]$fields[5].Value; total_experts=[int]$fields[6].Value
+        gpu_expert_mib=[int]$fields[7].Value
+    }
+    if ($memory.context_tokens -ne $Context) { throw 'GPU memory report has unexpected context capacity.' }
     $gpu = & nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader,nounits
     if ($LASTEXITCODE -ne 0) { throw 'Unable to query GPU identity.' }
     [ordered]@{ schema='looped-qwen4.baseline.v1'; workload='built-in repeated prose';
@@ -99,7 +110,7 @@ try {
         adapter_revision=$AdapterRevision; adapter_files=$adapterHashes; loop_depth=$LoopDepth;
         os=[System.Runtime.InteropServices.RuntimeInformation]::OSDescription;
         cpu=(Get-CimInstance Win32_Processor | Select-Object -ExpandProperty Name); gpu=$gpu;
-        context=$Context; kv=$Kv; threads=6; mtp=0; rows=@($summary) } |
+        context=$Context; kv=$Kv; threads=6; mtp=0; startup_gpu_memory=$memory; rows=@($summary) } |
         ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $summaryPath
 } finally {
     $env:XDG_CACHE_HOME = $previousCache
