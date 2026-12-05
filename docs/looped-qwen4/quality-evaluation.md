@@ -231,3 +231,20 @@ to parse. Functional correctness is evaluated separately by EvalPlus.
 | Original and retry 1 | 106 | 153 | 110/153 |
 | Original and retry 2 | 109 | 153 | 112/153 |
 | Retry 1 and retry 2 | 113 | 150 | 113/150 |
+
+### Cost of retrying failed HumanEval+ tasks
+
+The initial T=1 run solved 142 of 164 tasks on the extended tests. In an
+offline replay, a failed task receives its next recorded attempt, and a
+passing task stops. The replay assumes access to the official test outcome
+after each submission. Times sum request durations and exclude grading.
+
+| Maximum attempts per task | Tasks solved | Requests | Inference seconds | Output tokens |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 142 | 164 | 523.67 | 34,438 |
+| 2 | 144 | 186 | 619.48 | 41,183 |
+| 3 | 145 | 206 | 699.51 | 46,823 |
+
+These cumulative results provide a baseline for equivalent-time comparison
+once the looped runs finish. The [individual run scores and grading provenance](results/humaneval-t1.json)
+include both the original and extended tests.
