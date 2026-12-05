@@ -28,9 +28,22 @@ For the checkpoint/reset test, set STRATA_LOOP_GGUF to the first local shard, us
 
 ## Full-model reference trace
 
-The optional model_fixtures.py probe takes a local BF16 Qwen4-35B-A3B checkpoint, matching Transformers support, the pinned reference checkout, a local ckpt_best.safetensors plus ckpt_best.json, and a JSON list of token IDs. It saves last-token HC stacks at prelude exit, each core entry and exit, workspace updates, mixer outputs, coda exit, and final logits. It checks layer visit counts. It requires a reference GPU with sufficient memory for the unquantized model. The local Transformers 4.48.1 lacks Qwen4MoeForConditionalGeneration. Only the command-line parser of this full-model probe has been exercised here.
+The Python probe requires the official BF16 checkpoint at revision `849378c8db0d4537b7c6731738147378729d8920`, the pinned reference checkout, matching Transformers support, both checkpoint files (`ckpt_best.safetensors` and `ckpt_best.json`), and a JSON array of up to 1024 token IDs. It checks the SHA-256 of each of the 33 weight shards, the base configuration, the weight index, and both adapter files. The official shards total 113,646,722,552 bytes. The probe accepts a CUDA or CPU device. CPU execution requires sufficient host resources. Neither BF16 path has produced full-model traces here.
 
-Base reference revision is 849378c8db0d4537b7c6731738147378729d8920. Keep reference and GGUF logits labeled by precision. Compare T=1 divergence first, then the first additional pass. The Q4 checkpoint, real-model traces, and long-context stability are independent acceptance gates.
+For example, use the same single token sequence and depth for both captures.
+
+```powershell
+python tools/looped_qwen4/model_fixtures.py --checkout C:\refs\loopedqwen-next --base C:\models\qwen4-bf16 --checkpoint C:\adapters\ckpt_best.safetensors --token-ids C:\fixtures\ids.json --depth 2 --device cuda --output C:\fixtures\reference-t2.safetensors
+$env:STRATA_LOOP_TRACE_IDS = 'C:\fixtures\ids.json'
+$env:STRATA_LOOP_TRACE_DEPTH = '2'
+$env:STRATA_LOOP_TRACE_OUTPUT = 'C:\fixtures\candidate-t2'
+$env:STRATA_TEST_LOOP_ADAPTER = 'C:\adapters\sushi\default_t2'
+$env:STRATA_LOOP_GGUF = 'C:\models\Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'
+cargo test --release --locked --lib gpu_model::loop_trace::export_loop_trace -- --ignored --exact
+python tools/looped_qwen4/compare_traces.py C:\fixtures\reference-t2.safetensors C:\fixtures\candidate-t2
+```
+
+The ignored Rust test writes last-token FP32 tensors at the prelude exit, workspace and mixer outputs, core entries and exits, coda exit, and final logits to a new directory. The capture code is compiled only for library unit tests. The comparison rejects mismatched token IDs, tap sets, shapes, or non-finite values and reports maximum absolute error, RMSE, cosine similarity, and the top five token IDs. Run T=1 first to characterize ordinary Q4 quantization differences before analyzing the additional passes. An exact synthetic comparison and a mismatched-token rejection were exercised at each depth.
 
 ## Reliability session
 

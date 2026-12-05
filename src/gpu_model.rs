@@ -39,6 +39,8 @@ fn gq_min(pos: usize, nt: usize) -> i32 {
 
 mod prefill;
 mod loop_ops;
+#[cfg(test)]
+mod loop_trace;
 
 use crate::loop_adapter::Adapter;
 
