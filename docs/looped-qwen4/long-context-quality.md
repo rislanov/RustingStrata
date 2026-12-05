@@ -1,0 +1,21 @@
+# Long-context quality
+
+The corpus has 20 synthetic repository cases at each combined context limit of 32,768, 65,536 and 131,072 tokens. Each set contains four cases each of direct lookup, dependency tracing, arithmetic over cross-file data, selection of a retired release under an explicit instruction, and a tool call with four typed arguments. Relevant records appear near 3%, 31%, 67% and 95% of the distractor records in a seeded order. A task has the same answer at all three lengths. No private repository data is used.
+
+Prepare the case manifest once against an isolated T=1 server running the actual GGUF. Use the same model alias for every mode. The preparation step uses the engine's Anthropic count endpoint, including its chat template and tools, to leave 128 output slots and at most three additional unused slots. This is a generator-level count with an independent runtime check against the generation response. Every arm checks the SHA-256 of each canonical request. Files are created with exclusive access so an existing run cannot be overwritten.
+
+```powershell
+python tools/looped_qwen4/context_eval.py prepare --url http://127.0.0.1:8190 --model qwen4-35b-a3b --cases D:/eval/context/cases.json
+python tools/looped_qwen4/context_eval.py run --url http://127.0.0.1:8190 --config D:/eval/T1.json --cases D:/eval/context/cases.json --output D:/eval/context/results
+```
+
+Repeat `run` with the T=2 and T=3 instance and its provenance file. The config format matches the coding collector, including the GGUF revision and hashes, template hash, adapter identity, engine revision and executable hash. Sampling for these cases is greedy with thinking disabled and a fixed 128-token response limit. Run each mode in a fresh server process with the same settings and case order to measure the same sequence of prefix-cache opportunities.
+
+```powershell
+python tools/looped_qwen4/context_eval.py report D:/eval/context/results/T1.jsonl D:/eval/context/results/T2.jsonl D:/eval/context/results/T3.jsonl --output D:/eval/context/paired.json
+python -B tools/looped_qwen4/test_context_eval.py
+```
+
+Scoring requires a valid JSON object with exactly the expected keys and typed values, or a single correctly named tool call with all expected arguments. The harness saves the complete server responses, request hashes, elapsed time and usage. Infrastructure errors count as unsuccessful attempts and are reported separately. Each paired summary includes the sample count, accuracy, difference from T=1, a task-resampled 95% percentile interval, output tokens, tool calls and successful tasks per hour. With four cases per workload and context, the individual intervals are exploratory. Results at different context lengths share task identities and should be analyzed separately.
+
+Three offline unit tests passed. They exercised calibration at all three target sizes with a deterministic mock counter, oracle grading for each task type, paired reporting and rejection of incomplete results. No GGUF inference or measured long-context quality results were available for this report.
