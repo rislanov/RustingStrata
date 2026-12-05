@@ -28,6 +28,17 @@ For the checkpoint/reset test, set STRATA_LOOP_GGUF to the first local shard, us
 
 ## Full-model reference trace
 
+The CPU oracle's mapped-loader regression passed on Windows with Python
+3.12.8, torch 2.10.0, transformers 5.26.0, numpy 2.5.5 and safetensors
+0.8.0. Reproduce this check in a separate validation environment:
+
+```powershell
+py -3.12 -m venv D:/eval/oracle-env
+$python = 'D:/eval/oracle-env/Scripts/python.exe'
+& $python -m pip install torch==2.10.0 transformers==5.26.0 numpy==2.5.5 safetensors==0.8.0
+& $python -m unittest discover -s tools/looped_qwen4 -p test_mapped_reference.py
+```
+
 The Python probe requires the official BF16 checkpoint at revision `849378c8db0d4537b7c6731738147378729d8920`, the pinned reference checkout, matching Transformers support, both checkpoint files (`ckpt_best.safetensors` and `ckpt_best.json`), and a JSON array of up to 1024 token IDs. It checks the SHA-256 of each of the 33 weight shards, the base configuration, the weight index, and both adapter files. The official shards total 113,646,722,552 bytes. The probe accepts a CUDA or CPU device. CPU mode maps frozen text weights read-only and gathers PLE rows from the 128 original shards in numeric order. This avoids building a contiguous PLE tensor and loading unused vision or NextN weights. The test in test_mapped_reference.py compares every output logit and boundary PLE indices to ordinary Transformers loading on a seeded four-layer model, with exact agreement. The complete snapshot must fit on disk. Neither BF16 path has produced full-model traces here.
 
 The Windows CPU reference environment uses Torch 2.10.0 and Transformers 5.26.0. This Transformers release calls the QSA limit `token_budget`. The pinned loop wrapper reads `block_topk`. The probe supplies the equivalent 512 complete groups (2048 tokens divided by four), checks the division is exact and rejects incompatible limits. A seeded four-layer synthetic Qwen4 with PLE, GDN and QSA produced finite outputs at T=1, T=2 and T=3 in this environment. At T=1 all eight argmax IDs matched the native Transformers forward and the BF16 maximum absolute logit difference was 0.0009765625. The synthetic model verifies API compatibility only.
