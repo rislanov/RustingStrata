@@ -1,6 +1,7 @@
 """Capture last-token checkpoints with the local BF16 reference and explicit token IDs."""
 import argparse
 import hashlib
+import importlib.metadata
 import json
 from pathlib import Path
 import subprocess
@@ -13,16 +14,25 @@ def main():
     for name in ("checkout", "base", "checkpoint", "token-ids", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--depth", required=True, type=int, choices=(1, 2, 3))
+    parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     args = parser.parse_args()
     revision = subprocess.check_output(
         ["git", "-C", str(args.checkout), "rev-parse", "HEAD"], text=True
     ).strip()
     if revision != "8288d80a2ae6c81ce73a7fc45cfa6f6723b5f2fe":
         parser.error("unexpected loopedqwen-next revision")
-    if hashlib.sha256(args.checkpoint.read_bytes()).hexdigest() != (
-        "ba5ee7d8219bcbca4ae50aa15405a8ff9cdf52abfd52511e089ec7565721e20f"
-    ):
-        parser.error("expected ckpt_best.safetensors from pinned adapter release")
+    base_manifest = json.loads(Path(__file__).with_name("reference_shards.json").read_text())
+    checks = {
+        args.checkpoint: "ba5ee7d8219bcbca4ae50aa15405a8ff9cdf52abfd52511e089ec7565721e20f",
+        args.checkpoint.with_suffix(".json"): "a17cbf4c04aecccf315464d60720276f9b1759c5372fbf0a3e8f586b00433c44",
+        args.base / "config.json": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+        args.base / "model.safetensors.index.json": "0e83dee470bca51ebfd44394ac57cd7136e3ce497660af7c47c171348242e947",
+    }
+    checks.update({args.base / name: digest for name, digest in base_manifest["sha256"].items()})
+    for path, digest in checks.items():
+        with path.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                parser.error(f"unexpected reference file: {path}")
     ids = json.loads(args.token_ids.read_text())
     if not isinstance(ids, list) or not 0 < len(ids) <= 1024 or not all(
         type(i) is int and i >= 0 for i in ids
@@ -35,7 +45,7 @@ def main():
     from looped_qwen_next.model import LoopedQwen4Exp
     base = Qwen4MoeForConditionalGeneration.from_pretrained(
         args.base, local_files_only=True, trust_remote_code=False, torch_dtype=torch.bfloat16
-    ).to("cuda").eval()
+    ).to(args.device).eval()
     model = LoopedQwen4Exp.from_checkpoint(base, args.checkpoint).eval()
     if (model.loop_cfg.core_start, model.loop_cfg.core_end) != (12, 28):
         parser.error("checkpoint has unexpected core boundaries")
@@ -68,7 +78,7 @@ def main():
                    for layer, module in model.cross_pass_mixers.items())
     try:
         with torch.inference_mode(), patch.object(model, "_run_single_layer", tapped_layer):
-            logits = model(torch.tensor([ids], device="cuda"), num_passes=args.depth)
+            logits = model(torch.tensor([ids], device=args.device), num_passes=args.depth)
             capture("logits", logits)
     finally:
         for h in handles:
@@ -79,6 +89,8 @@ def main():
     save_file(taps, str(args.output), metadata={
         "reference": revision, "depth": str(args.depth), "ids": json.dumps(ids),
         "precision": "BF16 base, FP32 exported last-token activations",
+        "base_revision": base_manifest["revision"], "device": args.device,
+        "torch": torch.__version__, "transformers": importlib.metadata.version("transformers"),
     })
 
 
