@@ -153,3 +153,15 @@ python tools/looped_qwen4/agentic_report.py --directory $out --retry-directory "
 ```
 
 The paired retrieval, cross-file reasoning and tool-argument workload uses 20 cases at each of 32K, 64K and 128K combined context. Its three offline tests passed. The model runs are pending. [Long-context quality methodology](long-context-quality.md)
+
+## Observed multi-turn tool call at 128K
+
+In the first stability cycle with T=3, F16 KV and greedy decoding, the first
+request had 130,659 input tokens. The model returned the correct marker and
+called the tool with its exact argument in 66 output tokens. The follow-up
+explicitly requested the same call again. Of its 130,753 input tokens,
+130,654 came from the prefix cache. The model mentioned the correct marker
+but emitted only text and exhausted its 128-token output budget. The server
+reported `finish=length`. The follow-up counts as a failed tool call. This
+single conversation does not establish a difference between depths.
+The engine and adapter match the T=3 F16 benchmark build. [Build and model metadata](results/candidate-f16-t3.json)
