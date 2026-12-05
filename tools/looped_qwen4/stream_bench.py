@@ -64,7 +64,7 @@ def prepare(args):
 
 def parse_stream(lines, start, clock):
     stats, content, calls = {}, [], {}
-    first = prefilled = finished = stop = None
+    first = first_thinking = prefilled = finished = stop = None
     for line in lines:
         if not line.startswith(b"data:"):
             continue
@@ -84,6 +84,8 @@ def parse_stream(lines, start, clock):
                 content.append(delta["text"])
                 if first is None:
                     first = when
+            elif delta["type"] == "thinking_delta" and delta.get("thinking") and first_thinking is None:
+                first_thinking = when
             elif delta["type"] == "input_json_delta":
                 calls[event["index"]]["json"] += delta["partial_json"]
         elif kind == "message_delta":
@@ -95,7 +97,8 @@ def parse_stream(lines, start, clock):
             raise ValueError(str(event))
     if stop is None or prefilled is None or finished is None or finished <= prefilled or "output_tokens" not in stats:
         raise ValueError("incomplete streamed response or missing token usage")
-    return {"usage": stats, "first_visible_seconds": first, "message_start_seconds": prefilled,
+    first_content = min((t for t in (first, first_thinking) if t is not None), default=None)
+    return {"usage": stats, "first_content_seconds": first_content, "first_visible_seconds": first, "message_start_seconds": prefilled,
             "elapsed_seconds": finished, "stop_reason": stop, "text": "".join(content), "calls": list(calls.values()),
             "decode_tokens_per_second": stats["output_tokens"] / (finished - prefilled)}
 
@@ -161,7 +164,7 @@ def summary(args):
         rec = {"kind": kind, "requested_input": length, "phase": phase, "samples": len(group),
                "errors": len(group) - len(good), "decoded_128_samples": sum(r["usage"]["output_tokens"] == 128 for r in good)}
         metrics = {k: [r[k] for r in good if r[k] is not None] for k in
-                   ("first_visible_seconds", "elapsed_seconds", "message_start_seconds", "decode_tokens_per_second")}
+                   ("first_content_seconds", "first_visible_seconds", "elapsed_seconds", "message_start_seconds", "decode_tokens_per_second")}
         for k in ("output_tokens", "input_tokens", "cache_read_input_tokens"):
             metrics[k] = [r["usage"].get(k, 0) for r in good]
         for k, values in metrics.items():
