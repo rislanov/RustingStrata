@@ -16,6 +16,12 @@ python tools/looped_qwen4/context_eval.py report D:/eval/context/results/T1.json
 python -B tools/looped_qwen4/test_context_eval.py
 ```
 
+For the separate T=3 cache-precision comparison, collect the same cases into a new directory with `kv` set to `q8` in the provenance file and `--kv q8` on the server. Record `kv` as `f16` for the control. The paired report requires the same adapter, executable, hardware and other recorded runtime settings in both arms. Automatic expert placement can still differ between arms as the cache reservation changes, so record the actual placement from each startup log.
+
+```powershell
+python tools/looped_qwen4/context_eval.py compare-kv D:/eval/context/results/T3.jsonl D:/eval/context/q8/T3.jsonl --output D:/eval/context/t3-f16-vs-q8.json
+```
+
 Scoring requires a valid JSON object with exactly the expected keys and typed values, or a single correctly named tool call with all expected arguments. The harness saves the complete server responses, request hashes, elapsed time and usage. Infrastructure errors count as unsuccessful attempts and are reported separately. Each paired summary includes the sample count, accuracy, difference from T=1, a task-resampled 95% percentile interval, output tokens, tool calls and successful tasks per hour. With four cases per workload and context, the individual intervals are exploratory. Results at different context lengths share task identities and should be analyzed separately.
 
 Three offline unit tests passed. They exercised calibration at all three target sizes with a deterministic mock counter, oracle grading for each task type, paired reporting and rejection of incomplete results. No GGUF inference or measured long-context quality results were available for this report.

@@ -202,35 +202,46 @@ def run(args):
 
 def report(args):
     expected = {f"{c}/{k}/{s}" for c, k, s in itertools.product(CONTEXTS, KINDS, SEEDS)}
+    precision = getattr(args, "precision", False)
+    labels = ("f16", "q8") if precision else ("T1", "T2", "T3")
+    varying = {"kv"} if precision else {"mode", "adapter_revision", "adapter_sha256"}
     runs = {}
     for path in args.results:
         rows = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines()]
+        if not rows:
+            raise ValueError("empty result file")
         by_id = {r["case"]["id"]: r for r in rows}
-        mode = rows[0]["config"]["mode"]
-        if mode in runs or set(by_id) != expected or len(rows) != len(expected):
-            raise ValueError("duplicate mode or incomplete task set")
-        if any(r["config"] != rows[0]["config"] for r in rows):
+        config = rows[0]["config"]
+        if precision and config["mode"] != "T3":
+            raise ValueError("the precision comparison requires T3 in both arms")
+        label = config.get("kv") if precision else config["mode"]
+        if label in runs or set(by_id) != expected or len(rows) != len(expected):
+            raise ValueError("duplicate arm or incomplete task set")
+        if any(r["config"] != config for r in rows):
             raise ValueError("mixed provenance within a run")
-        runs[mode] = by_id
-    if set(runs) != {"T1", "T2", "T3"}:
-        raise ValueError("provide all three modes")
+        runs[label] = by_id
+    if set(runs) != set(labels):
+        raise ValueError(f"expected all arms: {labels}")
+    control = runs[labels[0]]
     output = []
-    for mode in ("T1", "T2", "T3"):
-        for key, row in runs[mode].items():
-            ref = runs["T1"][key]
-            if (row["case"] != ref["case"] or any(row["config"][k] != ref["config"][k] for k in
-                    ("model_revision", "model_sha256", "chat_template_sha256", "model_name"))):
-                raise ValueError("unpaired tasks, GGUF, chat template or model name")
+    for label in labels:
+        for key, row in runs[label].items():
+            ref = control[key]
+            current_config = {k: v for k, v in row["config"].items() if k not in varying}
+            control_config = {k: v for k, v in ref["config"].items() if k not in varying}
+            if row["case"] != ref["case"] or current_config != control_config:
+                raise ValueError("unpaired cases or inconsistent engine provenance and runtime settings")
         for c in CONTEXTS:
             for kind in (*KINDS, "all"):
-                arm = [r for r in runs[mode].values() if r["case"]["context"] == c and
+                arm = [r for r in runs[label].values() if r["case"]["context"] == c and
                        (kind == "all" or r["case"]["kind"] == kind)]
-                changes = [int(r["correct"]) - int(runs["T1"][r["case"]["id"]]["correct"]) for r in arm]
+                changes = [int(r["correct"]) - int(control[r["case"]["id"]]["correct"]) for r in arm]
                 rng = random.Random(471)
                 boot = sorted(statistics.mean(rng.choices(changes, k=len(changes))) for _ in range(2000))
                 correct = sum(r["correct"] for r in arm)
                 duration = sum(r["seconds"] for r in arm)
-                output.append({"mode": mode, "context": c, "workload": kind, "cases": len(arm),
+                output.append({"mode": arm[0]["config"]["mode"], "kv": arm[0]["config"].get("kv"),
+                               "control": labels[0], "context": c, "workload": kind, "cases": len(arm),
                                "correct": correct, "infrastructure_errors": sum(r["error"] is not None for r in arm),
                                "accuracy": correct / len(arm), "paired_delta": statistics.mean(changes),
                                "paired_bootstrap_95pct": [boot[49], boot[1949]],
@@ -256,5 +267,9 @@ if __name__ == "__main__":
     p.add_argument("results", nargs=3)
     p.add_argument("--output", required=True)
     p.set_defaults(fn=report)
+    p = sub.add_parser("compare-kv", help="pair fixed T3 F16 and Q8 results")
+    p.add_argument("results", nargs=2)
+    p.add_argument("--output", required=True)
+    p.set_defaults(fn=report, precision=True)
     options = cli.parse_args()
     options.fn(options)

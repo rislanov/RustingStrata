@@ -54,7 +54,7 @@ class ContextTests(unittest.TestCase):
                     "type": "text", "text": json.dumps(truth)}
                 return {"content": [block], "usage": {"input_tokens": 5, "cache_read_input_tokens": 7, "output_tokens": 3}}
             base = dict(engine_revision="e", engine_sha256="h", model_revision="r", model_sha256="g", model_name="fixture",
-                        chat_template_sha256="tpl", adapter_revision=None, adapter_sha256=None)
+                        chat_template_sha256="tpl", kv="f16", adapter_revision=None, adapter_sha256=None)
             for mode in ["T1", "T2", "T3"]:
                 cfg = dict(base, mode=mode)
                 if mode != "T1":
@@ -66,6 +66,21 @@ class ContextTests(unittest.TestCase):
             args = SimpleNamespace(results=paths, output=d/"report")
             ev.report(args)
             self.assertTrue(all(r["accuracy"] == 1 and r["paired_delta"] == 0 for r in ev.read(args.output)))
+            q8rows = [json.loads(line) for line in paths[2].read_text().splitlines()]
+            for r in q8rows:
+                r["config"]["kv"] = "q8"
+                r["correct"] = False
+            q8 = d/"q8.jsonl"
+            q8.write_text("\n".join(map(json.dumps, q8rows)))
+            kvargs = SimpleNamespace(results=[q8, paths[2]], output=d/"paired-kv", precision=True)
+            ev.report(kvargs)
+            comparisons = [r for r in ev.read(kvargs.output) if r["kv"] == "q8"]
+            self.assertTrue(comparisons and all(r["paired_delta"] == -1 and r["control"] == "f16" for r in comparisons))
+            for r in q8rows:
+                r["config"]["adapter_sha256"] = "another-adapter"
+            q8.write_text("\n".join(map(json.dumps, q8rows)))
+            with self.assertRaisesRegex(ValueError, "inconsistent"):
+                ev.report(kvargs)
             lines = paths[1].read_text().splitlines()
             paths[1].write_text("\n".join(lines[:-1]))
             with self.assertRaisesRegex(ValueError, "incomplete"):
