@@ -105,7 +105,8 @@ def soak(args):
             recalled = marker in text or any(block.get("name") == "record_marker"
                                            and block.get("input") == {"marker": marker} for block in calls)
             failures += int(not recalled)
-            record("recall", tokens=n, passed=recalled, response=answer["content"])
+            record("recall", tokens=n, passed=recalled, response=answer["content"],
+                   cached_input_tokens=answer["usage"].get("cache_read_input_tokens"))
             history = first["messages"] + [{"role": "assistant", "content": answer["content"]}]
             continuation = [{"type": "tool_result", "tool_use_id": block["id"], "content": "Recorded."}
                             for block in calls]
@@ -119,6 +120,7 @@ def soak(args):
                                for block in result["content"] if block["type"] == "tool_use")
             failures += int(not cache_hit) + int(not correct_tool)
             record("tool", cache_hit=cache_hit, passed=correct_tool, response=result["content"],
+                   cached_input_tokens=result["usage"].get("cache_read_input_tokens"),
                    stop_reason=result.get("stop_reason"), output_tokens=result["usage"]["output_tokens"])
             if calls:
                 history = history + [{"role": "user", "content": continuation[:-1]},

@@ -27,7 +27,9 @@ def summarize(path):
         cycles.append(dict(tool_call_count=calls, tool_stop_reason=tool.get("stop_reason"),
                            tool_output_tokens=tool.get("output_tokens"), sequence=sequence, input_tokens=phases["recall"]["tokens"],
                            recall=phases["recall"]["passed"], tool=phases["tool"]["passed"],
-                           prefix_hit=phases["tool"]["cache_hit"], erased=reset["erased"],
+                           prefix_hit=tool["cache_hit"], erased=reset["erased"],
+                           recall_cached_tokens=phases["recall"].get("cached_input_tokens"),
+                           tool_cached_tokens=tool.get("cached_input_tokens"),
                            cleanup_seconds=reset["cleanup_seconds"], rss_after_reset_bytes=reset["rss"],
                            private_after_reset_bytes=reset.get("private_bytes")))
     last = rows[-1]
