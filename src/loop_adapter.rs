@@ -15,6 +15,54 @@ pub struct Adapter {
     pub(crate) tensors: BTreeMap<String, Tensor>,
 }
 
+pub(crate) fn validate_trunk(c: &crate::config::ModelConfig) -> Result<()> {
+    use crate::config::LayerKind;
+    ensure!(
+        c.arch == "qwen4exp" && (c.n_layer, c.n_embd, c.hc_n, c.hc_rank) == (40, 2048, 4, 256),
+        "loop adapter requires the 40-layer Qwen4-35B-A3B trunk with four 2048-wide HC streams"
+    );
+    ensure!(
+        (c.n_head, c.n_head_kv, c.head_dim, c.n_rot) == (16, 2, 256, 64)
+            && (c.idx_n_head, c.idx_head_dim, c.idx_top_k) == (4, 128, 2048),
+        "incompatible Qwen4 attention, RoPE or QSA dimensions"
+    );
+    ensure!(
+        (
+            c.ssm_d_inner,
+            c.ssm_d_state,
+            c.ssm_n_group,
+            c.ssm_dt_rank,
+            c.ssm_conv
+        ) == (4096, 128, 16, 32, 4),
+        "incompatible Qwen4 DeltaNet or convolution state dimensions"
+    );
+    ensure!(
+        (
+            c.n_expert,
+            c.n_expert_used,
+            c.n_ff_exp,
+            c.n_ff_shexp,
+            c.n_dense
+        ) == (256, 8, 512, 512, 0)
+            && c.n_embd_ple == 128,
+        "incompatible Qwen4 expert configuration or PLE width"
+    );
+    ensure!(
+        c.layers.len() == 40
+            && c.layers.iter().enumerate().all(|(i, kind)| {
+                *kind
+                    == if i % 4 == 3 {
+                        LayerKind::Attn
+                    } else {
+                        LayerKind::Delta
+                    }
+            })
+            && c.phys_layer.iter().copied().eq(0..40),
+        "loop adapter expects ten physical groups of three DeltaNet layers and one QSA layer"
+    );
+    Ok(())
+}
+
 // Each pair pins both execution metadata and weights. A manifest copied from a different
 // export is unsafe even when its tensor shapes agree (the bounded gates are pre-folded).
 const BUNDLES: [(&str, &str); 4] = [
@@ -175,6 +223,28 @@ fn decode_tensors(bytes: &[u8], expected_count: usize) -> Result<BTreeMap<String
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    #[ignore = "requires the pinned GGUF in STRATA_LOOP_GGUF"]
+    fn qwen4_trunk_compatibility() -> Result<()> {
+        let path = std::env::var("STRATA_LOOP_GGUF")?;
+        let gguf = crate::gguf::Gguf::open(Path::new(&path))?;
+        let config = crate::config::ModelConfig::from_gguf(&gguf)?;
+        validate_trunk(&config)?;
+        let mut wrong = config.clone();
+        wrong.layers.swap(2, 3);
+        assert!(validate_trunk(&wrong).is_err());
+        let mut wrong = config.clone();
+        wrong.phys_layer[27] = 11;
+        assert!(validate_trunk(&wrong).is_err());
+        let mut wrong = config.clone();
+        wrong.ssm_conv = 3;
+        assert!(validate_trunk(&wrong).is_err());
+        let mut wrong = config;
+        wrong.idx_top_k = 128;
+        assert!(validate_trunk(&wrong).is_err());
+        Ok(())
+    }
 
     fn tensor(dtype: &str, shape: &[usize], extent: [usize; 2], values: &[u8]) -> Vec<u8> {
         let header = json!({"w": {"dtype": dtype, "shape": shape, "data_offsets": extent}});

@@ -827,8 +827,10 @@ impl<'a> GpuModel<'a> {
     pub fn load_looped(m: &'a Model<'a>, gpu: Box<dyn Backend>, ctx: usize, chunk: usize, margin: usize, adapter: &Adapter) -> anyhow::Result<Self> {
         let c = &m.cfg;
         ensure!(gpu.name() == "cuda", "loop inference requires CUDA");
-        ensure!(c.arch == "qwen4exp" && (c.n_layer,c.n_embd,c.hc_n,c.n_expert,c.n_expert_used) == (40,2048,4,256,8)
-            && m.w.g.get("general.name")?.as_str() == Some("Qwen4-35B-A3B"), "loop adapter requires Qwen4-35B-A3B");
+        ensure!(m.w.g.get("general.name")?.as_str() == Some("Qwen4-35B-A3B"), "loop adapter requires Qwen4-35B-A3B");
+        crate::loop_adapter::validate_trunk(c)?;
+        ensure!((0..40).all(|il| m.w.layer(il, "ple_key.weight").is_ok() == (il == 1)),
+            "loop adapter expects PLE only in the second physical layer");
         let max_ctx = m.w.g.get("qwen4exp.context_length")?.as_u64().unwrap_or(0);
         ensure!(ctx >= 4 && ctx.is_multiple_of(4) && ctx as u64 <= max_ctx && ctx <= 1_048_576, "loop context must be a multiple of four within the trained context");
         ensure!(m.loras.is_empty() && m.draft_model.is_none() && c.dflash.is_none(), "loop adapters cannot be combined with draft models or LoRA");
