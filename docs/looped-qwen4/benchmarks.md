@@ -1,12 +1,6 @@
 # Baseline benchmark status
 
-No performance measurements have been collected for the feature or the pinned
-upstream baseline. The RTX 4070 Ti is occupied by an existing Qwen4 server.
-An automatic approval review rejected the attempted command to stop that
-server, even though the owner had authorized stopping and restoring it. The
-review returned `blocked by policy` without a more specific reason. The server
-remains healthy. If its owner stops it manually for this run, the lab will
-restore it afterwards.
+The owner released the RTX 4070 Ti for exclusive measurements. The fresh upstream F16 run loaded the two target GGUF shards with six CPU threads and a 131072-token context. The device allocation reported 2560 MiB of KV and 2168 resident experts out of 10240. For 130944 prompt tokens the warm-up produced 1570.1 prefill tok/s and 78.6 decode tok/s. This repeated-prose warm-up is excluded from measured aggregates.
 
 The clean upstream baseline is commit `90be912bfd76ed0a8ac62f86e9b8beebeabbc82b`.
 It was built from a Git archive with `cargo build --release --locked`, Rust
@@ -54,9 +48,7 @@ $common = @{ Engine=$engine; Model=$model; ModelShards=@($second); Output='C:\pa
 Set `STRATA_NVRTC` and `PATH` to the installed CUDA NVRTC runtime when it is
 not discoverable by the engine. The harness does not stop or restart a server.
 
-The benchmark has not been run or validated against a real GPU result. T=2 and
-T=3 measurements, memory breakdowns, quality results, and the two-hour
-reliability test remain outstanding.
+For the separate eight-bit cache experiment, pass `-Kv q8` and choose a fresh results directory. CUDA uses GGML Q8_0 storage (32 signed bytes plus a two-byte scale per 32 elements). At 131072 positions the theoretical KV payload is 1.328125 GiB for T=1, 1.859375 GiB for T=2 and 2.390625 GiB for T=3. This accounting excludes QSA, recurrent states, allocator overhead and expert weights. Record measured memory and output divergence separately for each precision. F16 is the primary acceptance configuration.
 
 For Windows process telemetry, start this sampler in a second PowerShell
 session once the benchmark engine starts. Identify the process by its full

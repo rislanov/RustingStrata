@@ -9,6 +9,7 @@ param(
     [ValidateSet(1,2,3)][int]$LoopDepth = 1,
     [string]$LoopAdapter,
     [string]$AdapterRevision,
+    [ValidateSet('f16','q8')][string]$Kv = 'f16',
     [int]$Context = 131072
 )
 
@@ -35,7 +36,7 @@ if ($LoopDepth -gt 1) {
         @{ path=$hash.Path; sha256=$hash.Hash }
     })
 }
-$prefix = "t$LoopDepth"
+$prefix = if ($Kv -eq 'f16') { "t$LoopDepth" } else { "t$LoopDepth-$Kv" }
 $raw = Join-Path $Output "$prefix-raw.json"
 $log = Join-Path $Output "$prefix.log"
 $summaryPath = Join-Path $Output "$prefix-summary.json"
@@ -60,7 +61,7 @@ try {
         4096,32768,32768,32768,32768,65536,65536,65536,65536,
         130944,130944,130944,130944)
     $arguments = @('bench','--model',$Model,'--gpu','--backend','cuda',
-        '--ctx',"$Context",'--kv','f16','--threads','6','--mtp','0',
+        '--ctx',"$Context",'--kv',$Kv,'--threads','6','--mtp','0',
         '--chunk','4096','--vram-margin','512','--arena','--prefill-cpu',
         '--pp',($lengths -join ','),'--tg','128','--reps','1','--json-out',$raw)
     if ($LoopDepth -gt 1) { $arguments += @('--loop-adapter',$LoopAdapter,'--loop-depth',"$LoopDepth") }
@@ -68,7 +69,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Benchmark exited $LASTEXITCODE. See $log." }
     $result = Get-Content -LiteralPath $raw -Raw | ConvertFrom-Json
     if ($result.schema -ne 'strata.bench.v1' -or $result.backend -ne 'cuda' -or
-        $result.ctx -ne $Context -or $result.kv -ne 'f16' -or $result.mtp -ne 0 -or
+        $result.ctx -ne $Context -or $result.kv -ne $Kv -or $result.mtp -ne 0 -or
         $result.results.Count -ne $lengths.Count) { throw 'Unexpected benchmark configuration or row count.' }
     $summary = foreach ($length in @(1024,4096,32768,65536,130944)) {
         $group = @($result.results | Where-Object { $_.pp -eq $length } | Select-Object -Skip 1)
@@ -92,7 +93,7 @@ try {
         adapter_revision=$AdapterRevision; adapter_files=$adapterHashes; loop_depth=$LoopDepth;
         os=[System.Runtime.InteropServices.RuntimeInformation]::OSDescription;
         cpu=(Get-CimInstance Win32_Processor | Select-Object -ExpandProperty Name); gpu=$gpu;
-        context=$Context; kv='f16'; threads=6; mtp=0; rows=@($summary) } |
+        context=$Context; kv=$Kv; threads=6; mtp=0; rows=@($summary) } |
         ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $summaryPath
 } finally {
     $env:XDG_CACHE_HOME = $previousCache
