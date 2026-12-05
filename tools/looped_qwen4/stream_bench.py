@@ -163,7 +163,7 @@ def summary(args):
             raise ValueError("missing or duplicated repetitions")
         rec = {"kind": kind, "requested_input": length, "phase": phase, "samples": len(group),
                "errors": len(group) - len(good), "decoded_128_samples": sum(r["usage"]["output_tokens"] == 128 for r in good)}
-        metrics = {k: [r[k] for r in good if r[k] is not None] for k in
+        metrics = {k: [r[k] for r in good if r.get(k) is not None] for k in
                    ("first_content_seconds", "first_visible_seconds", "elapsed_seconds", "message_start_seconds", "decode_tokens_per_second")}
         for k in ("output_tokens", "input_tokens", "cache_read_input_tokens"):
             metrics[k] = [r["usage"].get(k, 0) for r in good]
