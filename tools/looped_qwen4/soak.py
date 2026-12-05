@@ -99,11 +99,16 @@ def soak(args):
                 raise RuntimeError(f"unexpected filled input size {n}")
             answer = read("/v1/messages", first)
             text = "".join(block["text"] for block in answer["content"] if block["type"] == "text")
-            recalled = marker in text
+            calls = [block for block in answer["content"] if block["type"] == "tool_use"]
+            recalled = marker in text or any(block.get("name") == "record_marker"
+                                           and block.get("input") == {"marker": marker} for block in calls)
             failures += int(not recalled)
-            record("recall", tokens=n, passed=recalled)
-            history = first["messages"] + [{"role": "assistant", "content": text}]
-            body = message("Call record_marker with that marker.", history)
+            record("recall", tokens=n, passed=recalled, response=answer["content"])
+            history = first["messages"] + [{"role": "assistant", "content": answer["content"]}]
+            continuation = [{"type": "tool_result", "tool_use_id": block["id"], "content": "Recorded."}
+                            for block in calls]
+            continuation.append({"type": "text", "text": "Call record_marker with that marker."})
+            body = message(continuation, history)
             body["tools"] = first["tools"]
             cached_before = read("/api/stats")["cached_tokens"]
             result = read("/v1/messages", body)
@@ -111,7 +116,10 @@ def soak(args):
             correct_tool = any(block.get("name") == "record_marker" and block.get("input") == {"marker": marker}
                                for block in result["content"] if block["type"] == "tool_use")
             failures += int(not cache_hit) + int(not correct_tool)
-            record("tool", cache_hit=cache_hit, passed=correct_tool)
+            record("tool", cache_hit=cache_hit, passed=correct_tool, response=result["content"])
+            if calls:
+                history = history + [{"role": "user", "content": continuation[:-1]},
+                                     {"role": "assistant", "content": "Recorded."}]
             if sequence % 5 == 0:
                 review = message("Write a numbered checklist of 40 distinct build validation steps. "
                                  "Explain each step in a complete sentence.", history)
