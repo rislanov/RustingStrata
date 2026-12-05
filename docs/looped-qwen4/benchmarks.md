@@ -133,3 +133,18 @@ cargo test --release --locked --lib gpu_model::loop_ops::tests::profile_adapter_
 This microbenchmark runs the adapter without transformer weights or expert
 offload traffic. Its timings characterize isolated adapter and launch cost.
 End-to-end latency requires the full-model measurements above.
+
+## T=3 cache precision and expert placement
+
+On the RTX 4070 Ti, the same T=3 executable and compact adapter reported the
+following allocations at startup with 131,072 context slots, a 4,096-token
+prefill chunk and a 512 MiB VRAM margin.
+
+| KV format | KV allocation (MiB) | Prefill allocation (MiB) | GPU-resident experts out of 10,240 | GPU expert weights (MiB) |
+|---|---:|---:|---:|---:|
+| F16 | 4,608 | 1,166 | 829 | 1,555 |
+| Q8 | 2,448 | 1,166 | 1,979 | 3,713 |
+
+Q8 saved 2,160 MiB of KV storage. The automatic placement policy used the
+available capacity for 1,150 additional experts. Full-model timing therefore
+includes changes in expert placement as well as the cost of reading the cache.
