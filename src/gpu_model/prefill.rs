@@ -1128,6 +1128,10 @@ impl GpuModel<'_> {
             #[cfg(test)]
             if c.hc_n == 4 {
                 match il {
+                    14 | 18 | 22 | 26 if self.loop_state.is_some() => {
+                        let pass = (logical - 12) / 16;
+                        if pass > 0 { capture(t, format!("mixer_input_{}_{pass}", il + 1))?; }
+                    }
                     11 => capture(t, "prelude_exit".into())?,
                     27 => capture(t, format!("core_exit_{}", (logical - 27) / 16))?,
                     39 => capture(t, "coda_exit".into())?,

@@ -15,6 +15,7 @@ def boundaries(depth):
         yield f"core_entry_{p}"
         if p:
             for layer in (15, 19, 23, 27):
+                yield f"mixer_input_{layer}_{p}"
                 yield f"mixer_{layer}_{p}"
         yield f"core_exit_{p}"
     yield "coda_exit"

@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import sys
 
+import numpy as np
 import torch
 from safetensors.torch import load_file
 
@@ -28,7 +29,7 @@ def reference_module(checkout):
 
 
 @torch.inference_mode()
-def generate(checkout, adapter, output):
+def generate(checkout, adapter, output, native_trace=None):
     ref = reference_module(checkout)
     meta = json.loads((adapter / "loop_adapter_mlx.json").read_text())
     if meta["sushi_compat"] or not meta["delta_rms_match"]:
@@ -49,20 +50,41 @@ def generate(checkout, adapter, output):
         return x.flatten(1)
     def save(name, tensor):
         tensor.contiguous().numpy().astype("<f4").tofile(output / (name + ".f32"))
-    anchor, prev, current = sample(), sample(), sample()
-    save("anchor", anchor)
-    save("previous", prev)
-    save("current", current)
+    comparisons = []
+    def traced(name):
+        a = np.fromfile(native_trace / (name + ".f32"), dtype="<f4")
+        if a.size != 8192 or not np.isfinite(a).all():
+            raise ValueError(f"invalid native {name}")
+        return torch.from_numpy(a).reshape(1, 8192)
+    def output_op(name, reference, tap):
+        save(name, reference)
+        if native_trace:
+            actual = traced(tap)
+            gap = (reference - actual).abs()
+            passed = torch.isclose(actual, reference, atol=1e-5, rtol=1e-4).all().item()
+            comparisons.append(dict(tap=tap, max_absolute=gap.max().item(), passed=passed))
+    if native_trace:
+        run = json.loads((native_trace / "metadata.json").read_text())
+        if run["depth"] != meta["num_passes"]:
+            raise ValueError("trace and trained depth differ")
+        anchor = traced("prelude_exit")
+    else:
+        anchor, prev, current = sample(), sample(), sample()
+        save("anchor", anchor)
+        save("previous", prev)
+        save("current", current)
     entry = ref.FourStreamWorkspaceEntry(4, 2048, per_pass_conditioning=False, delta_rms_match=True)
     entry.norm_s.weight.copy_(weights["workspace_entry.norm_s.weight"])
     entry.norm_a.weight.copy_(weights["workspace_entry.norm_a.weight"])
     entry.entry_a.copy_(weights["workspace_entry.entry_a_t"].T)
     entry.entry_b.copy_(weights["workspace_entry.entry_b_t"].T)
     for p in range(1, meta["num_passes"]):
+        if native_trace:
+            prev = traced(f"core_exit_{p-1}")
         prefix = f"pass.{p}.workspace_entry"
         entry.g_state_base.copy_(weights[prefix + ".gs_tanh"].atanh())
         entry.g_mix_base.copy_(weights[prefix + ".gm"])
-        save(f"p{p}_entry", entry(anchor, prev))
+        output_op(f"p{p}_entry", entry(anchor, prev), f"workspace_{p}")
         for layer in meta["mixer_layers"]:
             prefix = f"mixer.{layer}"
             m = ref.GroupedCrossPassMixer(4, 2048, per_pass_conditioning=False, delta_rms_match=True)
@@ -72,12 +94,21 @@ def generate(checkout, adapter, output):
             gates = f"pass.{p}.{prefix}."
             m.gamma.copy_(weights[gates + "gamma"])
             m.delta_kappa.copy_(weights[gates + "one_plus_dkappa"] - 1)
-            save(f"p{p}_m{layer}", m(current, prev))
+            if native_trace:
+                current = traced(f"mixer_input_{layer}_{p}")
+            output_op(f"p{p}_m{layer}", m(current, prev), f"mixer_{layer}_{p}")
+    if native_trace:
+        report = {"depth": run["depth"], "ids": run["ids"], "adapter_sha256": meta["sha256"],
+                  "reference_source_sha256": REFERENCE_SHA256, "comparisons": comparisons}
+        (output / "comparisons.json").write_text(json.dumps(report, indent=2, allow_nan=False))
+        if not all(row["passed"] for row in comparisons):
+            raise ValueError("native adapter output diverged on full-model inputs")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ["checkout", "adapter", "output"]:
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--native-trace", type=Path, help="Use measured last-token activations from export_loop_trace")
     args = parser.parse_args()
-    generate(args.checkout, args.adapter, args.output)
+    generate(args.checkout, args.adapter, args.output, args.native_trace)

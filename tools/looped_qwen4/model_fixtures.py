@@ -86,6 +86,9 @@ def main():
         return result
     def save_hook(label):
         def hook(module, inputs, output):
+            if label.startswith("mixer_"):
+                layer = label.removeprefix("mixer_")
+                capture(f"mixer_input_{layer}_{visits.get(27, 0)}", inputs[0])
             capture(f"{label}_{visits.get(27, 0)}", output)
         return hook
     handles = [model.workspace_entry.register_forward_hook(save_hook("workspace"))]
