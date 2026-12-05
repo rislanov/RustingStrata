@@ -69,6 +69,21 @@ fn checkpoint_and_reset_reproduce_logits_at_each_depth() -> anyhow::Result<()> {
         assert_eq!(reused, 32, "T={depth} shared prefix");
         engine.reset()?;
         same_logits(&engine.prefill(&branch)?, &warm, depth, "branch logits");
+
+        // This budget holds one 32-token host checkpoint, including its
+        // convolution, GDN, QSA, PLE, and KV history, but cannot hold two GDN copies.
+        let recurrent_visits = 30 + 12 * (depth - 1);
+        engine.cache_ram = recurrent_visits * 2_195_456 * 3 / 2;
+        engine.erase_slot(0)?;
+        for (owner, expected_hit) in [(11, 0), (12, 0), (13, 0), (12, 32), (11, 0)] {
+            engine.owner = owner;
+            let (logits, hit) = engine.prefill_cached(&ids, 0, 32)?;
+            assert_eq!(hit, expected_hit, "T={depth} owner {owner} parked prefix");
+            same_logits(&logits, &first, depth, "owner and eviction replay");
+        }
+        engine.erase_slot(0)?;
+        let (_, hit) = engine.prefill_cached(&ids, 0, 32)?;
+        assert_eq!(hit, 0, "T={depth} erased sequence");
     }
     Ok(())
 }

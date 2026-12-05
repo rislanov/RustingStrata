@@ -1,7 +1,9 @@
 """Exercise an exclusively owned local server using the Anthropic Messages API."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
+from threading import Barrier
 import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -70,6 +72,21 @@ def soak(args):
                                       rss=process.memory_info().rss, system_used=mem.used, vram=live["vram"],
                                       experts=live["experts"], cached=live["cached_tokens"], **data)) + "\n")
 
+        def check_overlapping_requests():
+            markers = [f"CLIENT-A-{sequence:06d}", f"CLIENT-B-{sequence:06d}"]
+            ready = Barrier(2)
+            def send_prompt(i):
+                ready.wait(timeout=10)
+                reply = read("/v1/messages", message("Reply with this marker only: " + markers[i]))
+                text = "".join(b["text"] for b in reply["content"] if b["type"] == "text")
+                return {"expected_marker": markers[i], "recalled": markers[i] in text,
+                        "foreign_marker": markers[1-i] in text}
+            with ThreadPoolExecutor(max_workers=2) as clients:
+                results = list(clients.map(send_prompt, range(2)))
+            record("concurrent_clients", results=results)
+            return sum(not r["recalled"] or r["foreign_marker"] for r in results)
+
+        failures += check_overlapping_requests()
         while time.monotonic() - started < args.seconds:
             marker = f"LOG-{sequence:06d}"
             question = f"Build session {sequence}. " + prefix + f"The marker is {marker}. Return exactly that marker."
@@ -107,6 +124,7 @@ def soak(args):
             erased, latency = erase_after_disconnect()
             record("reset", erased=erased, cleanup_seconds=latency)
             sequence += 1
+        failures += check_overlapping_requests()
         record("finished", cycles=sequence, failed_checks=failures)
         if failures:
             raise RuntimeError(f"{failures} recall, tool, or prefix checks failed during the session")
