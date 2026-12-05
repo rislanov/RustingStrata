@@ -1389,7 +1389,10 @@ impl<'a> GpuModel<'a> {
         let moe_layers: Vec<usize> = range.clone().filter(|&il| c.is_moe_layer(il)).collect();
         let hc_cnt = if c.hc_n > 0 { Some(gpu.zeros::<u32>(HC_CNT)?) } else { None };
         let host_exp = if cache.is_some() && !moe_layers.is_empty() { HostShare::new(m, &*gpu, &moe_layers)? } else { None };
-        let worker = if !moe_layers.is_empty() { Some(CpuWorker::new(m, &*gpu, moe_layers)?) } else { None };
+        let worker = if let Some(state) = &loop_state {
+            let visits = (0..layers.len()).map(|i| (i, LoopState::visit(state.depth, i).0)).collect();
+            Some(CpuWorker::scheduled(m, &*gpu, visits)?)
+        } else if !moe_layers.is_empty() { Some(CpuWorker::new(m, &*gpu, moe_layers)?) } else { None };
         // R3a: prefetch the next layer's experts predicted by the previous token's routing there. Disabled on gfx11xx/iGPU
         // where the small L2 cache causes prefetching to evict active lines and hurt decode throughput.
         let want_prefetch = std::env::var("STRATA_MOE_PREFETCH").is_ok_and(|v| v != "0");
@@ -2257,6 +2260,7 @@ impl<'a> GpuModel<'a> {
     /// Write slot `s`'s saved state (its cached prompt) to `path` (`serve --slot-save-path`); returns its tokens and
     /// the file size.
     pub fn save_slot(&mut self, s: usize, path: &std::path::Path) -> anyhow::Result<(usize, u64)> {
+        ensure!(self.loop_state.is_none(), "on-disk slot state is unsupported with loop adapters");
         ensure!(s < self.slots().max(1), "no slot {s}");
         self.use_slot(s);
         let pk = self.snapshot_saved(usize::MAX)?.context("the slot holds no cached prompt")?;
@@ -2267,6 +2271,7 @@ impl<'a> GpuModel<'a> {
     /// Make the state in `path` (`save_slot`) slot `s`'s saved state, owned by `owner`: the next prompt that
     /// continues it starts from there. Returns its tokens.
     pub fn restore_slot(&mut self, s: usize, path: &std::path::Path, owner: u64) -> anyhow::Result<usize> {
+        ensure!(self.loop_state.is_none(), "on-disk slot state is unsupported with loop adapters");
         ensure!(s < self.slots().max(1), "no slot {s}");
         let mut pk = self.read_states(path)?.into_iter().next().context("no saved state in the file")?;
         self.use_slot(s);
@@ -2512,7 +2517,7 @@ impl<'a> GpuModel<'a> {
                     }
                 }
             }
-            res = self.layer(il, l, x, step, self.worker.as_ref(), nt, res, gq, from == Some(il))?;
+            res = self.layer(il, self.first + i, l, x, step, self.worker.as_ref(), nt, res, gq, from == Some(il))?;
             if let Some(df) = &self.dflash {
                 if let Some(idx) = df.cfg.target_layer_ids.iter().position(|&tl| tl == il) {
                     if res != 0 { g.add(x, res, nt * ne)?; res = 0; }
@@ -3614,7 +3619,7 @@ impl<'a> GpuModel<'a> {
                 self.mv(h.eh_proj.as_ref().unwrap(), eo, e2, x + so, d, nt)?;
             }
         }
-        let res = self.layer(c.n_layer, &h.layer, x, h.step_buf.addr(), h.worker.as_ref(), nt, 0, gq, resume)?;
+        let res = self.layer(c.n_layer, c.n_layer, &h.layer, x, h.step_buf.addr(), h.worker.as_ref(), nt, 0, gq, resume)?;
         if res != 0 { g.add(x, res, nt * ne)?; }
         if head {
             let last = x + 4 * ((nt - 1) * d) as u64;
@@ -3644,7 +3649,7 @@ impl<'a> GpuModel<'a> {
     /// One layer on x, after adding `res` (the previous layer's pending FFN output, or 0) to it. Returns this
     /// layer's pending FFN output (a dense FFN's, added by the next norm) or 0. `resume`: only the MoE down GEMV and
     /// combine onward, after a combine that gave up waiting for the CPU worker (see `finish`).
-    fn layer(&self, il: usize, l: &Layer, x: u64, step: u64, worker: Option<&CpuWorker>, nt: usize, res: u64, gq: i32, resume: bool) -> anyhow::Result<u64> {
+    fn layer(&self, il: usize, mailbox: usize, l: &Layer, x: u64, step: u64, worker: Option<&CpuWorker>, nt: usize, res: u64, gq: i32, resume: bool) -> anyhow::Result<u64> {
         let c = &self.m.cfg;
         let (g, eps, ne) = (&self.gpu, c.eps, c.n_embd);
         let p = |n: &str| self.bufs[n].addr();
@@ -3978,7 +3983,7 @@ impl<'a> GpuModel<'a> {
                     let fast = cache.fully_resident() && g.moe_mailbox_optional();
                     debug_assert!(!fast || (0..c.n_expert).all(|e| cache.slot(il, e) >= 0),
                         "the fast path needs every expert of layer {il} in VRAM");
-                    let mb = if fast { 0 } else { w.dev + (4 * il * w.layout.stride) as u64 };
+                    let mb = if fast { 0 } else { w.dev + (4 * mailbox * w.layout.stride) as u64 };
                     if !fast { self.mailbox_writes.set(self.mailbox_writes.get() + 1); }
                     // The previous token's routing of this layer, for the next token's prefetch (R3a).
                     let pid = self.pids.as_ref().map_or(0, |b| b.addr() + (4 * k * il) as u64);
@@ -4225,12 +4230,13 @@ impl<'a> GpuModel<'a> {
         let fast = self.expert_fast_path();
         let k = self.m.cfg.n_expert_used;
         if let (Some(cache), Some(w)) = (self.cache.as_mut(), self.worker.as_ref()) {
-            for il in self.first..(self.first + self.layers.len()).min(self.m.cfg.n_layer) {
+            for mailbox in self.first..self.first + self.layers.len() {
+                let il = self.loop_state.as_ref().map_or(mailbox, |state| LoopState::visit(state.depth, mailbox).0);
                 if cache.layer(il).is_none() { continue; }
                 // Fast path: every routed expert of the layer is resident by construction, so each token reads k
                 // hits and the mailbox is not touched. Reading it back to learn that would cost what R2 removes.
                 if fast { self.hits += k * nt; continue; }
-                let r = w.routing(il);
+                let r = w.routing(mailbox);
                 self.mailbox_reads.set(self.mailbox_reads.get() + 1);
                 let (hits, misses) = tally(&r);
                 self.hits += hits;
