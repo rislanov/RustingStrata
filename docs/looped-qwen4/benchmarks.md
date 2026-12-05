@@ -162,3 +162,8 @@ prefill chunk and a 512 MiB VRAM margin.
 Q8 saved 2,160 MiB of KV storage. The automatic placement policy used the
 available capacity for 1,150 additional experts. Full-model timing therefore
 includes changes in expert placement as well as the cost of reading the cache.
+
+At 130,944 input tokens the Q8 medians were 880.0 tokens/s for prefill and
+48.6 tokens/s for decode (48.5–48.9 across three runs). Relative to the same
+T=3 build with F16 KV, prefill increased by 4.8% and decode by 19.7%.
+[Q8 measurements, telemetry and raw artifact hashes](results/candidate-q8-t3.json)
