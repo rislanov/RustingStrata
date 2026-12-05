@@ -21,6 +21,12 @@ def main():
     ).strip()
     if revision != "8288d80a2ae6c81ce73a7fc45cfa6f6723b5f2fe":
         parser.error("unexpected loopedqwen-next revision")
+    modified = subprocess.check_output(
+        ["git", "-C", str(args.checkout), "status", "--porcelain", "--untracked-files=all",
+         "--", "src/looped_qwen_next"], text=True
+    )
+    if modified:
+        parser.error("reference Python sources differ from the pinned checkout")
     base_manifest = json.loads(Path(__file__).with_name("reference_shards.json").read_text())
     checks = {
         args.checkpoint: "ba5ee7d8219bcbca4ae50aa15405a8ff9cdf52abfd52511e089ec7565721e20f",
