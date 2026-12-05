@@ -107,3 +107,26 @@ candidate repeats passed. The unmodified upstream control at
 on its first run. Both the test and the keep-alive implementation match upstream.
 Linux release library tests reported 259 passed and seven ignored after checking
 registration of the new CUDA kernel on all three architecture lists.
+
+## Cross-platform regression scope
+
+The Linux integration command ran 40 test binaries or groups with Rust 1.100
+and release flags targeting x86-64-v3. With the Windows working tree mounted
+into the container, the Rust harness counted 583 passes, four failures and 22
+ignored. Some device- and model-gated tests return success after logging a
+skip. The four failures were the generated GLSL table check and the three
+shell benchmark tests. Both affected suites passed when rerun on an archive
+exported with `git -c core.autocrlf=false archive`; the table and shell script
+were verified byte-for-byte against their Git blobs.
+
+All 76 Vulkan shader sources compiled with shaderc 2026.4 and glslang 16.4.
+Fifty outputs differed byte-for-byte from the committed SPIR-V. Shader
+sources, committed binaries and generation script are identical to upstream.
+Debian Bookworm's glslc lacked GL_KHR_cooperative_matrix. The backend rejected
+Mesa llvmpipe as a CPU device, so this run measured compilation only.
+
+On Windows the actual Inkling 2 Mini UD-Q4_K_M CPU chunked-prefill test passed.
+With the real Qwen4 GGUF loaded on CPU, the server returned the expected HTTP
+400 for unsupported image input on both tested routes. Six newly added Rust
+files passed rustfmt directly. Workspace-wide rustfmt also reports differences
+on the unmodified upstream baseline.
