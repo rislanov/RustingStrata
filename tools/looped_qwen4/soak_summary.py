@@ -46,7 +46,8 @@ def summarize(path):
                                      for r in rows if r["phase"] == "fixed_history_tool"],
                 terminal_failed_checks=last["failed_checks"] if finished else None,
                 median_cleanup_seconds=median(r["cleanup_seconds"] for r in cycles) if cycles else None,
-                sustained_generations=[dict(sequence=r["sequence"], emitted=r["output_tokens"],
+                sustained_generations=[dict(sequence=r["sequence"], input_tokens=r["input_tokens"],
+                                            emitted=r["output_tokens"], stop_reason=r["stop_reason"],
                                             passed=r["passed"]) for r in rows if r["phase"] == "long_generation"])
 
 
