@@ -59,3 +59,23 @@ Adapter device weights use 23,592,960 bytes at T=2 and 23,920,640 at T=3. Fixed 
 ## Acceptance sequence
 
 Compare adapter operators to pinned PyTorch on identical inputs, check transitions across single-step and chunked prefill, verify sequence restore, then advance context and performance tests. Release requires the quality and reliability gates in the campaign specification. Allocator headroom, expert residency at 128K, HC numerical drift and parity of the complete quantized model remain empirical questions.
+
+## Extended context on the 12 GiB workstation
+
+The pinned base configuration declares 1,048,576 positions. The measured
+T=3 Q8 run at 131,072 slots reported 6,800 MiB for weights and state before
+resident expert weights. KV accounts for 2,448 MiB. The 18 QSA pools at
+128 FP32 values per four positions account for another 288 MiB. Holding the
+prefill chunk and model placement settings fixed gives the following projection.
+
+| Context slots | Input plus 128 requested output tokens | T=3 Q8 KV (MiB) | T=3 QSA pools (MiB) | Projected weights and state before resident experts (MiB) |
+|---:|---:|---:|---:|---:|
+| 131,072 | 130,944 + 128 | 2,448 | 288 | 6,800 (observed total) |
+| 262,144 | 262,016 + 128 | 4,896 | 576 | 9,536 |
+| 524,288 | 524,160 + 128 | 9,792 | 1,152 | 15,008 |
+
+The calculation scales only KV and QSA pools. Additional context-dependent
+workspace and driver allocations can increase the total. T=3 Q8 at 256K
+merits a device trial. At 512K the projection exceeds physical VRAM even
+with no resident experts under these settings. Extended-context runtime,
+throughput and quality require separate validation. [Primary allocation measurements](benchmarks.md)
