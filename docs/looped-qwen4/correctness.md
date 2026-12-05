@@ -74,7 +74,7 @@ Start a dedicated single-slot server with the desired adapter, F16 KV, six threa
 python tools/looped_qwen4/soak.py --port 18082 --pid <server-pid> --model <served-alias> --log <new-output.jsonl> --seconds 7200
 ```
 
-The driver verifies the PID owns the port, measures the rendered input length, checks a conversation-specific marker and exact tool arguments, requires a cache hit, disconnects a streaming response and erases the slot. Its JSONL samples process RSS, system memory, device memory, expert counts and prefix hits between requests. Retain server logs and review memory after resets and CUDA diagnostics before accepting a run. A sample taken after a request is not a peak allocation measurement. Only the harness has been prepared; the two-hour session requires exclusive model capacity.
+The driver verifies the PID owns the port, measures the rendered input length, checks a conversation-specific marker and exact tool arguments, requires a cache hit, disconnects a streaming response and erases the slot. Its JSONL samples process RSS, system memory, device memory, expert counts and prefix hits between requests. Retain server logs and review memory after resets and CUDA diagnostics before accepting a run. A sample taken after a request is not a peak allocation measurement. During the first T=3 F16 cycle, the server emitted 256 tokens after a 130,777-token input. Following a separate client disconnect, erase cleared 130,618 tokens in 62 ms and the server accepted another 130,659-token input. This single cycle provides no long-term memory bound. The follow-up tool-call outcome is recorded in the [quality evaluation](quality-evaluation.md).
 
 ## Windows release verification
 
