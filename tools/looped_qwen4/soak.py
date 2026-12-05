@@ -87,7 +87,7 @@ def soak(args):
             return sum(not r["recalled"] or r["foreign_marker"] for r in results)
 
         failures += check_overlapping_requests()
-        while time.monotonic() - started < args.seconds:
+        while (sequence < args.cycles if args.cycles is not None else time.monotonic() - started < args.seconds):
             marker = f"LOG-{sequence:06d}"
             question = f"Build session {sequence}. " + prefix + f"The marker is {marker}. Return exactly that marker."
             first = message(question)
@@ -156,8 +156,12 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--pid", type=int, required=True)
     parser.add_argument("--log", type=Path, required=True)
-    parser.add_argument("--seconds", type=int, default=7200)
+    stop = parser.add_mutually_exclusive_group()
+    stop.add_argument("--cycles", type=int, help="run an exact number of complete cycles for paired comparisons")
+    stop.add_argument("--seconds", type=int, default=7200)
     args = parser.parse_args()
+    if args.cycles is not None and args.cycles < 1:
+        parser.error("cycle count must be positive")
     if args.seconds < 1:
         parser.error("duration must be positive")
     soak(args)
