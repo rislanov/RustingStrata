@@ -1,6 +1,9 @@
 # Coding quality evaluation
 
-Paired model Pass@1 results are pending. The official evaluator scored the
+The initial stock run passed 152/164 HumanEval and 142/164 HumanEval+
+tasks. Paired loop-depth scores are pending. [Stock grading results](results/humaneval-t1.json)
+
+The official evaluator scored the
 canonical solutions 164/164 and the negative control 0/164 on both the base
 and extended tests. The 128K tool-call observation below comes from a live
 T=3 server. [Scorer controls](results/evalplus-controls.json)
@@ -77,7 +80,7 @@ It starts two EvalPlus workers under an unprivileged account with networking
 disabled, a read-only root filesystem, a four-CPU limit and 4 GiB of memory.
 Before retaining the result, it verifies the official dataset hash, task
 coverage, scored source and base/plus statuses. It records the image ID and
-artifact digests in a companion scoring manifest. Official scoring is pending.
+artifact digests in a companion scoring manifest.
 
 ```powershell
 $image = '<recorded-image-id>'
@@ -106,9 +109,8 @@ all counts are known. They remain unavailable for a truncated attempt because
 its partial token count is unknown. Empty responses and transport failures do
 not count as valid Python syntax.
 
-This harness covers executable coding tasks only. Agentic coding, long-context
-retrieval, tool calling, full token accounting, and a quality conclusion remain
-outstanding.
+Separate suites below measure agentic coding, long-context retrieval and tool
+calling. A conclusion across all three depths requires completed paired runs.
 
 ## Agentic repository tasks
 
@@ -141,8 +143,8 @@ provenance, generation settings, tool-turn budget, and suite hash. Compare
 manifests and task hashes before interpreting paired results. Each task gets a
 separate message history. Capture server startup configuration and ensure the
 model instance is isolated from other users and sessions. The fixture
-self-check and mock tool-call sessions passed. No model has been evaluated on
-these tasks, and no agentic quality result is claimed.
+self-check and mock tool-call sessions passed. T=1 and T=2 completed all
+20 tasks. [Paired agentic results](results/agentic-t1-vs-t2.json)
 
 Repeat the T=1 collection in a fresh output directory per retry round using
 the same runtime settings and a fresh slot. The paired report checks the
@@ -156,7 +158,7 @@ unsuccessful. Its partial token and tool-call costs are unknown. The paired
 python tools/looped_qwen4/agentic_report.py --directory $out --retry-directory "${out}-retry1" --retry-directory "${out}-retry2" --output "$out/agentic-summary.json"
 ```
 
-The paired retrieval, cross-file reasoning and tool-argument workload uses 20 cases at each of 32K, 64K and 128K combined context. Its three offline tests passed. The model runs are pending. [Long-context quality methodology](long-context-quality.md)
+The paired retrieval, cross-file reasoning and tool-argument workload uses 20 cases at each of 32K, 64K and 128K combined context. Its three offline tests passed. T=1 completed all 60 cases. [Long-context quality methodology and results](long-context-quality.md)
 
 ## Observed multi-turn tool call at 128K
 
@@ -224,8 +226,7 @@ Times sum the recorded per-attempt wall times for the attempts selected.
 | 3 | 19/20 | 24 | 132.76 | 119 |
 
 The third attempt recovered `security_storage`. All three attempts at
-`repair_offset` failed the original grader. Matching this retry policy to
-the measured T=2 and T=3 time budgets requires their paired runs.
+`repair_offset` failed the original grader.
 
 T=2 passed 19/20 on the first attempt in 177.67 seconds with 109 tool
 calls. Its one additional success over the original T=1 was
