@@ -1,7 +1,11 @@
 # Coding quality evaluation
 
-No model quality results have been collected. The collector has only been
-exercised with a local mock server and mock scoring data. On the same 164-task
+Paired model Pass@1 results are pending. The official evaluator scored the
+canonical solutions 164/164 and the negative control 0/164 on both the base
+and extended tests. The 128K tool-call observation below comes from a live
+T=3 server. [Scorer controls](results/evalplus-controls.json)
+
+On the same 164-task
 HumanEval+ Direct suite, the adapter publisher reports 127 stock successes and
 128 at T=3 with FP8 base weights. A five-percentage-point gain on this suite
 requires at least nine additional successes. The publisher's most improved
@@ -167,8 +171,8 @@ single conversation does not establish a difference between depths.
 The engine and adapter match the T=3 F16 benchmark build. [Build and model metadata](results/candidate-f16-t3.json)
 
 To replay the first stability conversation at each depth, launch each server
-with the same GGUF, chat template, F16 cache, six threads, 131,072 slots of
-context and a single sequence slot. Set the server alias, endpoint port and
+with the same GGUF, chat template, F16 cache, six threads, a context capacity of
+131,072 tokens and a single sequence slot. Set the server alias, endpoint port and
 PID to the running instance. Use a fresh output path for each arm.
 
 ```powershell
