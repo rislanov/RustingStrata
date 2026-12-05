@@ -13,6 +13,12 @@ The target is the 40-layer Qwen4-35B-A3B trunk. The tested input file header rep
 | [loopedqwen](https://github.com/jasontitus/loopedqwen/tree/33bc0dacf2509f761767db10661c7701b78a5907) | 33bc0dacf2509f761767db10661c7701b78a5907 | MIT, earlier Qwen3.8 integration. Use next's Qwen4 controller for this architecture |
 | [Adapter](https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B/tree/7b08957d6bf36562a825e3c248285c37f6c361b6) | 7b08957d6bf36562a825e3c248285c37f6c361b6 | MIT, four pinned bundles. The native loader pins each manifest and tensor file by SHA-256 |
 
+The pinned [official BF16 checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/LICENSE)
+and [Unsloth GGUF export](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/85a51187d937d87d799be9a10fa30732ee31432c/LICENSE)
+each include a LICENSE file and declare Apache-2.0 in model-card metadata.
+The pinned adapter declares MIT in its model card and has no root LICENSE file.
+Model and adapter weights are obtained separately from their publishers.
+
 The older Sushi revision described in the integration guide accepts compact bundles and omits delta RMS matching. The current Sushi loader resolves either the bounded gates in the MLX export or their folded equivalents in the compact export. Both manifests request Open-Channel v4. This implementation selects v4 for both exports. Legacy Sushi numerics would require a separate explicit mode.
 
 ## Execution and state ownership
