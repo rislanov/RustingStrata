@@ -204,7 +204,9 @@ file with the requested signature and the expression `coordinate + offset`.
 It also included a function docstring. The grader requires a single return
 statement in the function body and rejected this correct implementation.
 Keep the original score for paired comparisons and identify docstring-only
-rejections separately in every arm. On `security_storage`, T=1 stopped
+rejections separately in every arm. T=2 also submitted the correct
+expression with a docstring and received the same rejection.
+On `security_storage`, T=1 stopped
 issuing tool calls before submission. The latter failure is independent of
 the arithmetic grader.
 
@@ -224,6 +226,14 @@ Times sum the recorded per-attempt wall times for the attempts selected.
 The third attempt recovered `security_storage`. All three attempts at
 `repair_offset` failed the original grader. Matching this retry policy to
 the measured T=2 and T=3 time budgets requires their paired runs.
+
+T=2 passed 19/20 on the first attempt in 177.67 seconds with 109 tool
+calls. Its one additional success over the original T=1 was
+`security_storage`. The paired difference was +5 percentage points,
+with a task-resampled 95% percentile interval from 0 to +15 points. This
+interval covers variation across the 20 fixed tasks and excludes generation
+variability within a task. The recorded T=1 retry policy reached the same
+19 successes in 132.76 seconds. [Paired scores and provenance](results/agentic-t1-vs-t2.json)
 
 ### Greedy coding repeatability
 

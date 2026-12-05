@@ -1,0 +1,97 @@
+{
+  "arms": [
+    {
+      "config": {
+        "mode": "T1",
+        "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+        "engine_sha256": "12e64d1919541b5cc3ab90a42484b19ff9429398030e562aa22eb9b14a72f923",
+        "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+        "model_sha256": [
+          "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76",
+          "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+        ],
+        "adapter_revision": null,
+        "adapter_sha256": null,
+        "chat_template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+        "model_name": "qwen4-35b-a3b",
+        "max_tokens": 1024,
+        "ctx": 131072,
+        "kv": "f16",
+        "mtp": 0,
+        "threads": 6,
+        "gpu": "RTX 4070 Ti 12 GB",
+        "cpu": "Intel Core i5-14600KF",
+        "driver": "616.56",
+        "nvrtc": "13.1",
+        "backend": "cuda",
+        "chunk": 4096,
+        "prefill_cpu": true,
+        "vram_margin_mib": 512,
+        "parallel": 1,
+        "arena": true,
+        "default_reasoning_effort": "none",
+        "os": "Windows 11 Home 10.0.26300",
+        "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
+      },
+      "records_sha256": "e393fcb2406558ddaaae63f87d8e21d1158724f4362364fc5a36e4b86bb3785e",
+      "tasks": 20,
+      "passed": 18,
+      "seconds": 112.36477109996486,
+      "successful_tasks_per_hour": 576.6932052248916,
+      "tool_calls": 101
+    },
+    {
+      "config": {
+        "mode": "T2",
+        "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+        "engine_sha256": "12e64d1919541b5cc3ab90a42484b19ff9429398030e562aa22eb9b14a72f923",
+        "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+        "model_sha256": [
+          "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76",
+          "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+        ],
+        "adapter_revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+        "adapter_sha256": "9d3f5f4bebcf73b7429e193bd918d6ac2b240b38d4f402e7a1d9c17273e82dd6",
+        "chat_template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+        "model_name": "qwen4-35b-a3b",
+        "max_tokens": 1024,
+        "ctx": 131072,
+        "kv": "f16",
+        "mtp": 0,
+        "threads": 6,
+        "gpu": "RTX 4070 Ti 12 GB",
+        "cpu": "Intel Core i5-14600KF",
+        "driver": "616.56",
+        "nvrtc": "13.1",
+        "backend": "cuda",
+        "chunk": 4096,
+        "prefill_cpu": true,
+        "vram_margin_mib": 512,
+        "parallel": 1,
+        "arena": true,
+        "default_reasoning_effort": "none",
+        "os": "Windows 11 Home 10.0.26300",
+        "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
+      },
+      "records_sha256": "c2b43168ca195c756d3e25b85235366d35309da6ae257a699104056e65952bd4",
+      "tasks": 20,
+      "passed": 19,
+      "seconds": 177.6687528000184,
+      "successful_tasks_per_hour": 384.9860986922677,
+      "tool_calls": 109
+    }
+  ],
+  "paired": {
+    "difference": 0.05,
+    "percentile_interval_95": [
+      0.0,
+      0.15
+    ],
+    "resamples": 20000,
+    "seed": 42,
+    "t2_only": [
+      "security_storage"
+    ],
+    "t1_only": []
+  }
+}
