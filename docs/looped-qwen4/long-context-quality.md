@@ -36,3 +36,12 @@ began with a fenced object containing the correct value and then added
 explanations. One trace response lacked a complete object. All 20
 requests received API responses. These diagnostics preserve the strict
 score. Paired results at the other depths are pending.
+
+## Stock model at 64K
+
+T=1 passed 4 of 20 strict checks with F16 KV. All four tool calls had the
+expected name and arguments. None of the 16 text responses satisfied the
+whole-response JSON requirement. Every request accounted for 65,408 input
+tokens including prefix hits, with 128 tokens reserved for generation.
+Seven text responses reached the output limit and nine ended naturally.
+All 20 requests received API responses.
