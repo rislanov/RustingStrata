@@ -1,4 +1,6 @@
-use rusting_strata::{backend, gguf::Gguf, gpu_model::GpuModel, loop_adapter::Adapter, model::Model};
+use rusting_strata::{
+    backend, gguf::Gguf, gpu_model::GpuModel, loop_adapter::Adapter, model::Model,
+};
 use std::path::PathBuf;
 
 #[test]
