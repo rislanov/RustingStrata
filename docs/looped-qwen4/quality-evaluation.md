@@ -1,0 +1,95 @@
+# Coding quality evaluation
+
+No model quality results have been collected. The collector has only been
+exercised with a local mock server and mock scoring data. HumanEval+ is a
+public benchmark and may overlap model or adapter training data. Check available
+training disclosures before interpreting results as out-of-distribution quality.
+
+The collector uses all 164 HumanEval+ v0.1.10 tasks and expects the official
+compressed dataset SHA-256
+`272720b90ac375502c8ed23cd791c2a93dfb22a911641a494da74a426c09f101`.
+The scorer source is pinned to EvalPlus commit
+`26d6d00bb1fd0fa37f39c99d5290da67891d1c5e`. The evaluation must use a Docker
+image built from that checkout, with its image ID recorded before scoring.
+EvalPlus is distributed under Apache-2.0. [EvalPlus source](https://github.com/evalplus/evalplus/tree/26d6d00bb1fd0fa37f39c99d5290da67891d1c5e)
+
+The collector asks each locally hosted model for a complete Python solution,
+using identical task text, greedy decoding, and output budget. It preserves
+unmodified response content in `T1.jsonl`, `T2.jsonl`, or `T3.jsonl`. Invalid
+syntax, Markdown, empty answers, and request errors are preserved as submissions
+and count as failures. Full responses, request errors, task prompt hashes,
+elapsed wall time, and API usage are recorded separately. Manifests carry
+operator-supplied engine, model, adapter, and chat template provenance. Verify
+those hashes against the loaded server before starting. The API must use the
+same chat template and settings for all modes.
+
+Download the dataset and prepare the evaluator once, before isolation. On
+PowerShell, from the repository root and with Docker available, run the
+following using local paths for the checkout and results directory.
+
+```powershell
+$ref = 'C:\path\to\evalplus'
+$out = 'C:\path\to\quality-results'
+New-Item -ItemType Directory -Force $out | Out-Null
+git clone https://github.com/evalplus/evalplus $ref
+git -C $ref checkout 26d6d00bb1fd0fa37f39c99d5290da67891d1c5e
+curl.exe -L --fail -o "$out\HumanEvalPlus.jsonl.gz" https://github.com/evalplus/humanevalplus_release/releases/download/v0.1.10/HumanEvalPlus.jsonl.gz
+python -c "import gzip, pathlib, sys; pathlib.Path(sys.argv[2]).write_bytes(gzip.open(sys.argv[1], 'rb').read())" "$out\HumanEvalPlus.jsonl.gz" "$out\HumanEvalPlus.jsonl"
+docker build -t looped-evalplus-pinned $ref
+docker image inspect looped-evalplus-pinned --format '{{.Id}}'
+```
+
+Record that image ID with the run. Docker build resolves external dependencies,
+so retain the built image for reproduction. Create one UTF-8 JSON configuration
+per mode, using the same engine revision, model revision, model hashes, chat
+template hash, model name, and output budget. The model SHA field can hold a
+list of shard hashes. Set both adapter fields to null for T1. Set them to the
+actual adapter revision and hashes for T2 and T3.
+
+```json
+{"mode":"T1","engine_revision":"<commit>","engine_sha256":"<hash>","model_revision":"<revision>","model_sha256":["<shard-1>","<shard-2>"],"adapter_revision":null,"adapter_sha256":null,"chat_template_sha256":"<hash>","model_name":"<server-model-id>","max_tokens":1024}
+```
+
+Load each mode in turn and collect it into the same results directory. Capture
+the engine's startup log and effective configuration outside this script. The
+collector only accepts a loopback HTTP endpoint and does not restart a server.
+
+```powershell
+python tools/looped_qwen4/paired_eval.py collect --dataset "$out\HumanEvalPlus.jsonl.gz" --config "$out\t1-config.json" --url http://127.0.0.1:8080 --output $out
+python tools/looped_qwen4/paired_eval.py collect --dataset "$out\HumanEvalPlus.jsonl.gz" --config "$out\t2-config.json" --url http://127.0.0.1:8080 --output $out
+python tools/looped_qwen4/paired_eval.py collect --dataset "$out\HumanEvalPlus.jsonl.gz" --config "$out\t3-config.json" --url http://127.0.0.1:8080 --output $out
+```
+
+Score generated code in a container with networking disabled, no credentials,
+no host home directory mounted, dropped Linux capabilities, and bounded
+resources. Use the recorded image ID rather than a mutable tag. These commands
+use EvalPlus's documented `evalplus.evaluate` interface. Verify container
+support and isolation on the machine before running generated code. They have
+not yet been exercised in this environment.
+The Docker CLI is installed here, but its Linux engine was unavailable when
+checked, so no official scoring was run.
+
+```powershell
+$image = '<recorded-image-id>'
+$dataset = (Resolve-Path "$out\HumanEvalPlus.jsonl").Path
+$results = (Resolve-Path $out).Path
+foreach ($mode in @('T1','T2','T3')) {
+  docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 4g --cpus 4 --pids-limit 256 --tmpfs /tmp:rw,size=2g --env HOME=/tmp --env XDG_CACHE_HOME=/tmp/cache --env HUMANEVAL_OVERRIDE_PATH=/dataset.jsonl --mount "type=bind,source=$dataset,target=/dataset.jsonl,readonly" --mount "type=bind,source=$results,target=/app" $image evalplus.evaluate --dataset humaneval --samples "/app/$mode.jsonl"
+}
+python tools/looped_qwen4/paired_eval.py report --directory $out
+```
+
+The report requires complete task coverage, verifies official dataset hashes
+and scored solutions, checks paired prompts and common settings, and computes
+pass@1, task throughput, median successful response time, output tokens when
+reported by the server, and paired bootstrap confidence intervals. Capture any
+failures, including evaluator errors, alongside the result files. The collector
+makes no automatic retries. To compare measured T1 retries against each loop
+mode's per-task wall-clock budget, repeat the T1 collection and official scoring
+in separate directories, then pass each directory as `--retry-directory` to
+`report`. Greedy retries can repeat the same result. Report how many retry
+rounds were supplied and whether later attempts fit the matched budget.
+
+This harness covers executable coding tasks only. Agentic coding, long-context
+retrieval, tool calling, full token accounting, and a quality conclusion remain
+outstanding.
