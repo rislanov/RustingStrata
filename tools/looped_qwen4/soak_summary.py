@@ -22,7 +22,10 @@ def summarize(path):
                 phases[row["phase"]] = row
         if set(phases) != {"recall", "tool", "client_disconnected"}:
             raise ValueError("missing phase in a completed cycle")
-        cycles.append(dict(sequence=sequence, input_tokens=phases["recall"]["tokens"],
+        tool = phases["tool"]
+        calls = sum(block["type"] == "tool_use" for block in tool["response"])
+        cycles.append(dict(tool_call_count=calls, tool_stop_reason=tool.get("stop_reason"),
+                           tool_output_tokens=tool.get("output_tokens"), sequence=sequence, input_tokens=phases["recall"]["tokens"],
                            recall=phases["recall"]["passed"], tool=phases["tool"]["passed"],
                            prefix_hit=phases["tool"]["cache_hit"], erased=reset["erased"],
                            cleanup_seconds=reset["cleanup_seconds"], rss_after_reset_bytes=reset["rss"]))
@@ -31,6 +34,9 @@ def summarize(path):
     if finished and last["cycles"] != len(cycles):
         raise ValueError("cycle count differs from terminal record")
     return dict(finished=finished, observed_seconds=last["elapsed"], completed_cycles=cycles,
+                fixed_history_tools=[dict(sequence=r["sequence"], input_tokens=r["input_tokens"],
+                                          passed=r["passed"], stop_reason=r["stop_reason"])
+                                     for r in rows if r["phase"] == "fixed_history_tool"],
                 terminal_failed_checks=last["failed_checks"] if finished else None,
                 median_cleanup_seconds=median(r["cleanup_seconds"] for r in cycles) if cycles else None,
                 sustained_generations=[dict(sequence=r["sequence"], emitted=r["output_tokens"],
