@@ -220,5 +220,14 @@
       "median": 1.888805593552804,
       "max": 6.46962326470697
     }
+  },
+  "startup_gpu_memory": {
+    "weights_and_state_mib": 6800,
+    "kv_mib": 2448,
+    "context_tokens": 131072,
+    "prefill_mib": 1166,
+    "gpu_experts": 1979,
+    "total_experts": 10240,
+    "gpu_expert_mib": 3713
   }
 }
