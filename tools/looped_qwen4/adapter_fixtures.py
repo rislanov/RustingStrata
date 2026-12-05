@@ -29,15 +29,48 @@ def reference_module(checkout):
 
 
 @torch.inference_mode()
-def generate(checkout, adapter, output, native_trace=None):
+def trained_ops(checkout, adapter):
     ref = reference_module(checkout)
-    meta = json.loads((adapter / "loop_adapter_mlx.json").read_text())
+    manifest = (adapter / "loop_adapter_mlx.json").read_bytes()
+    if hashlib.sha256(manifest).hexdigest() not in {
+        "1a1b2dd98be781d75f17925f34158923ceb97c9800d9db93b2c017391a99465d",
+        "d36b1297fc699a221ba3269c023b03183d043be8967cba5bbca935e00ff31efe",
+    }:
+        raise ValueError("expected the pinned full MLX manifest at adapter revision 7b08957d")
+    meta = json.loads(manifest)
     if meta["sushi_compat"] or not meta["delta_rms_match"]:
         raise ValueError("the fixture oracle needs raw gates from the full mlx v4 bundle")
     path = adapter / "loop_adapter_mlx.safetensors"
     if hashlib.sha256(path.read_bytes()).hexdigest() != meta["sha256"]:
         raise ValueError("sidecar checksum mismatch")
     weights = load_file(path, device="cpu")
+    modules = {}
+    for p in range(1, meta["num_passes"]):
+        entry = ref.FourStreamWorkspaceEntry(4, 2048, per_pass_conditioning=False, delta_rms_match=True)
+        entry.norm_s.weight.copy_(weights["workspace_entry.norm_s.weight"])
+        entry.norm_a.weight.copy_(weights["workspace_entry.norm_a.weight"])
+        entry.entry_a.copy_(weights["workspace_entry.entry_a_t"].T)
+        entry.entry_b.copy_(weights["workspace_entry.entry_b_t"].T)
+        prefix = f"pass.{p}.workspace_entry"
+        entry.g_state_base.copy_(weights[prefix + ".gs_tanh"].atanh())
+        entry.g_mix_base.copy_(weights[prefix + ".gm"])
+        modules[p, -1] = entry.eval()
+        for layer in meta["mixer_layers"]:
+            prefix = f"mixer.{layer}"
+            m = ref.GroupedCrossPassMixer(4, 2048, per_pass_conditioning=False, delta_rms_match=True)
+            m.norm.weight.copy_(weights[prefix + ".norm.weight"])
+            m.mix_a.copy_(weights[prefix + ".mix_a_t"].T)
+            m.mix_b.copy_(weights[prefix + ".mix_b_t"].T)
+            gates = f"pass.{p}.{prefix}."
+            m.gamma.copy_(weights[gates + "gamma"])
+            m.delta_kappa.copy_(weights[gates + "one_plus_dkappa"] - 1)
+            modules[p, layer] = m.eval()
+    return meta, modules
+
+
+@torch.inference_mode()
+def generate(checkout, adapter, output, native_trace=None):
+    meta, modules = trained_ops(checkout, adapter)
     output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     rng = torch.Generator().manual_seed(37271)
@@ -73,30 +106,14 @@ def generate(checkout, adapter, output, native_trace=None):
         save("anchor", anchor)
         save("previous", prev)
         save("current", current)
-    entry = ref.FourStreamWorkspaceEntry(4, 2048, per_pass_conditioning=False, delta_rms_match=True)
-    entry.norm_s.weight.copy_(weights["workspace_entry.norm_s.weight"])
-    entry.norm_a.weight.copy_(weights["workspace_entry.norm_a.weight"])
-    entry.entry_a.copy_(weights["workspace_entry.entry_a_t"].T)
-    entry.entry_b.copy_(weights["workspace_entry.entry_b_t"].T)
     for p in range(1, meta["num_passes"]):
         if native_trace:
             prev = traced(f"core_exit_{p-1}")
-        prefix = f"pass.{p}.workspace_entry"
-        entry.g_state_base.copy_(weights[prefix + ".gs_tanh"].atanh())
-        entry.g_mix_base.copy_(weights[prefix + ".gm"])
-        output_op(f"p{p}_entry", entry(anchor, prev), f"workspace_{p}")
+        output_op(f"p{p}_entry", modules[p, -1](anchor, prev), f"workspace_{p}")
         for layer in meta["mixer_layers"]:
-            prefix = f"mixer.{layer}"
-            m = ref.GroupedCrossPassMixer(4, 2048, per_pass_conditioning=False, delta_rms_match=True)
-            m.norm.weight.copy_(weights[prefix + ".norm.weight"])
-            m.mix_a.copy_(weights[prefix + ".mix_a_t"].T)
-            m.mix_b.copy_(weights[prefix + ".mix_b_t"].T)
-            gates = f"pass.{p}.{prefix}."
-            m.gamma.copy_(weights[gates + "gamma"])
-            m.delta_kappa.copy_(weights[gates + "one_plus_dkappa"] - 1)
             if native_trace:
                 current = traced(f"mixer_input_{layer}_{p}")
-            output_op(f"p{p}_m{layer}", m(current, prev), f"mixer_{layer}_{p}")
+            output_op(f"p{p}_m{layer}", modules[p, layer](current, prev), f"mixer_{layer}_{p}")
     if native_trace:
         report = {"depth": run["depth"], "ids": run["ids"], "adapter_sha256": meta["sha256"],
                   "reference_source_sha256": REFERENCE_SHA256, "comparisons": comparisons}

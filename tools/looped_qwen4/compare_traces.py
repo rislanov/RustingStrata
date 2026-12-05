@@ -1,5 +1,6 @@
 """Compare last-token Rust and PyTorch traces from identical token IDs and depth."""
 import argparse
+from contextlib import contextmanager
 import json
 from pathlib import Path
 
@@ -22,19 +23,31 @@ def boundaries(depth):
     yield "logits"
 
 
+@contextmanager
+def open_reference(reference):
+    if reference.is_dir():
+        meta = json.loads((reference / "metadata.json").read_text())
+        names = {p.stem for p in reference.glob("*.f32")}
+        yield meta, names, lambda name: np.fromfile(reference / (name + ".f32"), dtype="<f4")
+    else:
+        with safe_open(reference, framework="numpy") as source:
+            meta = dict(source.metadata())
+            meta["ids"] = json.loads(meta["ids"])
+            yield meta, set(source.keys()), source.get_tensor
+
+
 def compare(reference, candidate):
     run = json.loads((candidate / "metadata.json").read_text())
     rows = []
-    with safe_open(reference, framework="numpy") as source:
-        meta = source.metadata()
+    with open_reference(reference) as (meta, reference_names, read_tensor):
         depth = int(meta["depth"])
         names = list(boundaries(depth))
-        if depth not in (1, 2, 3) or run["depth"] != depth or run["ids"] != json.loads(meta["ids"]):
+        if depth not in (1, 2, 3) or run["depth"] != depth or run["ids"] != meta["ids"]:
             raise ValueError("incompatible depth or input token IDs")
-        if set(source.keys()) != set(names) or {p.stem for p in candidate.glob("*.f32")} != set(names):
+        if reference_names != set(names) or {p.stem for p in candidate.glob("*.f32")} != set(names):
             raise ValueError("trace boundary set differs from the execution schedule")
         for name in names:
-            ref = source.get_tensor(name).ravel().astype(np.float64)
+            ref = read_tensor(name).ravel().astype(np.float64)
             got = np.fromfile(candidate / (name + ".f32"), dtype="<f4").astype(np.float64)
             if ref.size == 0 or ref.shape != got.shape or not (np.isfinite(ref).all() and np.isfinite(got).all()):
                 raise ValueError(f"{name}: invalid shape or non-finite values")

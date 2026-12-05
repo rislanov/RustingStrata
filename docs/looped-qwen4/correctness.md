@@ -47,6 +47,25 @@ python tools/looped_qwen4/compare_traces.py C:\fixtures\reference-t2.safetensors
 
 The ignored Rust test writes last-token FP32 tensors at the prelude exit, workspace and mixer outputs, core entries and exits, coda exit, and final logits to a new directory. The capture code is compiled only for library unit tests. The comparison rejects mismatched token IDs, tap sets, shapes, or non-finite values and reports maximum absolute error, RMSE, cosine similarity, and the top five token IDs. Run T=1 first to characterize ordinary Q4 quantization differences before analyzing the additional passes. An exact synthetic comparison and a mismatched-token rejection were exercised at each depth.
 
+### Same-GGUF scalar comparison
+
+The optional scalar trace uses the existing CPU physical-layer operators with the same quantized GGUF and the pinned PyTorch entry/mixer classes on CPU. It runs the rows of a single prompt in token order within each physical layer, initializes separate DeltaNet/QSA history for every core pass, and keeps positions fixed across passes. T=1 must reproduce the ordinary scalar `Model::step` logits exactly. The CPU engine accumulates in FP32 and stores FP32 recurrent/attention state. Compare its trace with the F16-cache CUDA trace at T=1 before interpreting extra-pass errors.
+
+Set the trace variables above and point `STRATA_TEST_LOOP_ADAPTER` at the **full MLX** sidecar for the selected depth. The CUDA trace can use its corresponding compact Sushi export.
+
+```powershell
+$env:RAYON_NUM_THREADS = '6'
+$env:STRATA_LOOP_PYTHON = 'C:\reference-env\Scripts\python.exe'
+$env:STRATA_LOOP_CHECKOUT = 'C:\refs\loopedqwen-next'
+$env:STRATA_TEST_LOOP_ADAPTER = 'C:\adapters\mlx\default_t2'
+$env:STRATA_LOOP_TRACE_OUTPUT = 'C:\fixtures\scalar-t2'
+cargo test --release --locked --lib model::loop_oracle::export_scalar_loop_trace -- --ignored --exact
+python tools/looped_qwen4/compare_traces.py C:\fixtures\scalar-t2 C:\fixtures\candidate-t2
+python tools/looped_qwen4/adapter_fixtures.py --checkout C:\refs\loopedqwen-next --adapter C:\adapters\mlx\default_t2 --native-trace C:\fixtures\candidate-t2 --output C:\fixtures\operator-replay-t2
+```
+
+The last command isolates adapter arithmetic on actual GPU activations. It reports every workspace entry and mixer separately and fails on any element outside the FP32 operator tolerances.
+
 ## Reliability session
 
 Start a dedicated single-slot server with the desired adapter, F16 KV, six threads, 131072 context and an empty --slot-save-path directory for the erase endpoint. Install psutil 7.2.2 in the test environment. Run the soak driver against that process.
