@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import time
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import psutil
@@ -19,6 +20,20 @@ def soak(args):
     def read(path, body=None):
         with request(path, body) as response:
             return json.load(response)
+
+    def erase_after_disconnect():
+        start = time.monotonic()
+        while True:
+            try:
+                result = read("/slots/0?action=erase", {})
+                return result["n_erased"], time.monotonic() - start
+            except HTTPError as error:
+                with error:
+                    if error.code != 400 or json.load(error)["error"]["message"] != "slot 0 is busy with a request":
+                        raise
+                if time.monotonic() - start >= 30:
+                    raise TimeoutError("cancelled request still holds slot 0 after 30 seconds") from error
+                time.sleep(0.25)
 
     stats = read("/api/stats")
     if stats["ctx"] != 131072 or stats["backend"] != "cuda" or stats["model"] != args.model:
@@ -46,6 +61,7 @@ def soak(args):
     prefix = filler * lo
     started = time.monotonic()
     sequence = 0
+    failures = 0
     with args.log.open("x", encoding="utf-8", buffering=1) as log:
         def record(phase, **data):
             live = read("/api/stats")
@@ -66,20 +82,19 @@ def soak(args):
                 raise RuntimeError(f"unexpected filled input size {n}")
             answer = read("/v1/messages", first)
             text = "".join(block["text"] for block in answer["content"] if block["type"] == "text")
-            if marker not in text:
-                raise RuntimeError(f"lost marker in conversation {sequence}")
-            record("recall", tokens=n)
+            recalled = marker in text
+            failures += int(not recalled)
+            record("recall", tokens=n, passed=recalled)
             history = first["messages"] + [{"role": "assistant", "content": text}]
             body = message("Call record_marker with that marker.", history)
             body["tools"] = first["tools"]
             cached_before = read("/api/stats")["cached_tokens"]
             result = read("/v1/messages", body)
-            if read("/api/stats")["cached_tokens"] <= cached_before:
-                raise RuntimeError("multi-turn continuation did not reuse a prefix")
-            if not any(block.get("name") == "record_marker" and block.get("input") == {"marker": marker}
-                       for block in result["content"] if block["type"] == "tool_use"):
-                raise RuntimeError(f"incorrect tool arguments in conversation {sequence}")
-            record("tool")
+            cache_hit = read("/api/stats")["cached_tokens"] > cached_before
+            correct_tool = any(block.get("name") == "record_marker" and block.get("input") == {"marker": marker}
+                               for block in result["content"] if block["type"] == "tool_use")
+            failures += int(not cache_hit) + int(not correct_tool)
+            record("tool", cache_hit=cache_hit, passed=correct_tool)
             stream = message("Write a detailed review of the build history.", history)
             stream.update(stream=True, max_tokens=256)
             with request("/v1/messages", stream) as response:
@@ -89,10 +104,12 @@ def soak(args):
                 else:
                     raise RuntimeError("stream ended before first generated delta")
             record("client_disconnected")
-            erased = read("/slots/0?action=erase", {})
-            record("reset", erased=erased["n_erased"])
+            erased, latency = erase_after_disconnect()
+            record("reset", erased=erased, cleanup_seconds=latency)
             sequence += 1
-        record("finished", cycles=sequence)
+        record("finished", cycles=sequence, failed_checks=failures)
+        if failures:
+            raise RuntimeError(f"{failures} recall, tool, or prefix checks failed during the session")
 
 
 if __name__ == "__main__":
