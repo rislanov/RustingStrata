@@ -127,3 +127,5 @@ separate message history. Capture server startup configuration and ensure the
 model instance is isolated from other users and sessions. The fixture
 self-check and mock tool-call sessions passed. No model has been evaluated on
 these tasks, and no agentic quality result is claimed.
+
+The paired retrieval, cross-file reasoning and tool-argument workload uses 20 cases at each of 32K, 64K and 128K combined context. Its three offline tests passed. The model runs are pending. [Long-context quality methodology](long-context-quality.md)

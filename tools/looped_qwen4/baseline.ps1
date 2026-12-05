@@ -44,9 +44,16 @@ if ((Test-Path -LiteralPath $raw) -or (Test-Path -LiteralPath $log) -or (Test-Pa
 }
 $mutex = [Threading.Mutex]::new($false, 'Global\Strata.Inkling2Mini.GpuBenchmark')
 $locked = $false
+$previousCache = $env:XDG_CACHE_HOME
 try {
     $locked = $mutex.WaitOne(0)
     if (!$locked) { throw 'Another benchmark holds the GPU mutex.' }
+    # cache_dir() appends rusting_strata to XDG_CACHE_HOME. Give each arm a
+    # fresh directory for learned expert placement, calibration and cubins.
+    $cache = Join-Path (Resolve-Path -LiteralPath $Output).Path "$prefix-cache"
+    if (Test-Path -LiteralPath $cache) { throw "Existing cache for $prefix. Choose a fresh output directory." }
+    New-Item -ItemType Directory -Path $cache | Out-Null
+    $env:XDG_CACHE_HOME = $cache
     # Separate rows retain each repetition in the engine JSON. The first row
     # at each length is warm-up and is excluded from the summary.
     $lengths = @(1024,1024,1024,1024,1024,1024,4096,4096,4096,4096,4096,
@@ -78,6 +85,7 @@ try {
     $gpu = & nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader,nounits
     if ($LASTEXITCODE -ne 0) { throw 'Unable to query GPU identity.' }
     [ordered]@{ schema='looped-qwen4.baseline.v1'; workload='built-in repeated prose';
+        cache_initialization='empty per arm'; requested_output_tokens=128; actual_output_tokens=$null;
         engine_sha256=(Get-FileHash -Algorithm SHA256 -LiteralPath $Engine).Hash;
         engine_revision=$EngineRevision; build_configuration=$BuildConfiguration;
         model_revision=$ModelRevision; model_shards=$modelHashes;
@@ -87,6 +95,7 @@ try {
         context=$Context; kv='f16'; threads=6; mtp=0; rows=@($summary) } |
         ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $summaryPath
 } finally {
+    $env:XDG_CACHE_HOME = $previousCache
     if ($locked) { $mutex.ReleaseMutex() }
     $mutex.Dispose()
 }

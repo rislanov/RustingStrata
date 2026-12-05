@@ -27,7 +27,12 @@ five short or three long repetitions. Its input is the engine's repeated prose,
 so the results cannot establish coding quality or represent the agentic
 workloads in the specification. The script's raw engine output and summary
 must be retained with the benchmark environment and validated before reporting
-results. TTFT, resource peaks, and output-token counts need additional capture.
+results. Each arm starts with an empty, run-specific XDG_CACHE_HOME. Learned expert
+placement and JIT caches stay under that arm's output directory. The built-in
+decoder can terminate at EOS. It computes its rate from the actual number of
+emitted tokens, but strata.bench.v1 records only the requested length. This
+test alone cannot establish 128 sustained decode steps. A separate run must
+capture the API usage counters, TTFT and peak resource measurements.
 
 The following PowerShell commands run each mode after setting the paths and
 revisions to the actual files and build being compared. The two `ModelShards`
