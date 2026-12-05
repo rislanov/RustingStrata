@@ -57,3 +57,17 @@ not discoverable by the engine. The harness does not stop or restart a server.
 The benchmark has not been run or validated against a real GPU result. T=2 and
 T=3 measurements, memory breakdowns, quality results, and the two-hour
 reliability test remain outstanding.
+
+For Windows process telemetry, start this sampler in a second PowerShell
+session once the benchmark engine starts. Identify the process by its full
+executable path and command line. It exits when that process exits.
+
+```powershell
+./tools/looped_qwen4/sample_process.ps1 -EnginePid $enginePid -Output D:/eval/t1-process.jsonl
+```
+
+The sampler records per-process WDDM dedicated/shared memory, working set,
+lifetime peak working set, private memory and CPU usage in core equivalents.
+It also records machine-wide committed bytes and paging I/O. Unavailable PDH
+counters are null with their error details. Periodic maxima can miss short
+peaks. Pages read from disk can include file-backed accesses.
