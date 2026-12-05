@@ -96,72 +96,129 @@ impl Adapter {
             hash == expected,
             "loop adapter SHA-256 mismatch; expected {expected}, got {hash}"
         );
-        let header_len = u64::from_le_bytes(
-            bytes
-                .get(..8)
-                .context("truncated safetensors length")?
-                .try_into()?,
-        );
-        ensure!(header_len <= 65536, "oversized adapter tensor header");
-        let end = 8 + header_len as usize;
-        let header: BTreeMap<String, serde_json::Value> =
-            serde_json::from_slice(bytes.get(8..end).context("truncated tensor header")?)?;
-        let mut tensors = BTreeMap::new();
-        for (name, h) in header {
-            if name == "__metadata__" {
-                continue;
-            }
-            let Header {
-                shape,
-                dtype,
-                data_offsets: [start, stop],
-            } = serde_json::from_value(h)?;
-            let data = bytes[end..]
-                .get(start..stop)
-                .context("invalid adapter tensor extent")?;
-            let width = match dtype.as_str() {
-                "BF16" => 2,
-                "F32" => 4,
-                _ => anyhow::bail!("{name}: unexpected dtype {dtype}"),
-            };
-            ensure!(
-                shape
-                    .iter()
-                    .try_fold(width, |n: usize, d| n.checked_mul(*d))
-                    == Some(data.len()),
-                "{name}: shape and byte extent disagree"
-            );
-            let values: Vec<f32> = match dtype.as_str() {
-                "BF16" => data
-                    .as_chunks::<2>()
-                    .0
-                    .iter()
-                    .map(|&v| half::bf16::from_le_bytes(v).to_f32())
-                    .collect(),
-                "F32" => data
-                    .as_chunks::<4>()
-                    .0
-                    .iter()
-                    .map(|&v| f32::from_le_bytes(v))
-                    .collect(),
-                _ => anyhow::bail!("{name}: unexpected dtype {dtype}"),
-            };
-
-            ensure!(
-                values.iter().all(|x| x.is_finite()),
-                "{name}: non-finite value"
-            );
-            tensors.insert(name, Tensor { shape, values });
-        }
-        ensure!(
-            tensors.len() == config.tensor_count,
-            "adapter tensor count disagrees with manifest"
-        );
+        let tensors = decode_tensors(&bytes, config.tensor_count)?;
         Ok(Self {
             depth,
             compact,
             hash,
             tensors,
         })
+    }
+}
+
+fn decode_tensors(bytes: &[u8], expected_count: usize) -> Result<BTreeMap<String, Tensor>> {
+    let header_len = u64::from_le_bytes(
+        bytes
+            .get(..8)
+            .context("truncated safetensors length")?
+            .try_into()?,
+    );
+    ensure!(header_len <= 65536, "oversized adapter tensor header");
+    let end = 8 + header_len as usize;
+    let header: BTreeMap<String, serde_json::Value> =
+        serde_json::from_slice(bytes.get(8..end).context("truncated tensor header")?)?;
+    let mut tensors = BTreeMap::new();
+    for (name, h) in header {
+        if name == "__metadata__" {
+            continue;
+        }
+        let Header {
+            shape,
+            dtype,
+            data_offsets: [start, stop],
+        } = serde_json::from_value(h)?;
+        let data = bytes[end..]
+            .get(start..stop)
+            .context("invalid adapter tensor extent")?;
+        let width = match dtype.as_str() {
+            "BF16" => 2,
+            "F32" => 4,
+            _ => anyhow::bail!("{name}: unexpected dtype {dtype}"),
+        };
+        ensure!(
+            shape
+                .iter()
+                .try_fold(width, |n: usize, d| n.checked_mul(*d))
+                == Some(data.len()),
+            "{name}: shape and byte extent disagree"
+        );
+        let values: Vec<f32> = match dtype.as_str() {
+            "BF16" => data
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|&v| half::bf16::from_le_bytes(v).to_f32())
+                .collect(),
+            "F32" => data
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|&v| f32::from_le_bytes(v))
+                .collect(),
+            _ => anyhow::bail!("{name}: unexpected dtype {dtype}"),
+        };
+
+        ensure!(
+            values.iter().all(|x| x.is_finite()),
+            "{name}: non-finite value"
+        );
+        tensors.insert(name, Tensor { shape, values });
+    }
+    ensure!(
+        tensors.len() == expected_count,
+        "adapter tensor count disagrees with manifest"
+    );
+    Ok(tensors)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn tensor(dtype: &str, shape: &[usize], extent: [usize; 2], values: &[u8]) -> Vec<u8> {
+        let header = json!({"w": {"dtype": dtype, "shape": shape, "data_offsets": extent}});
+        let header = serde_json::to_vec(&header).unwrap();
+        let mut bytes = (header.len() as u64).to_le_bytes().to_vec();
+        bytes.extend(header);
+        bytes.extend(values);
+        bytes
+    }
+
+    #[test]
+    fn zero_and_nonfinite_values() {
+        for (dtype, zero, nonfinite) in [
+            ("F32", vec![0; 4], f32::INFINITY.to_le_bytes().to_vec()),
+            ("BF16", vec![0; 2], half::bf16::NAN.to_le_bytes().to_vec()),
+        ] {
+            let extent = [0, zero.len()];
+            let valid = decode_tensors(&tensor(dtype, &[1], extent, &zero), 1).unwrap();
+            assert_eq!(valid["w"].values, [0.0]);
+            let invalid = tensor(dtype, &[1], extent, &nonfinite);
+            assert!(
+                decode_tensors(&invalid, 1)
+                    .err()
+                    .unwrap()
+                    .to_string()
+                    .contains("non-finite")
+            );
+        }
+    }
+
+    #[test]
+    fn malformed_headers_and_dimensions() {
+        for bytes in [
+            vec![0; 7],
+            u64::MAX.to_le_bytes().to_vec(),
+            32u64.to_le_bytes().to_vec(),
+            tensor("I32", &[1], [0, 4], &[0; 4]),
+            tensor("F32", &[2], [0, 4], &[0; 4]),
+            tensor("F32", &[usize::MAX], [0, 4], &[0; 4]),
+            tensor("F32", &[1], [4, 0], &[0; 4]),
+            tensor("F32", &[1], [0, 8], &[0; 4]),
+        ] {
+            assert!(decode_tensors(&bytes, 1).is_err());
+        }
+        assert!(decode_tensors(&tensor("F32", &[1], [0, 4], &[0; 4]), 2).is_err());
     }
 }

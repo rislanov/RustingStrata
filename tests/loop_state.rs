@@ -34,7 +34,11 @@ fn checkpoint_and_reset_reproduce_logits_at_each_depth() -> anyhow::Result<()> {
         assert_eq!(engine.step(1234)?, continuation, "T={depth} decode");
         engine.reset()?;
         engine.prefill(&ids[..16])?;
-        assert_eq!(engine.prefill(&ids[16..])?, first, "T={depth} split prefill");
+        assert_eq!(
+            engine.prefill(&ids[16..])?,
+            first,
+            "T={depth} split prefill"
+        );
         assert_eq!(engine.step(1234)?, continuation, "T={depth} split decode");
 
         engine.reset()?;
