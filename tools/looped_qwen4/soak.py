@@ -126,8 +126,12 @@ def soak(args):
                 history = history + [{"role": "user", "content": continuation[:-1]},
                                      {"role": "assistant", "content": "Recorded."}]
             if sequence % 5 == 0:
+                # In paired mode reserve the same generation budget across depths.
+                # Natural assistant histories can fill the remaining context.
+                review_history = (first["messages"] + [{"role": "assistant", "content": marker}]
+                                  if args.cycles is not None else history)
                 review = message("Write a numbered checklist of 40 distinct build validation steps. "
-                                 "Explain each step in a complete sentence.", history)
+                                 "Explain each step in a complete sentence.", review_history)
                 review.update(max_tokens=256, tools=first["tools"])
                 review_input = read("/v1/messages/count_tokens", review)["input_tokens"]
                 if review_input + review["max_tokens"] > stats["ctx"]:
