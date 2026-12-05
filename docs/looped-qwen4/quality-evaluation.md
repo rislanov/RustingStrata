@@ -217,3 +217,17 @@ Times sum the recorded per-attempt wall times for the attempts selected.
 The third attempt recovered `security_storage`. All three attempts at
 `repair_offset` failed the original grader. Matching this retry policy to
 the measured T=2 and T=3 time budgets requires their paired runs.
+
+### Greedy coding repeatability
+
+Across three T=1 HumanEval runs, all 164 task IDs and prompt hashes
+matched. The submitted Python source was identical across all three runs
+for 94 tasks. The table compares submitted strings and Python syntax trees
+(excluding source locations). Tree comparisons require both submissions
+to parse. Functional correctness is evaluated separately by EvalPlus.
+
+| Runs compared | Identical source / 164 | Both parse / 164 | Identical trees among parseable pairs |
+| --- | ---: | ---: | ---: |
+| Original and retry 1 | 106 | 153 | 110/153 |
+| Original and retry 2 | 109 | 153 | 112/153 |
+| Retry 1 and retry 2 | 113 | 150 | 113/150 |
