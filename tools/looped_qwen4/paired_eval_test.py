@@ -20,6 +20,14 @@ class PairedEvaluationTests(unittest.TestCase):
         self.assertFalse(syntax_valid('return', None, bytecode=True))
         self.assertTrue(syntax_valid('def f(): return 1', None, bytecode=True))
 
+    def test_invalid_timings_cannot_count_as_success(self):
+        for value in (float('nan'), float('inf'), 0, -1):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    budget_metrics(['task'], [attempt(value, True)], {'task': 5}, bool)
+                with self.assertRaises(ValueError):
+                    budget_metrics(['task'], [attempt(1, True)], {'task': value}, bool)
+
     def test_first_attempt_over_budget_charges_the_full_budget(self):
         result = budget_metrics(['task'], [attempt(8, True)], {'task': 5}, bool)
         self.assertEqual(result['spent_seconds'], 5)

@@ -1,5 +1,6 @@
 import ast
 import argparse
+import math
 import gzip
 import hashlib
 import json
@@ -108,6 +109,8 @@ def budget_metrics(ids, attempts, budgets, passed):
     successful_times = []
     for key in ids:
         budget = budgets[key]
+        if not math.isfinite(budget) or budget <= 0:
+            raise ValueError("Invalid wall-clock budget")
         spent = 0.0
         won = False
         consumed_all = True
@@ -118,7 +121,7 @@ def budget_metrics(ids, attempts, budgets, passed):
                 break
             record = records[key]
             duration = record['elapsed_seconds']
-            if duration <= 0:
+            if not math.isfinite(duration) or duration <= 0:
                 raise ValueError('Invalid retry timing')
             attempted += 1
             retries += int(index > 0)
