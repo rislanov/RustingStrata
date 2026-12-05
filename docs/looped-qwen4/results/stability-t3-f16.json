@@ -427,5 +427,36 @@
     "prefix_hit": 0,
     "client_marker": 0,
     "long_generation": 1
+  },
+  "windows_process_counters": {
+    "raw_sha256": "5dfd1c5bd461e4a86e3fe8a4f53071ec96d1805d0e2a03ea33b13b38674a6789",
+    "samples": 3435,
+    "first_utc": "2026-12-05T19:18:42.1280583Z",
+    "last_utc": "2026-12-05T21:25:55.2062792Z",
+    "private_bytes": {
+      "samples": 3435,
+      "peak": 13116264448,
+      "last": 12630179840
+    },
+    "rss_bytes": {
+      "samples": 3435,
+      "peak": 24090382336,
+      "last": 20398362624
+    },
+    "wddm_dedicated_bytes": {
+      "samples": 3433,
+      "peak": 11505541120.0,
+      "last": 11505541120.0
+    },
+    "wddm_shared_bytes": {
+      "samples": 3433,
+      "peak": 190840832.0,
+      "last": 190840832.0
+    },
+    "system_pages_out_per_second": {
+      "samples": 3435,
+      "peak": 0.0,
+      "last": 0.0
+    }
   }
 }
