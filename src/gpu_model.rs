@@ -1431,6 +1431,16 @@ impl<'a> GpuModel<'a> {
 
     /// Clear KV and recurrent state (and forget the `prefill_cached` prefix, whose KV this zeroes).
     pub fn reset(&mut self) -> anyhow::Result<()> {
+        if self.loop_state.is_some() {
+            self.saved.clear();
+            self.saved_pos = 0;
+            if let Some(q) = &self.qsa {
+                self.gpu.memset(&q.ring[self.cur])?;
+            }
+            if let Some(p) = &self.ple_ring {
+                self.gpu.memset(&p[self.cur].0)?;
+            }
+        }
         self.saved_ids.clear();
         self.sys = None;
         if let Some(h) = self.mtp.as_mut() {
@@ -2288,6 +2298,10 @@ impl<'a> GpuModel<'a> {
         ensure!(s < self.slots().max(1), "no slot {s}");
         self.use_slot(s);
         let n = self.saved_ids.len();
+        if self.loop_state.is_some() {
+            // Loop mode has exactly one slot. An explicit erase also retires parked branches.
+            self.parked.clear();
+        }
         self.reset()?;
         Ok(n)
     }
