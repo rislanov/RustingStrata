@@ -43,12 +43,18 @@ def main():
     from transformers import Qwen4MoeForConditionalGeneration
     sys.path.insert(0, str(args.checkout / "src"))
     from looped_qwen_next.model import LoopedQwen4Exp
-    base = Qwen4MoeForConditionalGeneration.from_pretrained(
-        args.base, local_files_only=True, trust_remote_code=False, torch_dtype=torch.bfloat16
-    ).to(args.device).eval()
+    if args.device == "cpu":
+        from mapped_reference import mapped_text_model
+        base = mapped_text_model(args.base)
+        trunk = base.model
+    else:
+        base = Qwen4MoeForConditionalGeneration.from_pretrained(
+            args.base, local_files_only=True, trust_remote_code=False, torch_dtype=torch.bfloat16
+        ).to(args.device).eval()
+        trunk = base.model.language_model
     # Transformers 5.26 expresses the QSA budget in tokens. The pinned reference
     # consumes the corresponding number of whole compression groups.
-    for layer in base.model.language_model.layers:
+    for layer in trunk.layers:
         if hasattr(layer, "self_attn"):
             indexer = layer.self_attn.indexer
             blocks, remainder = divmod(indexer.token_budget, indexer.compress_ratio)
