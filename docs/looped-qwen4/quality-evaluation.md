@@ -1,9 +1,17 @@
 # Coding quality evaluation
 
 No model quality results have been collected. The collector has only been
-exercised with a local mock server and mock scoring data. HumanEval+ is a
-public benchmark and may overlap model or adapter training data. Check available
-training disclosures before interpreting results as out-of-distribution quality.
+exercised with a local mock server and mock scoring data. On the same 164-task
+HumanEval+ Direct suite, the adapter publisher reports 127 stock successes and
+128 at T=3 with FP8 base weights. A five-percentage-point gain on this suite
+requires at least nine additional successes. The publisher's most improved
+coding workload was a separate 60-task LiveCodeBench v6 sample. [Pinned adapter card](https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B/blob/7b08957d6bf36562a825e3c248285c37f6c361b6/README.md)
+
+The adapter project used the first 20 rows of its HumanEval+ Parquet file as
+development canaries. Its merge-data builder compares the first 200
+whitespace-normalized characters of user prompts against its evaluation lists.
+This documents a partial overlap check. Training independence for all 164
+tasks, including base-model pretraining, remains unknown. [Canary construction](https://github.com/jasontitus/loopedqwen-next/blob/8288d80a2ae6c81ce73a7fc45cfa6f6723b5f2fe/scripts/build_phase1_datasets.py) · [Training prompt filter](https://github.com/jasontitus/loopedqwen-next/blob/8288d80a2ae6c81ce73a7fc45cfa6f6723b5f2fe/scripts/build_gate2_and_merge_datasets.py)
 
 The collector uses all 164 HumanEval+ v0.1.10 tasks and expects the official
 compressed dataset SHA-256
@@ -11,7 +19,7 @@ compressed dataset SHA-256
 The scorer source is pinned to EvalPlus commit
 `26d6d00bb1fd0fa37f39c99d5290da67891d1c5e`. The evaluation must use a Docker
 image built from that checkout, with its image ID recorded before scoring.
-EvalPlus is distributed under Apache-2.0. [EvalPlus source](https://github.com/evalplus/evalplus/tree/26d6d00bb1fd0fa37f39c99d5290da67891d1c5e)
+EvalPlus and its published HumanEval+ dataset card identify Apache-2.0. [EvalPlus source](https://github.com/evalplus/evalplus/tree/26d6d00bb1fd0fa37f39c99d5290da67891d1c5e) · [Dataset card](https://huggingface.co/datasets/evalplus/humanevalplus)
 
 The collector asks each locally hosted model for a complete Python solution,
 using identical task text, greedy decoding, and output budget. It preserves
