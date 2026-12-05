@@ -45,6 +45,7 @@ use crate::loop_adapter::Adapter;
 struct LoopState {
     ops: loop_ops::LoopOps,
     depth: usize,
+    adapter_hash: String,
     anchor: Buf,
     previous: Buf,
 }
@@ -990,7 +991,7 @@ impl<'a> GpuModel<'a> {
         let loop_state = if let Some(adapter) = adapter {
             let ops = loop_ops::LoopOps::new(&*gpu, adapter)?;
             let stack = chunk.min(ctx).max(TMAX) * 8192;
-            let state = LoopState { ops, depth: adapter.depth, anchor: gpu.zeros::<f32>(stack)?, previous: gpu.zeros::<f32>(stack)? };
+            let state = LoopState { ops, depth: adapter.depth, adapter_hash: adapter.hash.clone(), anchor: gpu.zeros::<f32>(stack)?, previous: gpu.zeros::<f32>(stack)? };
             let mut extra = Vec::new();
             for pass in 1..adapter.depth {
                 for il in 12..28 {
@@ -1404,7 +1405,7 @@ impl<'a> GpuModel<'a> {
         let mb = |b: usize| b as f64 / 1048576.0;
         crate::say!(
             "GPU memory: {:.0} MB for weights and state (KV {:.0} MB for {kv0} tokens{}{}, prefill {:.0} MB){}",
-            mb(free0.saturating_sub(free1)), mb((gpu.kv_words(kv0 * kv) + gpu.kv_words_v(kv0 * kv)) * 2 * c.layers[range.clone()].iter().filter(|&&k| k == LayerKind::Attn).count()),
+            mb(free0.saturating_sub(free1)), mb((gpu.kv_words(kv0 * kv) + gpu.kv_words_v(kv0 * kv)) * 2 * layers.iter().filter(|l| matches!(l.mixer, Mixer::Attn { .. })).count()),
             if ns > 1 { format!(" in each of {ns} slots") } else { String::new() },
             if grow { format!(", growing to {ctx} on demand") } else { String::new() }, mb(pf.as_ref().map_or(0, |p| p.bytes())),
             cache.as_ref().map_or(String::new(), |x| format!(", {} of {} experts on the GPU in {:.0} MB", x.resident_count(), x.total_experts(), mb(x.slot_bytes_total()))),
@@ -4114,7 +4115,42 @@ impl<'a> GpuModel<'a> {
 
     /// Bytes of routed-expert weights one decode token reads from this part (0: no expert cache).
     pub fn expert_bytes_per_token(&self) -> usize {
-        self.cache.as_ref().map_or(0, |c| c.token_bytes(self.m.cfg.n_expert_used))
+        self.cache.as_ref().map_or(0, |cache| {
+            let k = self.m.cfg.n_expert_used;
+            let extra = self.loop_state.as_ref().map_or(0, |state| {
+                (state.depth - 1) * (12..28).map(|il| cache.active_set_bytes(il, k)).sum::<usize>()
+            });
+            cache.token_bytes(k) + extra
+        })
+    }
+
+    /// Payload sizes from the live logical layer buffers. CUDA allocator overhead, expert
+    /// pools, general engine scratch and parked host copies are outside these categories.
+    pub fn loop_memory(&self) -> Option<serde_json::Value> {
+        let state = self.loop_state.as_ref()?;
+        let (mut kv, mut gdn, mut conv_bytes, mut qsa_bytes) = (0, 0, 0, 0);
+        for layer in &self.layers {
+            match &layer.mixer {
+                Mixer::Attn { kc, vc, qsa, .. } => {
+                    kv += kc[0].len() + vc[0].len();
+                    qsa_bytes += qsa.as_ref().map_or(0, |q| q.pool[0].len());
+                }
+                Mixer::Delta { conv, s, .. } => {
+                    gdn += s[0].len();
+                    conv_bytes += conv[0].len();
+                }
+            }
+        }
+        if let Some(qsa) = &self.qsa {
+            qsa_bytes += qsa.ring[0].len() + qsa.saved[0].len();
+        }
+        Some(serde_json::json!({
+            "semantics": "open-channel-v4", "depth": state.depth, "adapter_sha256": state.adapter_hash,
+            "adapter_bytes": state.ops.weight_bytes(), "projection_scratch_bytes": state.ops.scratch_bytes(),
+            "workspace_bytes": state.anchor.len() + state.previous.len(), "kv_bytes": kv,
+            "gdn_bytes": gdn, "conv_bytes": conv_bytes, "qsa_pool_and_ring_bytes": qsa_bytes,
+            "gdn_conv_checkpoint_bytes": self.saved.iter().map(|(a,b)| a.len()+b.len()).sum::<usize>()
+        }))
     }
 
     /// Hint the next MoE layer's predicted experts into L2 (their routing of the previous token: `pids`) while this
