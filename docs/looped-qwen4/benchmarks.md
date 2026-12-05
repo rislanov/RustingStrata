@@ -1,6 +1,25 @@
-# Baseline benchmark status
+# CUDA benchmark measurements
 
-The owner released the RTX 4070 Ti for exclusive measurements. The fresh upstream F16 run loaded the two target GGUF shards with six CPU threads and a 131072-token context. The device allocation reported 2560 MiB of KV and 2168 resident experts out of 10240. For 130944 prompt tokens the warm-up produced 1570.1 prefill tok/s and 78.6 decode tok/s. This repeated-prose warm-up is excluded from measured aggregates.
+## Upstream T=1 control
+
+The RTX 4070 Ti completed all five input lengths with F16 KV, six CPU threads,
+131,072 context slots and MTP disabled. The engine reported 2,560 MiB of KV
+and 2,168 GPU-resident experts out of 10,240. The workload uses the engine's
+deterministic repeated prose. Each row excludes the warm-up.
+
+| Input tokens | Measured runs | Median prefill tok/s | Median decode tok/s | Decode min–max |
+|---:|---:|---:|---:|---:|
+| 1,024 | 5 | 1,407.3 | 91.3 | 91.0–92.4 |
+| 4,096 | 5 | 2,433.2 | 91.7 | 91.1–92.0 |
+| 32,768 | 3 | 2,163.2 | 86.5 | 84.8–86.5 |
+| 65,536 | 3 | 1,907.5 | 85.6 | 85.5–85.7 |
+| 130,944 | 3 | 1,585.0 | 81.2 | 80.1–81.2 |
+
+Per-process dedicated memory reached 10.55 GiB. WDDM reported 22.17 GiB of
+shared memory during model load and a median of 174 MiB over the sampled run.
+The engine process reached a lifetime peak working set of 23.47 GiB.
+The median GPU utilization across samples was 86.5%. One machine-wide paging
+sample recorded pages leaving memory. [Summary, sample distributions and artifact digests](results/upstream-t1.json)
 
 The clean upstream baseline is commit `90be912bfd76ed0a8ac62f86e9b8beebeabbc82b`.
 It was built from a Git archive with `cargo build --release --locked`, Rust
@@ -63,3 +82,31 @@ lifetime peak working set, private memory and CPU usage in core equivalents.
 It also records machine-wide committed bytes and paging I/O. Unavailable PDH
 counters are null with their error details. Periodic maxima can miss short
 peaks. Pages read from disk can include file-backed accesses.
+
+
+## Streamed coding, review and tool workloads
+
+The streaming driver calibrates novel synthetic repository prompts with the
+server's count endpoint. By default it measures 1,024 and 130,944 input tokens
+with a 128-token output budget. Each trial issues a new request and repeats
+its exact payload. Label a request as a cache hit only when reported cache-read
+tokens support that claim. The warm-up pair is excluded. Each short workload
+has five measured pairs and each long workload has three.
+
+First-visible latency measures the time until text or a tool call becomes
+visible to the client. A tool call may be buffered. The client observes the
+post-prefill Messages start event and the final stop event, and computes
+decode throughput from the reported output tokens over that interval. Record
+the number of runs actually producing 128 tokens before making a sustained
+128-token decode claim.
+
+```powershell
+python tools/looped_qwen4/stream_bench.py prepare --url http://127.0.0.1:8190 --model qwen4-35b-a3b --cases D:/eval/stream-cases.json
+python tools/looped_qwen4/stream_bench.py run --url http://127.0.0.1:8190 --config D:/eval/T1.json --cases D:/eval/stream-cases.json --output D:/eval/t1-stream.jsonl
+python tools/looped_qwen4/stream_bench.py summary --cases D:/eval/stream-cases.json --records D:/eval/t1-stream.jsonl --output D:/eval/t1-stream-summary.json
+```
+
+Use the same case file and change only the model instance, provenance file
+and output location for each arm. Supply the coding-collector provenance
+fields plus `kv`, `threads`, `mtp` and `ctx`. Keep raw row records outside
+version control. Responses include public synthetic outputs only.
