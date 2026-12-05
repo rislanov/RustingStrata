@@ -38,6 +38,43 @@ fn gq_min(pos: usize, nt: usize) -> i32 {
 
 
 mod prefill;
+mod loop_ops;
+
+use crate::loop_adapter::Adapter;
+
+struct LoopState {
+    ops: loop_ops::LoopOps,
+    depth: usize,
+    anchor: Buf,
+    previous: Buf,
+}
+
+impl LoopState {
+    // The prelude and coda have one visit. Each core visit owns its sequence state.
+    fn visit(depth: usize, logical: usize) -> (usize, usize) {
+        if logical < 12 { (logical, 0) }
+        else if logical < 12 + 16 * depth {
+            (12 + (logical - 12) % 16, (logical - 12) / 16)
+        } else { (logical - 16 * (depth - 1), 0) }
+    }
+
+    fn before(&self, g: &dyn Backend, physical: usize, pass: usize, x: &Buf, rows: usize) -> anyhow::Result<()> {
+        if physical == 12 {
+            let bytes = rows * 8192 * 4;
+            if pass == 0 {
+                g.dtod(x, 0, &self.anchor, 0, bytes)?;
+            } else {
+                g.dtod(x, 0, &self.previous, 0, bytes)?;
+                self.ops.entry(g, pass, self.anchor.addr(), self.previous.addr(), x.addr(), rows)?;
+            }
+        }
+        if pass > 0 && matches!(physical, 15 | 19 | 23 | 27) {
+            self.ops.mix(g, pass, physical, self.previous.addr(), x.addr(), rows)?;
+        }
+        Ok(())
+    }
+}
+
 
 /// A tensor `GpuModel::load_part` never uploads: the PLE table stays on the CPU.
 fn cpu_only(name: &str) -> bool { name == "per_layer_token_embd.weight" }
@@ -65,6 +102,7 @@ pub fn gpu_weight_types(g: &crate::gguf::Gguf) -> Vec<GgmlType> {
 #[derive(Clone, Copy)]
 struct HcAt { xn: u64, lo: u64, hg: u64, inj: u64, h: u64, hq: u64, emb: u64, pk: u64, pq: u64, pg: u64, pn: u64, pv: u64, gemm: bool }
 
+#[derive(Clone)]
 enum Mixer {
     Delta {
         qkv: GpuTensor, gate: GpuTensor, beta: GpuTensor, alpha: GpuTensor, dt_bias: GpuTensor, a: GpuTensor,
@@ -79,6 +117,7 @@ enum Mixer {
 
 /// QSA indexer of an attention layer (qwen4exp, see `Model::qsa`): projections and norms, the pooled keys (128 floats
 /// per block of 4 positions, one buffer per slot) and the byte offset of this layer's 32 rows in `QsaBufs::ring`.
+#[derive(Clone)]
 struct Qsa { kp: GpuTensor, qp: GpuTensor, kn: GpuTensor, qn: GpuTensor, pool: Vec<Buf>, ring: u64 }
 
 /// QSA scratch shared by the layers: raw indexer keys of each layer's last 32 positions (`QSA_RING` floats a layer)
@@ -94,8 +133,10 @@ const QSA_RING: usize = 32 * QSA_D;
 /// Query rows per `qsa_select` launch in prefill (score rows).
 const QSA_ROWS: usize = 64;
 
+#[derive(Clone)]
 struct Shared { gate_inp: Option<GpuTensor>, gate: GpuTensor, up: GpuTensor, down: GpuTensor }
 
+#[derive(Clone)]
 enum Ffn {
     Dense { gate: GpuTensor, up: GpuTensor, down: GpuTensor },
     Moe { router: GpuTensor, shared: Option<Shared> },
@@ -145,9 +186,11 @@ impl HostShare {
 }
 
 /// qwen4exp hyper-connection read weights (`{p}norm/down/up/inject.weight`, see `Model::hc_read`).
+#[derive(Clone)]
 struct HcRead { norm: GpuTensor, down: GpuTensor, up: GpuTensor, inject: Option<GpuTensor> }
 
 /// qwen4exp PLE block weights (see `Model::ple`); `conv` as f32 [channel][tap].
+#[derive(Clone)]
 struct Ple { key: GpuTensor, value: GpuTensor, norm_key: GpuTensor, norm_query: GpuTensor, norm_conv: GpuTensor, conv: GpuTensor }
 
 /// `attn_norm` / `post_norm` for a plain residual; `hc` (attention and FFN reads) for hyper-connections.
@@ -161,6 +204,7 @@ struct Batch { dense: bool, cap: usize, rows: usize, step: Buf, kvt: Buf, logits
 #[derive(Clone)]
 struct MhcRouter { weight: GpuTensor, buf: Buf, out_dim: usize }
 
+#[derive(Clone)]
 struct Layer { attn_norm: Option<GpuTensor>, post_norm: Option<GpuTensor>, hc: Option<[HcRead; 2]>, mhc: Option<(u8, MhcRouter, MhcRouter)>, ple: Option<Ple>, mixer: Mixer, ffn: Ffn }
 
 /// MTP draft head: the `nextn` block (layer n_layer) with its own KV cache and CPU worker.
@@ -501,6 +545,7 @@ pub const SNAP_MAX: usize = 16;
 pub const SNAP_STRIDE: usize = 4;
 
 pub struct GpuModel<'a> {
+    loop_state: Option<LoopState>,
     m: &'a Model<'a>,
     /// `STRATA_KV_HOST` prefill: VRAM copies of one host layer's K and V cache (see `load_part`).
     kv_stage: Option<(Buf, Buf)>,
@@ -776,7 +821,22 @@ impl<'a> GpuModel<'a> {
         Ok(acc)
     }
 
+    pub fn load_looped(m: &'a Model<'a>, gpu: Box<dyn Backend>, ctx: usize, chunk: usize, margin: usize, adapter: &Adapter) -> anyhow::Result<Self> {
+        let c = &m.cfg;
+        ensure!(gpu.name() == "cuda", "loop inference requires CUDA");
+        ensure!(c.arch == "qwen4exp" && (c.n_layer,c.n_embd,c.hc_n,c.n_expert,c.n_expert_used) == (40,2048,4,256,8)
+            && m.w.g.get("general.name")?.as_str() == Some("Qwen4-35B-A3B"), "loop adapter requires Qwen4-35B-A3B");
+        let max_ctx = m.w.g.get("qwen4exp.context_length")?.as_u64().unwrap_or(0);
+        ensure!(ctx >= 4 && ctx % 4 == 0 && ctx as u64 <= max_ctx && ctx <= 1_048_576, "loop context must be a multiple of four within the trained context");
+        ensure!(m.loras.is_empty() && m.draft_model.is_none() && c.dflash.is_none(), "loop adapters cannot be combined with draft models or LoRA");
+        Self::load_part_with_adapter(m, gpu, ctx, chunk, margin, 0, 0..40, 1, Some(adapter))
+    }
+
     fn load_part(m: &'a Model<'a>, gpu: Box<dyn Backend>, ctx: usize, chunk: usize, vram_margin: usize, k: usize, range: std::ops::Range<usize>, ns: usize) -> anyhow::Result<GpuModel<'a>> {
+        Self::load_part_with_adapter(m,gpu,ctx,chunk,vram_margin,k,range,ns,None)
+    }
+
+    fn load_part_with_adapter(m: &'a Model<'a>, gpu: Box<dyn Backend>, ctx: usize, chunk: usize, vram_margin: usize, k: usize, range: std::ops::Range<usize>, ns: usize, adapter: Option<&Adapter>) -> anyhow::Result<GpuModel<'a>> {
         ensure!((1..=255).contains(&ns), "--parallel {ns}: 1 to 255 slots");
         let last = range.end == m.cfg.n_layer;
         if let Some(t) = m.w.g.tensors.values().find(|t| !cpu_only(&t.name)
@@ -926,7 +986,41 @@ impl<'a> GpuModel<'a> {
             let (attn_norm, post_norm) = if hc.is_some() { (None, None) } else { (Some(lt(il, "attn_norm.weight")?), Some(lt(il, "post_attention_norm.weight")?)) };
             Ok(Layer { attn_norm, post_norm, hc, mhc, ple, mixer, ffn })
         };
-        let layers = range.clone().map(|il| load_layer(il, c.layers[il])).collect::<anyhow::Result<Vec<_>>>()?;
+        let mut layers = range.clone().map(|il| load_layer(il, c.layers[il])).collect::<anyhow::Result<Vec<_>>>()?;
+        let loop_state = if let Some(adapter) = adapter {
+            let ops = loop_ops::LoopOps::new(&*gpu, adapter)?;
+            let stack = chunk.min(ctx).max(TMAX) * 8192;
+            let state = LoopState { ops, depth: adapter.depth, anchor: gpu.zeros::<f32>(stack)?, previous: gpu.zeros::<f32>(stack)? };
+            let mut extra = Vec::new();
+            for pass in 1..adapter.depth {
+                for il in 12..28 {
+                    // GpuTensor and Buf clone their Arc. Replace every mutable sequence buffer
+                    // before the visit becomes visible to execution or checkpointing.
+                    let mut layer = layers[il].clone();
+                    ensure!(layer.ple.is_none() && layer.mhc.is_none(), "unexpected core topology at {il}");
+                    match &mut layer.mixer {
+                        Mixer::Delta { conv, s, snap, .. } => {
+                            ensure!(snap.is_none(), "loop inference cannot use speculative checkpoints");
+                            conv[0] = gpu.alloc(conv[0].len())?;
+                            s[0] = gpu.alloc(s[0].len())?;
+                        }
+                        Mixer::Attn { kc, vc, qsa, .. } => {
+                            kc[0] = kv_alloc(&*gpu, il, kc[0].len())?;
+                            vc[0] = kv_alloc(&*gpu, il, vc[0].len())?;
+                            if let Some(q) = qsa {
+                                q.pool[0] = gpu.alloc(q.pool[0].len())?;
+                                q.ring = (4 * (40 + (pass - 1) * 16 + il - 12) * QSA_RING) as u64;
+                            }
+                        }
+                    }
+                    extra.push(layer);
+                }
+            }
+            layers.splice(28..28, extra);
+            crate::say!("Looped-Qwen4 T={} Open-Channel v4, adapter {} (weights {} bytes, scratch {} bytes, HC snapshots {} bytes)",
+                adapter.depth, adapter.hash, state.ops.weight_bytes(), state.ops.scratch_bytes(), state.anchor.len() + state.previous.len());
+            Some(state)
+        } else { None };
         let (output_norm, output_hc) = if !last { (None, None) } else if c.hc_n > 0 { (None, Some(hc_read("output_hc_")?)) } else { (Some(up("output_norm.weight")?), None) };
         let ple_ring = if c.n_embd_ple > 0 {
             Some((0..ns).map(|_| Ok((gpu.zeros::<f32>(16 * hcn * c.n_embd)?, gpu.zeros::<f32>(16 * hcn * c.n_embd)?))).collect::<anyhow::Result<Vec<_>>>()?)
@@ -1202,7 +1296,7 @@ impl<'a> GpuModel<'a> {
             let (top, nbs) = (c.idx_top_k / QSA_POOL, ctx / QSA_POOL);
             let (sst, mw) = (1 + c.idx_top_k + QSA_POOL, (nbs + 1).div_ceil(32));
             let rows = pf.as_ref().map_or(0, |p| p.chunk.next_multiple_of(64));
-            let per = |_| gpu.zeros::<f32>(c.n_layer * QSA_RING);
+            let per = |_| gpu.zeros::<f32>(if loop_state.is_some() { layers.len() } else { c.n_layer } * QSA_RING);
             Some(QsaBufs { ring: (0..ns).map(per).collect::<anyhow::Result<_>>()?, saved: (0..ns).map(per).collect::<anyhow::Result<_>>()?, score: gpu.zeros::<f32>(QSA_ROWS.max(TMAX) * nbs)?,
                            sel: gpu.zeros::<i32>(TMAX * sst)?, mask: gpu.zeros::<u32>((rows * mw).max(1))?, top, nbs, sst, mw })
         } else { None };
@@ -1327,7 +1421,7 @@ impl<'a> GpuModel<'a> {
         let keep_decode_set = std::env::var_os("STRATA_RESET_COUNTS").is_some();
         let _ = &mut ext_draft;
         crate::weights::trim_working_set();
-        Ok(GpuModel { m, gpu, layers, output_norm, output_hc, output, ple_ring, qsa, ple_prev: [-1, -1], saved_ple_prev: [-1, -1], ple_undo: ([-1, -1], vec![]), bufs, x, worker, logits, amax, ids, slots, step_buf, rope_buf, rope_offset: 0, hada, mrope: false, mrope_buf: gpu_mrope, pf_mrope: None, pf_mrope_buf: None, ctx, pos: 0, saved, saved_pos: 0, saved_ids: vec![], sys: None, parked: vec![], owner: 0, saved_owner: 0, sys_owner: 0, cache_ram: 0, cache, adapt_every, adapt_swaps, keep_decode_set, hits: 0, misses: 0, tokens: 0, mailbox_writes: Default::default(), mailbox_reads: Default::default(), pids, host_exp, hc_defer: Default::default(), hc_pend: Default::default(), hc_cnt, cpu_time: Duration::ZERO, resumed: Default::default(), lora_applied: Default::default(), drafts: (0, 0), split_time: Default::default(), k, nsnap, short: 32, pf, prompt_cache_path: None, bt, mtp, dflash, ext_draft, ext_draft_pend: Vec::new(), mhc_ones, graph_tag: 0, ngram: None, first: range.start, next: None, vram_margin,
+        Ok(GpuModel { m, gpu, loop_state, layers, output_norm, output_hc, output, ple_ring, qsa, ple_prev: [-1, -1], saved_ple_prev: [-1, -1], ple_undo: ([-1, -1], vec![]), bufs, x, worker, logits, amax, ids, slots, step_buf, rope_buf, rope_offset: 0, hada, mrope: false, mrope_buf: gpu_mrope, pf_mrope: None, pf_mrope_buf: None, ctx, pos: 0, saved, saved_pos: 0, saved_ids: vec![], sys: None, parked: vec![], owner: 0, saved_owner: 0, sys_owner: 0, cache_ram: 0, cache, adapt_every, adapt_swaps, keep_decode_set, hits: 0, misses: 0, tokens: 0, mailbox_writes: Default::default(), mailbox_reads: Default::default(), pids, host_exp, hc_defer: Default::default(), hc_pend: Default::default(), hc_cnt, cpu_time: Duration::ZERO, resumed: Default::default(), lora_applied: Default::default(), drafts: (0, 0), split_time: Default::default(), k, nsnap, short: 32, pf, prompt_cache_path: None, bt, mtp, dflash, ext_draft, ext_draft_pend: Vec::new(), mhc_ones, graph_tag: 0, ngram: None, first: range.start, next: None, vram_margin,
                       cur: 0, seqs, kv_cap: if grow { vec![kv0; ns] } else { vec![] }, kv0, rows: vec![], row_tokens: 0, cpu_frac: 0.5, cpu_unsampled: 0, kv_stage })
     }
 
@@ -2059,6 +2153,7 @@ impl<'a> GpuModel<'a> {
 
     /// Enable Warm Start persistence at `path` and load any existing compatible states into `self.parked`.
     pub fn load_prompt_cache(&mut self, path: &std::path::Path) -> anyhow::Result<()> {
+        ensure!(self.loop_state.is_none(), "persistent prompt caches are unsupported with loop adapters");
         self.prompt_cache_path = Some(path.to_path_buf());
         if !path.exists() {
             return Ok(());
@@ -2391,7 +2486,7 @@ impl<'a> GpuModel<'a> {
         let vg = self.verify_gemm(nt);
         let mut res = 0;
         // Nothing reads the stacks between layers but the next layer (no EAGLE features, no DFlash taps, no resume).
-        self.hc_defer.set(c.hc_n > 0 && from.is_none() && self.dflash.is_none() && self.mtp.as_ref().is_none_or(|h| h.eagle.is_none()));
+        self.hc_defer.set(self.loop_state.is_none() && c.hc_n > 0 && from.is_none() && self.dflash.is_none() && self.mtp.as_ref().is_none_or(|h| h.eagle.is_none()));
         let flush = || -> anyhow::Result<()> {
             self.hc_defer.set(false);
             let pend = self.hc_pend.take();
@@ -2399,7 +2494,11 @@ impl<'a> GpuModel<'a> {
             Ok(())
         };
         for (i, l) in self.layers.iter().enumerate().skip(from.map_or(0, |il| il - self.first)) {
-            let il = self.first + i;
+            let il = if let Some(state) = &self.loop_state {
+                let (physical, pass) = LoopState::visit(state.depth, i);
+                state.before(&**g, physical, pass, &self.x, nt)?;
+                physical
+            } else { self.first + i };
             if from != Some(il) {
                 if let Some(eg) = self.mtp.as_ref().and_then(|h| h.eagle.as_ref()) {
                     if let Some(idx) = eg.cfg.extract_layers.iter().position(|&el| el == il) {
@@ -4015,7 +4114,7 @@ impl<'a> GpuModel<'a> {
     /// layer runs. R3a, `STRATA_MOE_PREFETCH=1` only (`pids` is None otherwise), a hint with no correctness role.
     fn prefetch_next(&self, il: usize, g: &dyn Backend, cache: &ExpertCache, k: usize) -> anyhow::Result<()> {
         let Some(pids) = &self.pids else { return Ok(()) };
-        let last = self.first + self.layers.len();
+        let last = (self.first + self.layers.len()).min(self.m.cfg.n_layer);
         let Some(nil) = (il + 1..last).find(|&j| cache.layer(j).is_some()) else { return Ok(()) };
         let Some((table, base, stride, bytes)) = cache.prefetch_geom(nil) else { return Ok(()) };
         g.moe_prefetch(pids.addr() + (4 * k * nil) as u64, k, table, base, stride, bytes)
@@ -4126,7 +4225,7 @@ impl<'a> GpuModel<'a> {
         let fast = self.expert_fast_path();
         let k = self.m.cfg.n_expert_used;
         if let (Some(cache), Some(w)) = (self.cache.as_mut(), self.worker.as_ref()) {
-            for il in self.first..self.first + self.layers.len() {
+            for il in self.first..(self.first + self.layers.len()).min(self.m.cfg.n_layer) {
                 if cache.layer(il).is_none() { continue; }
                 // Fast path: every routed expert of the layer is resident by construction, so each token reads k
                 // hits and the mailbox is not touched. Reading it back to learn that would cost what R2 removes.
@@ -4316,4 +4415,19 @@ mod tests {
 /// memory the GPU reads over PCIe), freeing VRAM for a longer context. `all` = every layer.
 fn kv_alloc(gpu: &dyn Backend, il: usize, bytes: usize) -> anyhow::Result<Buf> {
     if crate::host_attn::on_host(il) { gpu.alloc_host(bytes) } else { gpu.alloc(bytes) }
+}
+
+#[cfg(test)]
+mod loop_schedule_tests {
+    use super::LoopState;
+    #[test]
+    fn core_visits_retain_physical_and_pass_identity() {
+        for depth in [1, 2, 3] {
+            let expected: Vec<_> = (0..12).map(|p| (p, 0))
+                .chain((0..depth).flat_map(|pass| (12..28).map(move |p| (p, pass))))
+                .chain((28..40).map(|p| (p, 0))).collect();
+            let actual: Vec<_> = (0..expected.len()).map(|i| LoopState::visit(depth, i)).collect();
+            assert_eq!(expected, actual);
+        }
+    }
 }

@@ -84,6 +84,12 @@ struct Engine {
     /// [default: calibrated, else 0].
     #[arg(long, value_name = "N", default_missing_value = "1", num_args = 0..=1)]
     mtp: Option<usize>,
+    /// Local Looped-Qwen4-35B-A3B default_t2 or default_t3 bundle (single-slot CUDA, MTP off).
+    #[arg(long, requires = "gpu")]
+    loop_adapter: Option<PathBuf>,
+    /// Recurrent core executions, 2 or 3. Defaults to the selected bundle's trained depth.
+    #[arg(long, requires = "loop_adapter", value_parser = clap::value_parser!(u8).range(2..=3))]
+    loop_depth: Option<u8>,
     /// Standalone MTP draft head GGUF (e.g. ~/models-local/mtp-Q8_0.gguf).
     #[arg(long)]
     mtp_model: Option<PathBuf>,
@@ -577,6 +583,15 @@ impl Engine {
             arena: self.arena, pin: self.pin, prefill_cpu: self.prefill_cpu,
             cpu_frac: self.cpu_frac, host_share: self.host_share, no_fused: self.no_fused,
         })?;
+        if self.loop_adapter.is_some() {
+            anyhow::ensure!(g.get("general.architecture")?.as_str() == Some("qwen4exp")
+                && g.get("general.name")?.as_str() == Some("Qwen4-35B-A3B"), "--loop-adapter requires a Qwen4-35B-A3B GGUF");
+            anyhow::ensure!(self.gpu && !self.cpu_fallback && self.backend.as_deref().is_none_or(|b| b == "cuda")
+                && self.device.len() == 1, "--loop-adapter requires one CUDA device with CPU fallback disabled");
+            anyhow::ensure!(self.parallel <= 1 && self.mtp.unwrap_or(0) == 0 && self.aux_model_path().is_none()
+                && self.spec_type == "none", "--loop-adapter requires --parallel 1 and --mtp 0, with no draft model");
+            anyhow::ensure!(self.prompt_cache.is_none(), "on-disk --prompt-cache is unsupported in loop mode");
+        }
         // PTQ1 repacking and tokenization can start Rayon before runner gets control.
         if self.fast_cpu && !self.gpu && g.get("general.architecture").ok().and_then(|v| v.as_str())
             .is_some_and(|arch| !rusting_strata::config::OWN_ARCHS.contains(&arch)) {
@@ -720,6 +735,8 @@ impl Engine {
     }
 
     fn runner<'a>(&mut self, m: &'a Model<'a>, model: &Path) -> anyhow::Result<Runner<'a>> {
+        let adapter = self.loop_adapter.as_ref().map(|dir| rusting_strata::loop_adapter::Adapter::load(dir, self.loop_depth.map(usize::from))).transpose()?;
+        if adapter.is_some() { self.mtp = Some(0); }
         if let Some(cap) = self.ram_cap() {
             let used = m.ram_estimate() as u64;
             anyhow::ensure!(used <= cap, "model needs ~{} MB of host RAM (baked tensors, LoRA), over the {} MB cap; lower --ram-margin or raise --max-ram", used >> 20, cap >> 20);
@@ -839,7 +856,14 @@ impl Engine {
         let (ns, k) = if self.parallel > 1 { (self.parallel, 0) } else { (1, mtp) };
         let mut bk = Some(bk);
         let mut g = loop {
-            match GpuModel::load_split_margins(m, bk.take().unwrap(), self.ctx, self.chunk(), &margins, split.as_deref(), k, ns) {
+            let mut devices = bk.take().unwrap();
+            let result = if let Some(adapter) = &adapter {
+                anyhow::ensure!(devices.len() == 1 && k == 0 && ns == 1, "loop inference requires one CUDA device and one sequence");
+                GpuModel::load_looped(m, devices.remove(0), self.ctx, self.chunk(), margins[0], adapter)
+            } else {
+                GpuModel::load_split_margins(m, devices, self.ctx, self.chunk(), &margins, split.as_deref(), k, ns)
+            };
+            match result {
                 // The prefill scratch grows with the chunk: when the default or calibrated chunk runs VRAM out or
                 // leaves it under the margin, halve it (down to 512) and load again on freshly opened devices.
                 Err(e) if auto_chunk && self.chunk() > 512 && vram_short(&e) => {
