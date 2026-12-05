@@ -7,13 +7,13 @@ The RTX 4070 Ti completed all five input lengths with F16 KV, six CPU threads,
 and 2,168 GPU-resident experts out of 10,240. The workload uses the engine's
 deterministic repeated prose. Each row excludes the warm-up.
 
-| Input tokens | Measured runs | Median prefill tok/s | Median decode tok/s | Decode min–max |
+| Input tokens | Measured runs | Median prefill tok/s | Median decode tok/s | Decode minвЂ“max |
 |---:|---:|---:|---:|---:|
-| 1,024 | 5 | 1,407.3 | 91.3 | 91.0–92.4 |
-| 4,096 | 5 | 2,433.2 | 91.7 | 91.1–92.0 |
-| 32,768 | 3 | 2,163.2 | 86.5 | 84.8–86.5 |
-| 65,536 | 3 | 1,907.5 | 85.6 | 85.5–85.7 |
-| 130,944 | 3 | 1,585.0 | 81.2 | 80.1–81.2 |
+| 1,024 | 5 | 1,407.3 | 91.3 | 91.0вЂ“92.4 |
+| 4,096 | 5 | 2,433.2 | 91.7 | 91.1вЂ“92.0 |
+| 32,768 | 3 | 2,163.2 | 86.5 | 84.8вЂ“86.5 |
+| 65,536 | 3 | 1,907.5 | 85.6 | 85.5вЂ“85.7 |
+| 130,944 | 3 | 1,585.0 | 81.2 | 80.1вЂ“81.2 |
 
 Per-process dedicated memory reached 10.55 GiB. WDDM reported 22.17 GiB of
 shared memory during model load and a median of 174 MiB over the sampled run.
@@ -133,6 +133,20 @@ cargo test --release --locked --lib gpu_model::loop_ops::tests::profile_adapter_
 This microbenchmark runs the adapter without transformer weights or expert
 offload traffic. Its timings characterize isolated adapter and launch cost.
 End-to-end latency requires the full-model measurements above.
+
+## F16 throughput across loop depths
+
+Each cell gives median prefill / decode in tokens per second on the same repeated-prose workload. All four runs used a 131,072-token F16 cache and the same model shards.
+
+| Input tokens | Upstream T=1 | Candidate T=1 | T=2 | T=3 |
+|---:|---:|---:|---:|---:|
+| 1,024 | 1,407.3 / 91.3 | 1,396.0 / 91.4 | 916.9 / 64.4 | 675.5 / 46.6 |
+| 4,096 | 2,433.2 / 91.7 | 2,470.1 / 91.5 | 1,650.2 / 64.9 | 1,210.8 / 47.2 |
+| 32,768 | 2,163.2 / 86.5 | 2,184.8 / 86.4 | 1,470.4 / 59.5 | 1,125.1 / 44.1 |
+| 65,536 | 1,907.5 / 85.6 | 1,926.7 / 85.4 | 1,306.5 / 58.8 | 992.3 / 43.2 |
+| 130,944 | 1,585.0 / 81.2 | 1,596.2 / 80.9 | 1,091.1 / 55.1 | 839.9 / 40.6 |
+
+At 130,944 input tokens the candidate T=1 decode median was 0.37% below upstream. T=2 and T=3 exceeded their respective 35 and 25 tok/s minimum targets on this workload. See the distributions and build metadata for each run. [upstream-t1](results/upstream-t1.json) [candidate-f16-t1](results/candidate-f16-t1.json) [candidate-f16-t2](results/candidate-f16-t2.json) [candidate-f16-t3](results/candidate-f16-t3.json)
 
 ## T=3 cache precision and expert placement
 
