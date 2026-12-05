@@ -63,10 +63,16 @@ def collect(args):
             start = time.perf_counter()
             error = None
             response = None
+            tool_calls = None
             try:
                 with urllib.request.urlopen(request, timeout=args.timeout) as r:
                     response = json.load(r)
-                content = response['choices'][0]['message']['content']
+                message = response['choices'][0]['message']
+                calls = message.get('tool_calls') or []
+                if not isinstance(calls, list):
+                    raise ValueError('Response tool_calls is not a list')
+                tool_calls = len(calls)
+                content = message['content']
                 if not isinstance(content, str):
                     raise ValueError('Response content is not text')
             except Exception as exc:
@@ -74,7 +80,7 @@ def collect(args):
                 error = f'{type(exc).__name__}: {exc}'
             elapsed = time.perf_counter() - start
             sample = {'task_id': task['task_id'], 'solution': content}
-            record = {'task_id': task['task_id'], 'prompt_sha256': sha(prompt.encode()), 'elapsed_seconds': elapsed, 'response': response, 'error': error}
+            record = {'task_id': task['task_id'], 'prompt_sha256': sha(prompt.encode()), 'elapsed_seconds': elapsed, 'response': response, 'tool_calls': tool_calls, 'error': error}
             samples.write(json.dumps(sample, ensure_ascii=False) + '\n')
             records.write(json.dumps(record, ensure_ascii=False) + '\n')
             samples.flush()
