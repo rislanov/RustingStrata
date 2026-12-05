@@ -73,6 +73,8 @@ def main():
     taps = {}
     visits = {}
     def capture(name, value):
+        if name in taps:
+            raise RuntimeError(f"duplicate reference trace boundary {name}")
         taps[name] = value[0, -1].detach().float().cpu().contiguous().clone()
     layer_ids = {id(layer): i for i, layer in enumerate(model.text_model.layers)}
     run_layer = model._run_single_layer
@@ -110,6 +112,15 @@ def main():
     expected = {i: (args.depth if 12 <= i < 28 else 1) for i in range(40)}
     if visits != expected:
         raise RuntimeError(f"unexpected reference visits {visits}")
+    from compare_traces import boundaries
+    expected_taps = set(boundaries(args.depth))
+    if set(taps) != expected_taps:
+        raise RuntimeError(f"reference trace boundaries differ: missing={expected_taps - set(taps)}, "
+                           f"unexpected={set(taps) - expected_taps}")
+    for name, tensor in taps.items():
+        elements = 248320 if name == "logits" else 8192
+        if tensor.numel() != elements or not torch.isfinite(tensor).all():
+            raise RuntimeError(f"invalid reference trace tensor {name}")
     save_file(taps, str(args.output), metadata={
         "reference": revision, "depth": str(args.depth), "ids": json.dumps(ids),
         "precision": "BF16 base, FP32 exported last-token activations",
