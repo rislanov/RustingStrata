@@ -1,0 +1,100 @@
+{
+  "trace_ids_sha256": "332d4bca95f50fc7a06970efafe42cf9a389bffe979d68975db897615812d9db",
+  "trace_binary_sha256": "bc10cc42e794ec3728628cde6d8fea712beed25af2fda49f2b32659f7a1872a3",
+  "trace_ancestry": "test-only instrumentation with production-equivalent execution; not external parity",
+  "ctx": 1024,
+  "kv": "f16",
+  "source": "39 fixed input tokens, prefill, last token",
+  "results": [
+    {
+      "tap": "prelude_exit",
+      "reference_depth": 1,
+      "candidate_depth": 2,
+      "count": 8192,
+      "max_absolute": 0.0,
+      "rmse": 0.0,
+      "identical": true
+    },
+    {
+      "tap": "prelude_exit",
+      "reference_depth": 1,
+      "candidate_depth": 3,
+      "count": 8192,
+      "max_absolute": 0.0,
+      "rmse": 0.0,
+      "identical": true
+    },
+    {
+      "tap": "core_entry_0",
+      "reference_depth": 1,
+      "candidate_depth": 2,
+      "count": 8192,
+      "max_absolute": 0.0,
+      "rmse": 0.0,
+      "identical": true
+    },
+    {
+      "tap": "core_entry_0",
+      "reference_depth": 1,
+      "candidate_depth": 3,
+      "count": 8192,
+      "max_absolute": 0.0,
+      "rmse": 0.0,
+      "identical": true
+    },
+    {
+      "tap": "core_exit_0",
+      "reference_depth": 1,
+      "candidate_depth": 2,
+      "count": 8192,
+      "max_absolute": 0.0,
+      "rmse": 0.0,
+      "identical": true
+    },
+    {
+      "tap": "core_exit_0",
+      "reference_depth": 1,
+      "candidate_depth": 3,
+      "count": 8192,
+      "max_absolute": 0.0,
+      "rmse": 0.0,
+      "identical": true
+    },
+    {
+      "tap": "coda_exit",
+      "reference_depth": 1,
+      "candidate_depth": 2,
+      "count": 8192,
+      "max_absolute": 1.4618191719055176,
+      "rmse": 0.17270373553581664,
+      "identical": false
+    },
+    {
+      "tap": "coda_exit",
+      "reference_depth": 1,
+      "candidate_depth": 3,
+      "count": 8192,
+      "max_absolute": 2.386012554168701,
+      "rmse": 0.20909495584802315,
+      "identical": false
+    },
+    {
+      "tap": "logits",
+      "reference_depth": 1,
+      "candidate_depth": 2,
+      "count": 248320,
+      "max_absolute": 0.5143799781799316,
+      "rmse": 0.08516434404223423,
+      "identical": false
+    },
+    {
+      "tap": "logits",
+      "reference_depth": 1,
+      "candidate_depth": 3,
+      "count": 248320,
+      "max_absolute": 0.7093427777290344,
+      "rmse": 0.12693888984618198,
+      "identical": false
+    }
+  ]
+}
