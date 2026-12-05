@@ -7,13 +7,13 @@ The RTX 4070 Ti completed all five input lengths with F16 KV, six CPU threads,
 and 2,168 GPU-resident experts out of 10,240. The workload uses the engine's
 deterministic repeated prose. Each row excludes the warm-up.
 
-| Input tokens | Measured runs | Median prefill tok/s | Median decode tok/s | Decode minвЂ“max |
+| Input tokens | Measured runs | Median prefill tok/s | Median decode tok/s | Decode min–max |
 |---:|---:|---:|---:|---:|
-| 1,024 | 5 | 1,407.3 | 91.3 | 91.0вЂ“92.4 |
-| 4,096 | 5 | 2,433.2 | 91.7 | 91.1вЂ“92.0 |
-| 32,768 | 3 | 2,163.2 | 86.5 | 84.8вЂ“86.5 |
-| 65,536 | 3 | 1,907.5 | 85.6 | 85.5вЂ“85.7 |
-| 130,944 | 3 | 1,585.0 | 81.2 | 80.1вЂ“81.2 |
+| 1,024 | 5 | 1,407.3 | 91.3 | 91.0–92.4 |
+| 4,096 | 5 | 2,433.2 | 91.7 | 91.1–92.0 |
+| 32,768 | 3 | 2,163.2 | 86.5 | 84.8–86.5 |
+| 65,536 | 3 | 1,907.5 | 85.6 | 85.5–85.7 |
+| 130,944 | 3 | 1,585.0 | 81.2 | 80.1–81.2 |
 
 Per-process dedicated memory reached 10.55 GiB. WDDM reported 22.17 GiB of
 shared memory during model load and a median of 174 MiB over the sampled run.
