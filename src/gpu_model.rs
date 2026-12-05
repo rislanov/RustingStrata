@@ -828,7 +828,7 @@ impl<'a> GpuModel<'a> {
         ensure!(c.arch == "qwen4exp" && (c.n_layer,c.n_embd,c.hc_n,c.n_expert,c.n_expert_used) == (40,2048,4,256,8)
             && m.w.g.get("general.name")?.as_str() == Some("Qwen4-35B-A3B"), "loop adapter requires Qwen4-35B-A3B");
         let max_ctx = m.w.g.get("qwen4exp.context_length")?.as_u64().unwrap_or(0);
-        ensure!(ctx >= 4 && ctx % 4 == 0 && ctx as u64 <= max_ctx && ctx <= 1_048_576, "loop context must be a multiple of four within the trained context");
+        ensure!(ctx >= 4 && ctx.is_multiple_of(4) && ctx as u64 <= max_ctx && ctx <= 1_048_576, "loop context must be a multiple of four within the trained context");
         ensure!(m.loras.is_empty() && m.draft_model.is_none() && c.dflash.is_none(), "loop adapters cannot be combined with draft models or LoRA");
         Self::load_part_with_adapter(m, gpu, ctx, chunk, margin, 0, 0..40, 1, Some(adapter))
     }
@@ -994,10 +994,10 @@ impl<'a> GpuModel<'a> {
             let state = LoopState { ops, depth: adapter.depth, adapter_hash: adapter.hash.clone(), anchor: gpu.zeros::<f32>(stack)?, previous: gpu.zeros::<f32>(stack)? };
             let mut extra = Vec::new();
             for pass in 1..adapter.depth {
-                for il in 12..28 {
+                for (il, original) in layers.iter().enumerate().take(28).skip(12) {
                     // GpuTensor and Buf clone their Arc. Replace every mutable sequence buffer
                     // before the visit becomes visible to execution or checkpointing.
-                    let mut layer = layers[il].clone();
+                    let mut layer = original.clone();
                     ensure!(layer.ple.is_none() && layer.mhc.is_none(), "unexpected core topology at {il}");
                     match &mut layer.mixer {
                         Mixer::Delta { conv, s, snap, .. } => {

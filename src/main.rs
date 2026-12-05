@@ -737,6 +737,7 @@ impl Engine {
     fn runner<'a>(&mut self, m: &'a Model<'a>, model: &Path) -> anyhow::Result<Runner<'a>> {
         let adapter = self.loop_adapter.as_ref().map(|dir| rusting_strata::loop_adapter::Adapter::load(dir, self.loop_depth.map(usize::from))).transpose()?;
         if adapter.is_some() { self.mtp = Some(0); }
+        else if m.cfg.arch == "qwen4exp" { say!("inference mode: stock Qwen4 (T=1)"); }
         if let Some(cap) = self.ram_cap() {
             let used = m.ram_estimate() as u64;
             anyhow::ensure!(used <= cap, "model needs ~{} MB of host RAM (baked tensors, LoRA), over the {} MB cap; lower --ram-margin or raise --max-ram", used >> 20, cap >> 20);
@@ -5467,6 +5468,21 @@ mod preset_tests {
 mod flag_tests {
     use super::{calibrated_split, resolve_flags, vram_margins};
     use clap::Parser;
+
+    #[test]
+    fn loop_depth_requires_an_explicit_cuda_adapter() {
+        for args in [
+            vec!["serve", "--loop-depth", "2"],
+            vec!["serve", "--loop-adapter", "bundle"],
+            vec!["serve", "--gpu", "--loop-adapter", "bundle", "--loop-depth", "1"],
+            vec!["serve", "--gpu", "--loop-adapter", "bundle", "--loop-depth", "4"],
+        ] {
+            assert!(super::Cli::try_parse_from(["rustingstrata"].into_iter().chain(args)).is_err());
+        }
+        for depth in ["2", "3"] {
+            assert!(super::Cli::try_parse_from(["rustingstrata", "serve", "--gpu", "--loop-adapter", "bundle", "--loop-depth", depth]).is_ok());
+        }
+    }
 
     #[test]
     fn reasoning_effort_flag_takes_levels_and_inkling_numbers() {
