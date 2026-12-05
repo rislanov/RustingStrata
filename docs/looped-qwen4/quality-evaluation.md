@@ -34,7 +34,6 @@ New-Item -ItemType Directory -Force $out | Out-Null
 git clone https://github.com/evalplus/evalplus $ref
 git -C $ref checkout 26d6d00bb1fd0fa37f39c99d5290da67891d1c5e
 curl.exe -L --fail -o "$out\HumanEvalPlus.jsonl.gz" https://github.com/evalplus/humanevalplus_release/releases/download/v0.1.10/HumanEvalPlus.jsonl.gz
-python -c "import gzip, pathlib, sys; pathlib.Path(sys.argv[2]).write_bytes(gzip.open(sys.argv[1], 'rb').read())" "$out\HumanEvalPlus.jsonl.gz" "$out\HumanEvalPlus.jsonl"
 docker build -t looped-evalplus-pinned $ref
 docker image inspect looped-evalplus-pinned --format '{{.Id}}'
 ```
@@ -60,21 +59,19 @@ python tools/looped_qwen4/paired_eval.py collect --dataset "$out\HumanEvalPlus.j
 python tools/looped_qwen4/paired_eval.py collect --dataset "$out\HumanEvalPlus.jsonl.gz" --config "$out\t3-config.json" --url http://127.0.0.1:8080 --output $out
 ```
 
-Score generated code in a container with networking disabled, no credentials,
-no host home directory mounted, dropped Linux capabilities, and bounded
-resources. Use the recorded image ID rather than a mutable tag. These commands
-use EvalPlus's documented `evalplus.evaluate` interface. Verify container
-support and isolation on the machine before running generated code. They have
-not yet been exercised in this environment.
-The Docker CLI is installed here, but its Linux engine was unavailable when
-checked, so no official scoring was run.
+Score each submission with the recorded image ID. The wrapper mounts only the
+verified dataset, the original submission file and a fresh result directory.
+It starts two EvalPlus workers under an unprivileged account with networking
+disabled, a read-only root filesystem, a four-CPU limit and 4 GiB of memory.
+Before retaining the result, it verifies the official dataset hash, task
+coverage, scored source and base/plus statuses. It records the image ID and
+artifact digests in a companion scoring manifest. Official scoring is pending.
 
 ```powershell
 $image = '<recorded-image-id>'
-$dataset = (Resolve-Path "$out\HumanEvalPlus.jsonl").Path
-$results = (Resolve-Path $out).Path
 foreach ($mode in @('T1','T2','T3')) {
-  docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --memory 4g --cpus 4 --pids-limit 256 --tmpfs /tmp:rw,size=2g --env HOME=/tmp --env XDG_CACHE_HOME=/tmp/cache --env HUMANEVAL_OVERRIDE_PATH=/dataset.jsonl --mount "type=bind,source=$dataset,target=/dataset.jsonl,readonly" --mount "type=bind,source=$results,target=/app" $image evalplus.evaluate --dataset humaneval --samples "/app/$mode.jsonl"
+  python tools/looped_qwen4/score_humaneval.py --image $image --dataset "$out\HumanEvalPlus.jsonl.gz" --samples "$out\$mode.jsonl"
+  if ($LASTEXITCODE -ne 0) { throw "Scoring failed for $mode" }
 }
 python tools/looped_qwen4/paired_eval.py report --directory $out
 ```
