@@ -165,3 +165,20 @@ but emitted only text and exhausted its 128-token output budget. The server
 reported `finish=length`. The follow-up counts as a failed tool call. This
 single conversation does not establish a difference between depths.
 The engine and adapter match the T=3 F16 benchmark build. [Build and model metadata](results/candidate-f16-t3.json)
+
+To replay the first stability conversation at each depth, launch each server
+with the same GGUF, chat template, F16 cache, six threads, 131,072 slots of
+context and a single sequence slot. Set the server alias, endpoint port and
+PID to the running instance. Use a fresh output path for each arm.
+
+```powershell
+python tools/looped_qwen4/soak.py --model qwen4-35b-a3b --port 8190 --pid $serverPid --cycles 1 --log D:/eval/t1-tool-cycle.jsonl
+python tools/looped_qwen4/soak_summary.py D:/eval/t1-tool-cycle.jsonl
+```
+
+The first user prompt and marker are fixed. Later requests include the actual
+assistant reply and any tool result from that arm, so rendered token counts
+can differ between depths. Compare the recorded token counts, stop reasons
+in the server log, prefix hits, tool names and arguments. A failed check
+returns a nonzero status. A final `finished` event distinguishes a completed
+cycle with unsuccessful model responses from an interrupted run.
