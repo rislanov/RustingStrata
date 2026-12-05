@@ -7,13 +7,13 @@ The RTX 4070 Ti completed all five input lengths with F16 KV, six CPU threads,
 and 2,168 GPU-resident experts out of 10,240. The workload uses the engine's
 deterministic repeated prose. Each row excludes the warm-up.
 
-| Input tokens | Measured runs | Median prefill tok/s | Median decode tok/s | Decode min–max |
+| Input tokens | Measured runs | Median prefill tok/s | Median decode tok/s | Decode minâ€“max |
 |---:|---:|---:|---:|---:|
-| 1,024 | 5 | 1,407.3 | 91.3 | 91.0–92.4 |
-| 4,096 | 5 | 2,433.2 | 91.7 | 91.1–92.0 |
-| 32,768 | 3 | 2,163.2 | 86.5 | 84.8–86.5 |
-| 65,536 | 3 | 1,907.5 | 85.6 | 85.5–85.7 |
-| 130,944 | 3 | 1,585.0 | 81.2 | 80.1–81.2 |
+| 1,024 | 5 | 1,407.3 | 91.3 | 91.0â€“92.4 |
+| 4,096 | 5 | 2,433.2 | 91.7 | 91.1â€“92.0 |
+| 32,768 | 3 | 2,163.2 | 86.5 | 84.8â€“86.5 |
+| 65,536 | 3 | 1,907.5 | 85.6 | 85.5â€“85.7 |
+| 130,944 | 3 | 1,585.0 | 81.2 | 80.1â€“81.2 |
 
 Per-process dedicated memory reached 10.55 GiB. WDDM reported 22.17 GiB of
 shared memory during model load and a median of 174 MiB over the sampled run.
@@ -110,3 +110,26 @@ Use the same case file and change only the model instance, provenance file
 and output location for each arm. Supply the coding-collector provenance
 fields plus `kv`, `threads`, `mtp` and `ctx`. Keep raw row records outside
 version control. Responses include public synthetic outputs only.
+
+## Adapter timing
+
+The ignored `gpu_model::loop_ops::tests::profile_adapter_operations` release
+test measures a complete extra pass's adapter operations at 1, 32 and 4,096
+token rows. At decode width it also measures the entry and each mixer
+independently. All inputs, scratch and weights are on the GPU before timing.
+Each group warms up and records five repetitions. A CUDA event pair times
+work on the stream. Host clocks separately measure submission time and time
+through synchronization. These intervals can overlap. Each reported value
+is in microseconds per group invocation, with the inner iteration count
+recorded. Device synchronization and restoring the in-place input take place
+between measurement blocks.
+
+```powershell
+$env:STRATA_TEST_LOOP_ADAPTER = 'D:/adapters/sushi/default_t3'
+$env:STRATA_TEST_LOOP_PROFILE = 'D:/eval/t3-adapter-profile.json'
+cargo test --release --locked --lib gpu_model::loop_ops::tests::profile_adapter_operations -- --ignored --exact
+```
+
+This microbenchmark runs the adapter without transformer weights or expert
+offload traffic. Its timings characterize isolated adapter and launch cost.
+End-to-end latency requires the full-model measurements above.
