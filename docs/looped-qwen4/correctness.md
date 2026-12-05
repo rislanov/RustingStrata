@@ -31,3 +31,13 @@ For the checkpoint/reset test, set STRATA_LOOP_GGUF to the first local shard, us
 The optional model_fixtures.py probe takes a local BF16 Qwen4-35B-A3B checkpoint, matching Transformers support, the pinned reference checkout, a local ckpt_best.safetensors plus ckpt_best.json, and a JSON list of token IDs. It saves last-token HC stacks at prelude exit, each core entry and exit, workspace updates, mixer outputs, coda exit, and final logits. It checks layer visit counts. It requires a reference GPU with sufficient memory for the unquantized model. The local Transformers 4.48.1 lacks Qwen4MoeForConditionalGeneration. Only the command-line parser of this full-model probe has been exercised here.
 
 Base reference revision is 849378c8db0d4537b7c6731738147378729d8920. Keep reference and GGUF logits labeled by precision. Compare T=1 divergence first, then the first additional pass. The Q4 checkpoint, real-model traces, and long-context stability are independent acceptance gates.
+
+## Reliability session
+
+Start a dedicated single-slot server with the desired adapter, F16 KV, six threads, 131072 context and an empty --slot-save-path directory for the erase endpoint. Install psutil 7.2.2 in the test environment. Run the soak driver against that process.
+
+```powershell
+python tools/looped_qwen4/soak.py --port 18082 --pid <server-pid> --model <served-alias> --log <new-output.jsonl> --seconds 7200
+```
+
+The driver verifies the PID owns the port, measures the rendered input length, checks a conversation-specific marker and exact tool arguments, requires a cache hit, disconnects a streaming response and erases the slot. Its JSONL samples process RSS, system memory, device memory, expert counts and prefix hits between requests. Retain server logs and review memory after resets and CUDA diagnostics before accepting a run. A sample taken after a request is not a peak allocation measurement. Only the harness has been prepared; the two-hour session requires exclusive model capacity.
