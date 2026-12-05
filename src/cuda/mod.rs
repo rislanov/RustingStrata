@@ -2432,12 +2432,15 @@ mod tests {
     }
 
     /// M1-T5, CPU-only: the loaded name list drops `gemmi_*`/`gemmis_*` only on a device where kernels.cu compiles
-    /// them out. 469 names today (sm_80), 397 on sm_70.
+    /// them out. The loop update is available on both architectures.
     #[test]
     fn kernel_names() {
         let (sm70, sm80) = (super::kernel_names(false), super::kernel_names(true));
-        assert_eq!(sm80.len(), 470);
-        assert_eq!(sm70.len(), 398);
+        assert_eq!(sm80.len(), 471);
+        assert_eq!(sm70.len(), 399);
+        for names in [&sm70, &sm80] {
+            assert!(names.iter().any(|name| name == "loop_v4_update"));
+        }
         assert!(sm70.iter().all(|n| !n.starts_with("gemmi") && !n.starts_with("gemmd")),
             "sm_70 must not load the int8 prefill GEMM: {:?}",
             sm70.iter().filter(|n| n.starts_with("gemmi")).collect::<Vec<_>>());
@@ -2448,7 +2451,8 @@ mod tests {
     #[test]
     fn kernel_names_tu11x_dp4a() {
         let tu11x = super::kernel_names_with(false, true);
-        assert_eq!(tu11x.len(), 446);
+        assert_eq!(tu11x.len(), 447);
+        assert!(tu11x.iter().any(|name| name == "loop_v4_update"));
         assert!(tu11x.contains(&"gemmi_q4_k".to_string()));
         assert!(tu11x.contains(&"gemmis_q8_0".to_string()));
         assert!(tu11x.iter().all(|n| !n.starts_with("gemmd")),
