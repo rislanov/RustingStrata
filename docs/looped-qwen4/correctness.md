@@ -41,3 +41,9 @@ python tools/looped_qwen4/soak.py --port 18082 --pid <server-pid> --model <serve
 ```
 
 The driver verifies the PID owns the port, measures the rendered input length, checks a conversation-specific marker and exact tool arguments, requires a cache hit, disconnects a streaming response and erases the slot. Its JSONL samples process RSS, system memory, device memory, expert counts and prefix hits between requests. Retain server logs and review memory after resets and CUDA diagnostics before accepting a run. A sample taken after a request is not a peak allocation measurement. Only the harness has been prepared; the two-hour session requires exclusive model capacity.
+
+## Windows release verification
+
+The candidate passed all 63 binary unit tests, both adapter integration tests (including the four downloaded sidecars), the logical schedule test, seven CPU worker tests, eight server module tests, and the tokenizer integration test with the target GGUF. The quality harness passed seven offline tests and 20 agentic fixture self-checks. Model quality scores require generated responses from the three real inference modes.
+
+Standard Clippy stops on the pre-existing approximate logarithm constant in src/host_attn.rs at line 63. Allowing that single lint for the diagnostic run completed with warnings. The full regression suite and whole-model runtime matrix remain outstanding.
