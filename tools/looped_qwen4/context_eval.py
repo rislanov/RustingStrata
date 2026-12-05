@@ -200,6 +200,22 @@ def run(args):
             print(c["id"], "ok" if valid else "failed", flush=True)
 
 
+def correct_inside_json_fence(row):
+    case = row["case"]
+    if row["correct"] or row["error"] or case["kind"] == "tool":
+        return False
+    blocks = row["response"]["content"]
+    if any(b["type"] != "text" for b in blocks):
+        return False
+    lines = "".join(b["text"] for b in blocks).strip().splitlines()
+    fence = "```"
+    if len(lines) < 3 or lines[0] not in (fence, fence + "json") or lines[-1] != fence:
+        return False
+    inner = {"content": [{"type": "text", "text": "\n".join(lines[1:-1])}]}
+    truth = response_case(case["kind"], case["seed"])[2]
+    return scored(inner, case["kind"], truth)[0]
+
+
 def report(args):
     expected = {f"{c}/{k}/{s}" for c, k, s in itertools.product(CONTEXTS, KINDS, SEEDS)}
     precision = getattr(args, "precision", False)
@@ -240,7 +256,8 @@ def report(args):
                 boot = sorted(statistics.mean(rng.choices(changes, k=len(changes))) for _ in range(2000))
                 correct = sum(r["correct"] for r in arm)
                 duration = sum(r["seconds"] for r in arm)
-                output.append({"mode": arm[0]["config"]["mode"], "kv": arm[0]["config"].get("kv"),
+                fenced_correct = sum(correct_inside_json_fence(r) for r in arm)
+                output.append({"correct_inside_json_fence_only": fenced_correct, "mode": arm[0]["config"]["mode"], "kv": arm[0]["config"].get("kv"),
                                "control": labels[0], "context": c, "workload": kind, "cases": len(arm),
                                "correct": correct, "infrastructure_errors": sum(r["error"] is not None for r in arm),
                                "accuracy": correct / len(arm), "paired_delta": statistics.mean(changes),
