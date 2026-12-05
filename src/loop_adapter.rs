@@ -1,0 +1,143 @@
+use anyhow::{Context, Result, ensure};
+use ring::digest::{SHA256, digest};
+use serde::Deserialize;
+use std::{collections::BTreeMap, fs::File, io::Read, path::Path};
+
+pub struct Tensor {
+    pub(crate) shape: Vec<usize>,
+    pub(crate) values: Vec<f32>,
+}
+
+pub struct Adapter {
+    pub(crate) depth: usize,
+    pub(crate) compact: bool,
+    pub(crate) hash: String,
+    pub(crate) tensors: BTreeMap<String, Tensor>,
+}
+
+// Each pair pins both execution metadata and weights. A manifest copied from a different
+// export is unsafe even when its tensor shapes agree (the bounded gates are pre-folded).
+const BUNDLES: [(&str, &str, usize, bool); 4] = [
+    (
+        "4b8e443d23268f836adb4732fc3fc8efeacfd89af4b93a391b6029c69b830f45",
+        "9d3f5f4bebcf73b7429e193bd918d6ac2b240b38d4f402e7a1d9c17273e82dd6",
+        2,
+        true,
+    ),
+    (
+        "76efb3e8fddd698ce5904e2682551610a589fb63301971b7319c8059ac835f40",
+        "c589e2b94a15703f52f79410dc7d0029502c104d46b4e9c2e6e691ca350ac8fc",
+        3,
+        true,
+    ),
+    (
+        "1a1b2dd98be781d75f17925f34158923ceb97c9800d9db93b2c017391a99465d",
+        "28aa4d1c8d8d84ed565f085655266cd8eec67f3443075084d631f21185e227ee",
+        2,
+        false,
+    ),
+    (
+        "d36b1297fc699a221ba3269c023b03183d043be8967cba5bbca935e00ff31efe",
+        "524a79685d138a227196895d7d5aa833886bf2ea7042409305940ad2115f220a",
+        3,
+        false,
+    ),
+];
+
+fn bounded(path: &Path, limit: u64) -> Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    File::open(path)
+        .with_context(|| format!("opening {}", path.display()))?
+        .take(limit + 1)
+        .read_to_end(&mut bytes)?;
+    ensure!(
+        bytes.len() as u64 <= limit,
+        "{} exceeds {limit} bytes",
+        path.display()
+    );
+    Ok(bytes)
+}
+
+fn hash(data: &[u8]) -> String {
+    digest(&SHA256, data)
+        .as_ref()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+#[derive(Deserialize)]
+struct Header {
+    shape: Vec<usize>,
+    dtype: String,
+    data_offsets: [usize; 2],
+}
+
+impl Adapter {
+    pub fn load(dir: &Path, requested: Option<usize>) -> Result<Self> {
+        let manifest = bounded(&dir.join("loop_adapter_mlx.json"), 65536)?;
+        let manifest_id = hash(&manifest);
+        let &(_,expected,depth,compact) = BUNDLES.iter().find(|b| b.0 == manifest_id)
+            .context("unknown loop adapter manifest; use an unmodified default_t2 or default_t3 bundle at revision 7b08957d")?;
+        ensure!(
+            requested.is_none_or(|d| d == depth),
+            "loop depth {requested:?} disagrees with adapter depth {depth}"
+        );
+        let bytes = bounded(&dir.join("loop_adapter_mlx.safetensors"), 25 << 20)?;
+        let hash = hash(&bytes);
+        ensure!(
+            hash == expected,
+            "loop adapter SHA-256 mismatch; expected {expected}, got {hash}"
+        );
+        let header_len = u64::from_le_bytes(
+            bytes
+                .get(..8)
+                .context("truncated safetensors length")?
+                .try_into()?,
+        );
+        ensure!(header_len <= 65536, "oversized adapter tensor header");
+        let end = 8 + header_len as usize;
+        let header: BTreeMap<String, serde_json::Value> =
+            serde_json::from_slice(bytes.get(8..end).context("truncated tensor header")?)?;
+        let mut tensors = BTreeMap::new();
+        for (name, h) in header {
+            if name == "__metadata__" {
+                continue;
+            }
+            let Header {
+                shape,
+                dtype,
+                data_offsets: [start, stop],
+            } = serde_json::from_value(h)?;
+            let data = bytes[end..]
+                .get(start..stop)
+                .context("invalid adapter tensor extent")?;
+            let values: Vec<f32> = match dtype.as_str() {
+                "BF16" => data
+                    .chunks_exact(2)
+                    .map(|v| half::bf16::from_le_bytes([v[0], v[1]]).to_f32())
+                    .collect(),
+                "F32" => data
+                    .chunks_exact(4)
+                    .map(|v| f32::from_le_bytes(v.try_into().unwrap()))
+                    .collect(),
+                _ => anyhow::bail!("{name}: unexpected dtype {dtype}"),
+            };
+            ensure!(
+                shape.iter().try_fold(1usize, |n, d| n.checked_mul(*d)) == Some(values.len()),
+                "{name}: shape mismatch"
+            );
+            ensure!(
+                values.iter().all(|x| x.is_finite()),
+                "{name}: non-finite value"
+            );
+            tensors.insert(name, Tensor { shape, values });
+        }
+        Ok(Self {
+            depth,
+            compact,
+            hash,
+            tensors,
+        })
+    }
+}
