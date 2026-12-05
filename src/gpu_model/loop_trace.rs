@@ -17,7 +17,7 @@ pub(super) fn write(dir: &Path, label: &str, values: &[f32]) -> Result<()> {
     Ok(())
 }
 
-fn core_allocations(layer: &Layer) -> (Vec<u64>, Vec<u64>, Option<u64>) {
+fn visit_allocations(layer: &Layer) -> (Vec<u64>, Vec<u64>, Option<u64>) {
     let mut weights = Vec::new();
     for h in layer.hc.as_ref().expect("Qwen4 hyper-connections") {
         weights.extend([h.norm.ptr, h.down.ptr, h.up.ptr]);
@@ -89,13 +89,14 @@ fn core_allocations(layer: &Layer) -> (Vec<u64>, Vec<u64>, Option<u64>) {
 fn check_ownership(engine: &GpuModel, depth: usize) {
     let mut states = std::collections::HashSet::new();
     let mut rings = std::collections::HashSet::new();
-    for logical in 12..12 + 16 * depth {
+    assert_eq!(engine.layers.len(), 40 + (depth - 1) * 16);
+    for logical in 0..engine.layers.len() {
         let (physical, pass) = LoopState::visit(depth, logical);
-        let (weights, mutable, ring) = core_allocations(&engine.layers[logical]);
+        let (weights, mutable, ring) = visit_allocations(&engine.layers[logical]);
         if pass > 0 {
             assert_eq!(
                 weights,
-                core_allocations(&engine.layers[physical]).0,
+                visit_allocations(&engine.layers[physical]).0,
                 "duplicated layer {physical} weights at pass {pass}"
             );
         }
