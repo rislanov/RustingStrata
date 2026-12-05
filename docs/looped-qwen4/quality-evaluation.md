@@ -200,3 +200,20 @@ Keep the original score for paired comparisons and identify docstring-only
 rejections separately in every arm. On `security_storage`, T=1 stopped
 issuing tool calls before submission. The latter failure is independent of
 the arithmetic grader.
+
+### T=1 agentic retries
+
+Replaying the three recorded attempts in order and stopping each task at
+its first accepted submission gives the following cumulative costs. The
+replay assumes an evaluator can identify a failed submission immediately.
+Times sum the recorded per-attempt wall times for the attempts selected.
+
+| Maximum attempts per task | Accepted tasks | Attempts used | Total seconds | Tool calls |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 18/20 | 20 | 112.36 | 101 |
+| 2 | 18/20 | 22 | 123.70 | 110 |
+| 3 | 19/20 | 24 | 132.76 | 119 |
+
+The third attempt recovered `security_storage`. All three attempts at
+`repair_offset` failed the original grader. Matching this retry policy to
+the measured T=2 and T=3 time budgets requires their paired runs.
