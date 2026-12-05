@@ -57,9 +57,15 @@ try {
     $env:XDG_CACHE_HOME = $cache
     # Separate rows retain each repetition in the engine JSON. The first row
     # at each length is warm-up and is excluded from the summary.
-    $lengths = @(1024,1024,1024,1024,1024,1024,4096,4096,4096,4096,4096,
-        4096,32768,32768,32768,32768,65536,65536,65536,65536,
-        130944,130944,130944,130944)
+    $inputLengths = if ($Context -eq 131072) {
+        @(1024,4096,32768,65536,130944)
+    } else {
+        @($Context - 128)
+    }
+    $lengths = foreach ($length in $inputLengths) {
+        $repetitions = if ($length -le 4096) { 6 } else { 4 }
+        for ($i = 0; $i -lt $repetitions; $i++) { $length }
+    }
     $arguments = @('bench','--model',$Model,'--gpu','--backend','cuda',
         '--ctx',"$Context",'--kv',$Kv,'--threads','6','--mtp','0',
         '--chunk','4096','--vram-margin','512','--arena','--prefill-cpu',
@@ -71,7 +77,7 @@ try {
     if ($result.schema -ne 'strata.bench.v1' -or $result.backend -ne 'cuda' -or
         $result.ctx -ne $Context -or $result.kv -ne $Kv -or $result.mtp -ne 0 -or
         $result.results.Count -ne $lengths.Count) { throw 'Unexpected benchmark configuration or row count.' }
-    $summary = foreach ($length in @(1024,4096,32768,65536,130944)) {
+    $summary = foreach ($length in $inputLengths) {
         $group = @($result.results | Where-Object { $_.pp -eq $length } | Select-Object -Skip 1)
         $expected = if ($length -le 4096) { 5 } else { 3 }
         if ($group.Count -ne $expected) { throw "Expected $expected measured rows at $length, got $($group.Count)." }
