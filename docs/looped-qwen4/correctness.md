@@ -87,3 +87,13 @@ Standard Clippy stops on the pre-existing approximate logarithm constant in src/
 On the RTX 4070 Ti with the pinned UD-Q4_K_M shards and F16 KV, all three depths passed checkpoint/restore, reset, split prefill, decode continuation and warm prefix branching for a 39-token input. The test checked the entire 248320-logit vector for exact equality. On the captured last token, all 8192 FP32 HC values matched across depths at the prelude exit, first core entry and first core exit. The second and third passes changed the final logits. These comparisons cover single-slot replay and the shared first pass. Independent BF16 comparison, long-context quality and cancellation stability remain separate gates. [Per-boundary results](results/first-pass.json)
 
 Against unmodified upstream, the same F16 stock candidate with deterministic expert placement matched all eight argmax tokens and all 40 recorded top-five token IDs and log probabilities. Adaptive mixed CPU prefill showed run-to-run variation on upstream. For T=3, the 1024-context Q8 run allocated 19 MiB of KV versus 36 MiB for F16 and matched all eight F16 argmax tokens. Thirty-five of 40 top-five IDs overlapped. The two cache formats permitted different numbers of resident experts. [Score comparisons](results/teacher-score.json)
+
+The scalar GGUF oracle and CUDA prefill selected token 314 after the same
+39 input tokens at all three depths. Final-logit RMSE was 0.2884 for T=1,
+0.2586 for T=2 and 0.2299 for T=3. The first recorded difference occurs at
+the prelude exit, before the adapter executes. For the CUDA workspace and
+each mixer, replaying the measured input in the pinned PyTorch implementation
+matched all 8,192 values per operation at absolute tolerance 1e-5 and relative
+tolerance 1e-4. Across five T=2 operations and ten T=3 operations, maximum
+absolute error was 9.54e-7. This comparison covers the final input position.
+[Per-operation errors, boundary metrics and token IDs](results/scalar-and-adapter-parity.json)
