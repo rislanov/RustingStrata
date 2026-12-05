@@ -97,3 +97,13 @@ matched all 8,192 values per operation at absolute tolerance 1e-5 and relative
 tolerance 1e-4. Across five T=2 operations and ten T=3 operations, maximum
 absolute error was 9.54e-7. This comparison covers the final input position.
 [Per-operation errors, boundary metrics and token IDs](results/scalar-and-adapter-parity.json)
+
+On Windows, the model-independent server integration run reported 38 passed,
+one failure and four filtered model-dependent scenarios. The existing
+`a_running_prompt_keeps_the_stream_alive` test observed two SSE keep-alive
+comments while expecting three after a 330 ms task. Four of five isolated
+candidate repeats passed. The unmodified upstream control at
+`90be912bfd76ed0a8ac62f86e9b8beebeabbc82b` reproduced the identical failure
+on its first run. Both the test and the keep-alive implementation match upstream.
+Linux release library tests reported 259 passed and seven ignored after checking
+registration of the new CUDA kernel on all three architecture lists.
