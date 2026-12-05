@@ -15,6 +15,15 @@ For T=3, stop the T=2 process and use the matching T=3 bundle.
 target/release/rustingstrata serve --model $gguf --gpu --backend cuda --parallel 1 --mtp 0 --threads 6 --ctx 4096 --kv f16 --loop-adapter adapters/mlx/default_t3 --loop-depth 3
 ```
 
+For a 131,072-token context on the RTX 4070 Ti, the following configuration
+uses the compact T=3 sidecar and Q8_0 KV. The cache takes 2,448 MiB versus
+4,608 MiB with F16 KV. The GGUF weights retain their original quantization.
+The measured speed and expert residency are in the [benchmark record](benchmarks.md).
+
+```powershell
+target/release/rustingstrata serve --model $gguf --gpu --backend cuda --parallel 1 --mtp 0 --threads 6 --ctx 131072 --chunk 4096 --vram-margin 512 --arena --prefill-cpu --kv q8 --loop-adapter adapters/sushi/default_t3 --loop-depth 3
+```
+
 For T=1 omit both loop options. Both GGUF shards belong in one directory. Depth defaults to the selected bundle. The loader pins the exact manifest bytes, tensor bytes and depth. Editing JSON or replacing only the tensor file invalidates the bundle. The Rust runtime reads local data and does all adapter computation on CUDA. The Python fixture generator is a development tool.
 
 | Bundle | Safetensors SHA-256 |
