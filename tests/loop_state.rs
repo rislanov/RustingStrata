@@ -3,6 +3,28 @@ use rusting_strata::{
 };
 use std::path::PathBuf;
 
+fn same_logits(actual: &[f32], expected: &[f32], depth: usize, stage: &str) {
+    assert_eq!(actual.len(), expected.len(), "T={depth} {stage} vocabulary");
+    let mut different = 0;
+    let mut max_abs = 0.0f32;
+    let mut first = None;
+    for (i, (&a, &b)) in actual.iter().zip(expected).enumerate() {
+        assert!(
+            a.is_finite() && b.is_finite(),
+            "T={depth} {stage} non-finite token {i}: {a}, {b}"
+        );
+        if a != b {
+            first.get_or_insert((i, a, b));
+            different += 1;
+            max_abs = max_abs.max((a - b).abs());
+        }
+    }
+    assert!(
+        different == 0,
+        "T={depth} {stage}: {different} logits differ, first (token, actual, expected) {first:?}, maximum absolute error {max_abs}"
+    );
+}
+
 #[test]
 #[ignore = "requires exclusive CUDA device, STRATA_LOOP_GGUF and STRATA_LOOP_BUNDLES"]
 fn checkpoint_and_reset_reproduce_logits_at_each_depth() -> anyhow::Result<()> {
@@ -28,29 +50,25 @@ fn checkpoint_and_reset_reproduce_logits_at_each_depth() -> anyhow::Result<()> {
         let continuation = engine.step(1234)?;
         engine.step(2345)?;
         engine.restore_state()?;
-        assert_eq!(engine.step(1234)?, continuation, "T={depth} checkpoint");
+        same_logits(&engine.step(1234)?, &continuation, depth, "checkpoint");
         engine.reset()?;
-        assert_eq!(engine.prefill(&ids)?, first, "T={depth} reset");
-        assert_eq!(engine.step(1234)?, continuation, "T={depth} decode");
+        same_logits(&engine.prefill(&ids)?, &first, depth, "reset");
+        same_logits(&engine.step(1234)?, &continuation, depth, "decode");
         engine.reset()?;
         engine.prefill(&ids[..16])?;
-        assert_eq!(
-            engine.prefill(&ids[16..])?,
-            first,
-            "T={depth} split prefill"
-        );
-        assert_eq!(engine.step(1234)?, continuation, "T={depth} split decode");
+        same_logits(&engine.prefill(&ids[16..])?, &first, depth, "split prefill");
+        same_logits(&engine.step(1234)?, &continuation, depth, "split decode");
 
         engine.reset()?;
         let (cold, reused) = engine.prefill_cached(&ids, 16, 32)?;
         assert_eq!(reused, 0, "T={depth} cold cache");
-        assert_eq!(cold, first, "T={depth} cold logits");
+        same_logits(&cold, &first, depth, "cold logits");
         let mut branch = ids.clone();
         branch[38] += 1;
         let (warm, reused) = engine.prefill_cached(&branch, 16, 32)?;
         assert_eq!(reused, 32, "T={depth} shared prefix");
         engine.reset()?;
-        assert_eq!(engine.prefill(&branch)?, warm, "T={depth} branch logits");
+        same_logits(&engine.prefill(&branch)?, &warm, depth, "branch logits");
     }
     Ok(())
 }
