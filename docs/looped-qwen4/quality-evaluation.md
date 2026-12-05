@@ -88,7 +88,14 @@ makes no automatic retries. To compare measured T1 retries against each loop
 mode's per-task wall-clock budget, repeat the T1 collection and official scoring
 in separate directories, then pass each directory as `--retry-directory` to
 `report`. Greedy retries can repeat the same result. Report how many retry
-rounds were supplied and whether later attempts fit the matched budget.
+rounds were supplied and whether later attempts fit the matched budget. An
+attempt exceeding the remaining budget counts as attempted and failed, with
+elapsed time charged through the deadline. The report counts retry attempts,
+timeouts, and tasks that exhausted the supplied attempts with time remaining.
+Tokens per successful solution include tokens spent on failed attempts when
+all counts are known. They remain unavailable for a truncated attempt because
+its partial token count is unknown. Empty responses and transport failures do
+not count as valid Python syntax.
 
 This harness covers executable coding tasks only. Agentic coding, long-context
 retrieval, tool calling, full token accounting, and a quality conclusion remain

@@ -84,6 +84,70 @@ def read_lines(path):
     return [json.loads(line) for line in Path(path).read_text(encoding='utf-8').splitlines() if line]
 
 
+def syntax_valid(solution, error):
+    if error or not solution.strip():
+        return False
+    try:
+        ast.parse(solution)
+        return True
+    except (SyntaxError, ValueError, MemoryError, RecursionError):
+        return False
+
+
+def budget_metrics(ids, attempts, budgets, passed):
+    successes = attempted = failed = retries = exhausted = timed_out = 0
+    spent_total = 0.0
+    token_total = 0
+    tokens_known = True
+    successful_times = []
+    for key in ids:
+        budget = budgets[key]
+        spent = 0.0
+        won = False
+        consumed_all = True
+        for index, (_, records, results) in enumerate(attempts):
+            remaining = budget - spent
+            if remaining <= 0:
+                consumed_all = False
+                break
+            record = records[key]
+            duration = record['elapsed_seconds']
+            if duration <= 0:
+                raise ValueError('Invalid retry timing')
+            attempted += 1
+            retries += int(index > 0)
+            if duration > remaining:
+                spent += remaining
+                timed_out += 1
+                failed += 1
+                tokens_known = False
+                consumed_all = False
+                break
+            spent += duration
+            response = record.get('response')
+            tokens = response.get('usage', {}).get('completion_tokens') if response else None
+            if type(tokens) is int and tokens >= 0:
+                token_total += tokens
+            else:
+                tokens_known = False
+            if not record['error'] and passed(results[key]):
+                successes += 1
+                successful_times.append(spent)
+                won = True
+                consumed_all = False
+                break
+            failed += 1
+        if not won and consumed_all and spent < budget:
+            exhausted += 1
+        spent_total += spent
+    return {'successful_tasks': successes, 'n': len(ids), 'attempted': attempted,
+            'failed_attempts': failed, 'retries_used': retries, 'timed_out_attempts': timed_out,
+            'tasks_exhausted_attempts': exhausted, 'spent_seconds': spent_total,
+            'successful_tasks_per_hour': successes * 3600 / spent_total if spent_total else None,
+            'median_success_seconds': statistics.median(successful_times) if successful_times else None,
+            'tokens_per_successful_solution': token_total / successes if successes and tokens_known else None}
+
+
 def report(args):
     root = Path(args.directory)
     modes = ('T1', 'T2', 'T3')
@@ -128,14 +192,9 @@ def report(args):
         durations = [rec[k]['elapsed_seconds'] for k in ids]
         success_times = [rec[k]['elapsed_seconds'] for k, ok in zip(ids, success) if ok]
         token_counts = [rec[k]['response'].get('usage', {}).get('completion_tokens') if rec[k]['response'] else None for k in ids]
-        syntax_valid = 0
-        for key in ids:
-            try:
-                ast.parse(result[key][0]['solution'])
-                syntax_valid += 1
-            except (SyntaxError, ValueError, MemoryError, RecursionError):
-                pass
-        summary[mode] = {'n':len(ids), 'pass_at_1':sum(success)/len(ids), 'successes':sum(success), 'python_parse_valid':syntax_valid, 'errors':sum(bool(rec[k]['error']) for k in ids), 'total_seconds':sum(durations), 'successful_tasks_per_hour':sum(success)*3600/sum(durations), 'median_success_seconds':statistics.median(success_times) if success_times else None, 'completion_tokens':sum(token_counts) if all(x is not None for x in token_counts) else None}
+        parse_count = sum(syntax_valid(result[k][0]['solution'], rec[k]['error']) for k in ids)
+        tokens = sum(token_counts) if all(type(x) is int and x >= 0 for x in token_counts) else None
+        summary[mode] = {'n':len(ids), 'pass_at_1':sum(success)/len(ids), 'successes':sum(success), 'attempted':len(ids), 'failed_attempts':len(ids)-sum(success), 'python_parse_valid':parse_count, 'errors':sum(bool(rec[k]['error']) for k in ids), 'total_seconds':sum(durations), 'successful_tasks_per_hour':sum(success)*3600/sum(durations), 'median_success_seconds':statistics.median(success_times) if success_times else None, 'completion_tokens':tokens, 'tokens_per_successful_solution':tokens/sum(success) if tokens is not None and sum(success) else None}
     rng = random.Random(20261205)
     diffs = {}
     for mode in modes[1:]:
@@ -163,27 +222,9 @@ def report(args):
             attempts.append((manifest, rec, result))
         retry_summary = {}
         for mode in ('T2', 'T3'):
-            successes = 0
-            spent_total = 0.0
-            used_retries = 0
-            successful_times = []
-            for k in ids:
-                budget = runs[mode][1][k]['elapsed_seconds']
-                spent = 0.0
-                for _, rec, result in attempts:
-                    duration = rec[k]['elapsed_seconds']
-                    if spent + duration > budget:
-                        break
-                    spent += duration
-                    if spent > duration:
-                        used_retries += 1
-                    if not rec[k]['error'] and passed(result[k]):
-                        successes += 1
-                        successful_times.append(spent)
-                        break
-                spent_total += spent
-            retry_summary[mode] = {'budget_source':mode, 'successful_tasks':successes, 'n':len(ids), 'retries_used':used_retries, 'spent_seconds':spent_total, 'successful_tasks_per_hour':successes*3600/spent_total if spent_total else None, 'median_success_seconds':statistics.median(successful_times) if successful_times else None}
-    output = {'modes':summary, 'paired_difference_vs_T1':diffs, 'equivalent_budget_retries':retry_summary, 'retry_note':'Greedy retry observations may be identical. Each attempt is counted only when its observed duration fits the matched task budget.'}
+            budgets = {key: runs[mode][1][key]['elapsed_seconds'] for key in ids}
+            retry_summary[mode] = dict(budget_metrics(ids, attempts, budgets, passed), budget_source=mode)
+    output = {'modes':summary, 'paired_difference_vs_T1':diffs, 'equivalent_budget_retries':retry_summary, 'retry_note':'Greedy retries may repeat results. Attempts exceeding the remaining budget are charged until the deadline and counted as failed.'}
     target = root / 'paired-summary.json'
     if target.exists():
         raise FileExistsError(target)
