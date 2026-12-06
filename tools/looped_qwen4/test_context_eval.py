@@ -81,6 +81,9 @@ class ContextTests(unittest.TestCase):
             args = SimpleNamespace(results=paths, output=d/"report")
             ev.report(args)
             self.assertTrue(all(r["accuracy"] == 1 and r["paired_delta"] == 0 for r in ev.read(args.output)))
+            summaries = [r for r in ev.read(args.output) if r["context"] == ev.CONTEXTS[0] and r["workload"] == "all"]
+            self.assertEqual(len({r["cases_sha256"] for r in summaries}), 1)
+            self.assertEqual([r["config"]["adapter_sha256"] for r in summaries], [None, "T2", "T3"])
             q8rows = [json.loads(line) for line in paths[2].read_text().splitlines()]
             for r in q8rows:
                 r["config"]["kv"] = "q8"

@@ -271,6 +271,8 @@ def report(args):
                 duration = sum(r["seconds"] for r in arm)
                 fenced_correct = sum(correct_inside_json_fence(r) for r in arm)
                 output.append({"correct_inside_json_fence_only": fenced_correct, "mode": arm[0]["config"]["mode"], "kv": arm[0]["config"].get("kv"),
+                               "config": arm[0]["config"],
+                               "cases_sha256": digest(sorted((r["case"]["id"], r["case"]["payload_sha256"]) for r in arm)),
                                "correct_first_object": sum(correct_first_object(r) for r in arm),
                                "first_object_cases": sum(r["case"]["kind"] != "tool" for r in arm),
                                "control": labels[0], "context": c, "workload": kind, "cases": len(arm),
