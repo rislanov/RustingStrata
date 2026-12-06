@@ -290,3 +290,9 @@ input tokens was 1,119.9 tokens/s and median decode was 57.0 tokens/s
 throughput and exceeded the 35 tokens/s minimum target on this synthetic
 workload. The F16 KV allocation grew from 2,560 to 3,584 MiB, reducing the
 GPU-resident expert count from 2,168 to 1,421. [T=2 repeat results](results/repeat-56176f45-f16-t2.json)
+
+Across all five context lengths, the engine reported an expert-cache hit
+rate of 88.9% for T=1 (108,869 misses and 3,978 swaps) and 80.1% for T=2
+(274,481 misses and 4,139 swaps). Its reported expert traffic per token
+rose from 600.5 to 832.5 MB. These are engine statistics over the full
+run, including warm-ups. Hardware PCIe traffic was not sampled.

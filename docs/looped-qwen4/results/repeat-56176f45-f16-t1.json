@@ -177,6 +177,15 @@
       }
     }
   ],
+  "expert_cache_whole_run": {
+    "hit_rate_pct": 88.9,
+    "misses": 108869,
+    "swaps": 3978
+  },
+  "reported_expert_mb_per_token_range": [
+    600.5,
+    600.5
+  ],
   "raw_sha256": {
     "t1-raw.json": "17054fc43a4fcbf20afecae4f6d0a92353cf0a9682ea2e0b9d1281dcb9025bb4",
     "t1.log": "6d6bd0940fc07e36d978b843e42df3642ed10ea82a654020ed156668b95a442b",

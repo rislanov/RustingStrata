@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 import statistics
 from pathlib import Path
 
@@ -24,6 +25,16 @@ def report(directory):
                 raise ValueError(f"inconsistent {metric} summary at {row['input_tokens']} tokens")
             row[metric]["sample_stdev"] = statistics.stdev(values)
     prefix = path.name.removesuffix("-summary.json")
+    log = (directory / f"{prefix}.log").read_text(encoding="utf-8-sig")
+    cache = re.findall(r"expert hit rate ([\d.]+)% \((\d+) misses\), cache swaps (\d+)", log)
+    if len(cache) == 1:
+        hit_rate, misses, swaps = cache[0]
+        result["expert_cache_whole_run"] = {
+            "hit_rate_pct": float(hit_rate), "misses": int(misses), "swaps": int(swaps)
+        }
+    traffic = re.findall(r"expert traffic: ([\d.]+) MB/token", log)
+    if traffic:
+        result["reported_expert_mb_per_token_range"] = [min(map(float, traffic)), max(map(float, traffic))]
     result["raw_sha256"] = {
         name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
         for name in (f"{prefix}-raw.json", f"{prefix}.log", path.name)
