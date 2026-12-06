@@ -16,6 +16,11 @@ def main():
     parser.add_argument("--depth", required=True, type=int, choices=(1, 2, 3))
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     args = parser.parse_args()
+    ids = json.loads(args.token_ids.read_text())
+    if not isinstance(ids, list) or not 0 < len(ids) <= 1024 or not all(
+        type(i) is int and 0 <= i < 248320 for i in ids
+    ):
+        parser.error("provide a JSON array with 1 to 1024 token IDs in [0, 248320)")
     revision = subprocess.check_output(
         ["git", "-C", str(args.checkout), "rev-parse", "HEAD"], text=True
     ).strip()
@@ -39,11 +44,6 @@ def main():
         with path.open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
                 parser.error(f"unexpected reference file: {path}")
-    ids = json.loads(args.token_ids.read_text())
-    if not isinstance(ids, list) or not 0 < len(ids) <= 1024 or not all(
-        type(i) is int and i >= 0 for i in ids
-    ):
-        parser.error("provide a JSON array with 1 to 1024 token IDs")
     import torch
     from safetensors.torch import save_file
     from transformers import Qwen4MoeForConditionalGeneration
