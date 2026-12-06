@@ -69,6 +69,8 @@ not discoverable by the engine. The harness does not stop or restart a server.
 
 For the separate eight-bit cache experiment, pass `-Kv q8` and choose a fresh results directory. CUDA uses GGML Q8_0 storage (32 signed bytes plus a two-byte scale per 32 elements). At 131072 positions the theoretical KV payload is 1.328125 GiB for T=1, 1.859375 GiB for T=2 and 2.390625 GiB for T=3. This accounting excludes QSA, recurrent states, allocator overhead and expert weights. Record measured memory and output divergence separately for each precision. F16 is the primary acceptance configuration.
 
+The API servers also recorded KV and prefill allocations and GPU expert counts at startup for each depth and cache format. [API startup allocations and run settings](results/api-startup-placement.json)
+
 For Windows process telemetry, start this sampler in a second PowerShell
 session once the benchmark engine starts. Identify the process by its full
 executable path and command line. It exits when that process exits.
