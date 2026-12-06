@@ -160,3 +160,13 @@ three missed calls at 64K and the failures in the separate multi-turn soak.
 The raw T=3 JSONL SHA-256 is
 `bd5fe22a9fb4d1debb0a44b0cf1ac1453e5b6ad7c6a05ca5480a4bc56f093eac`.
 [Paired results, input identities and run configurations](results/context-f16-all-depths.json)
+
+### T=3 cache precision at 32K
+
+With the same four cross-file tool requests, F16 returned four correct calls
+and Q8_0 returned two. On seeds 1 and 3, F16 delivered the call in 85
+output tokens. Q8_0 reached the 128-token limit with only text in the
+response. Both precisions delivered correct calls in 83 tokens on seeds 0
+and 2. Both also returned the correct first JSON object on 15 of 16 text
+tasks, although their failed calculation cases differed. Each arm used
+automatic expert placement, which changed along with cache precision.
