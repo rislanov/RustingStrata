@@ -15,7 +15,10 @@ pub struct Adapter {
     pub(crate) tensors: BTreeMap<String, Tensor>,
 }
 
-pub(crate) fn validate_trunk(c: &crate::config::ModelConfig) -> Result<()> {
+pub(crate) fn validate_trunk(
+    c: &crate::config::ModelConfig,
+    weights: &crate::weights::Weights<'_>,
+) -> Result<()> {
     use crate::config::LayerKind;
     ensure!(
         c.arch == "qwen4exp" && (c.n_layer, c.n_embd, c.hc_n, c.hc_rank) == (40, 2048, 4, 256),
@@ -60,6 +63,19 @@ pub(crate) fn validate_trunk(c: &crate::config::ModelConfig) -> Result<()> {
             && c.phys_layer.iter().copied().eq(0..40),
         "loop adapter expects ten physical groups of three DeltaNet layers and one QSA layer"
     );
+    for (il, kind) in c.layers.iter().enumerate() {
+        ensure!(
+            weights.layer(il, "ple_key.weight").is_ok() == (il == 1),
+            "loop adapter expects PLE only in the second physical layer"
+        );
+        if *kind == LayerKind::Attn {
+            weights
+                .layer(il, "indexer.k_proj.weight")
+                .with_context(|| {
+                    format!("loop adapter requires the QSA indexer at physical layer {il}")
+                })?;
+        }
+    }
     Ok(())
 }
 
@@ -228,21 +244,31 @@ mod tests {
     #[ignore = "requires the pinned GGUF in STRATA_LOOP_GGUF"]
     fn qwen4_trunk_compatibility() -> Result<()> {
         let path = std::env::var("STRATA_LOOP_GGUF")?;
-        let gguf = crate::gguf::Gguf::open(Path::new(&path))?;
+        let mut gguf = crate::gguf::Gguf::open(Path::new(&path))?;
         let config = crate::config::ModelConfig::from_gguf(&gguf)?;
-        validate_trunk(&config)?;
+        let weights = crate::weights::Weights::new(&gguf)?;
+        validate_trunk(&config, &weights)?;
         let mut wrong = config.clone();
         wrong.layers.swap(2, 3);
-        assert!(validate_trunk(&wrong).is_err());
+        assert!(validate_trunk(&wrong, &weights).is_err());
         let mut wrong = config.clone();
         wrong.phys_layer[27] = 11;
-        assert!(validate_trunk(&wrong).is_err());
+        assert!(validate_trunk(&wrong, &weights).is_err());
         let mut wrong = config.clone();
         wrong.ssm_conv = 3;
-        assert!(validate_trunk(&wrong).is_err());
-        let mut wrong = config;
+        assert!(validate_trunk(&wrong, &weights).is_err());
+        let mut wrong = config.clone();
         wrong.idx_top_k = 128;
-        assert!(validate_trunk(&wrong).is_err());
+        assert!(validate_trunk(&wrong, &weights).is_err());
+        drop(weights);
+        gguf.tensors.remove("blk.15.indexer.k_proj.weight").unwrap();
+        let weights = crate::weights::Weights::new(&gguf)?;
+        assert!(
+            validate_trunk(&config, &weights)
+                .unwrap_err()
+                .to_string()
+                .contains("QSA indexer at physical layer 15")
+        );
         Ok(())
     }
 
