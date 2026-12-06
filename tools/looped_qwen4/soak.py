@@ -11,6 +11,11 @@ from urllib.request import Request, urlopen
 import psutil
 
 
+def single_marker_call(content, marker):
+    calls = [block for block in content if block["type"] == "tool_use"]
+    return len(calls) == 1 and calls[0].get("name") == "record_marker" and calls[0].get("input") == {"marker": marker}
+
+
 def soak(args):
     base = f"http://127.0.0.1:{args.port}"
     process = psutil.Process(args.pid)
@@ -116,8 +121,7 @@ def soak(args):
             cached_before = read("/api/stats")["cached_tokens"]
             result = read("/v1/messages", body)
             cache_hit = read("/api/stats")["cached_tokens"] > cached_before
-            correct_tool = any(block.get("name") == "record_marker" and block.get("input") == {"marker": marker}
-                               for block in result["content"] if block["type"] == "tool_use")
+            correct_tool = single_marker_call(result["content"], marker)
             failures += int(not cache_hit) + int(not correct_tool)
             record("tool", cache_hit=cache_hit, passed=correct_tool, response=result["content"],
                    cached_input_tokens=result["usage"].get("cache_read_input_tokens"),
@@ -147,8 +151,7 @@ def soak(args):
                 fixed["tools"] = first["tools"]
                 fixed_input = read("/v1/messages/count_tokens", fixed)["input_tokens"]
                 reply = read("/v1/messages", fixed)
-                correct = any(block.get("name") == "record_marker" and block.get("input") == {"marker": marker}
-                              for block in reply["content"] if block["type"] == "tool_use")
+                correct = single_marker_call(reply["content"], marker)
                 failures += int(not correct)
                 record("fixed_history_tool", input_tokens=fixed_input, passed=correct,
                        stop_reason=reply.get("stop_reason"), response=reply["content"])
