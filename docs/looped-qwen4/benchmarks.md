@@ -198,3 +198,8 @@ content arrives at the client.
 | T=1 | 94.704 | 96.313 | 0.375 | 2.000 |
 | T=2 | 133.438 | 136.094 | 0.359 | 2.734 |
 | T=3 | 173.015 | 176.422 | 0.406 | 3.734 |
+
+The server reported 13 cached tokens and 130,931 newly processed tokens for
+every measured new prompt. Each repeat reused 130,939 tokens and processed
+five. These counts matched across depths for every pair. The new-request
+column therefore includes a small shared prefix.
