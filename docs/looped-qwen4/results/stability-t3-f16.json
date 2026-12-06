@@ -410,7 +410,11 @@
     "context": 131072,
     "threads": 6,
     "mtp": 0,
-    "loop_depth": 3
+    "loop_depth": 3,
+    "adapter_sha256": "c589e2b94a15703f52f79410dc7d0029502c104d46b4e9c2e6e691ca350ac8fc",
+    "chat_template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+    "backend": "cuda",
+    "nvrtc": "13.1"
   },
   "settings": {
     "chunk": 4096,
@@ -418,7 +422,8 @@
     "vram_margin_mib": 512,
     "prefill_cpu": true,
     "arena": true,
-    "temperature": 0
+    "temperature": 0,
+    "default_reasoning_effort": "none"
   },
   "raw_log_sha256": "64f87bc52f4de156a1baafd7eae4d509c1af847399b090af9f4b04737ad8a9ed",
   "failed_checks_by_type": {
