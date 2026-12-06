@@ -67,7 +67,8 @@ class ContextTests(unittest.TestCase):
                 k, truth = answers[ev.digest(body)]
                 block = {"type": "tool_use", "name": "schedule_rollout", "input": truth} if k == "tool" else {
                     "type": "text", "text": json.dumps(truth)}
-                return {"content": [block], "usage": {"input_tokens": 5, "cache_read_input_tokens": 7, "output_tokens": 3}}
+                return {"content": [block], "stop_reason": "max_tokens" if k == "trace" else "end_turn",
+                        "usage": {"input_tokens": 5, "cache_read_input_tokens": 7, "output_tokens": 3}}
             base = dict(engine_revision="e", engine_sha256="h", model_revision="r", model_sha256="g", model_name="fixture",
                         chat_template_sha256="tpl", kv="f16", adapter_revision=None, adapter_sha256=None)
             for mode in ["T1", "T2", "T3"]:
@@ -83,6 +84,7 @@ class ContextTests(unittest.TestCase):
             self.assertTrue(all(r["accuracy"] == 1 and r["paired_delta"] == 0 for r in ev.read(args.output)))
             summaries = [r for r in ev.read(args.output) if r["context"] == ev.CONTEXTS[0] and r["workload"] == "all"]
             self.assertEqual(len({r["cases_sha256"] for r in summaries}), 1)
+            self.assertTrue(all(r["stopped_at_token_limit"] == len(ev.SEEDS) for r in summaries))
             self.assertEqual([r["config"]["adapter_sha256"] for r in summaries], [None, "T2", "T3"])
             q8rows = [json.loads(line) for line in paths[2].read_text().splitlines()]
             for r in q8rows:

@@ -279,6 +279,7 @@ def report(args):
                                "correct": correct, "infrastructure_errors": sum(r["error"] is not None for r in arm),
                                "accuracy": correct / len(arm), "paired_delta": statistics.mean(changes),
                                "paired_bootstrap_95pct": [boot[49], boot[1949]],
+                               "stopped_at_token_limit": sum((r["response"] or {}).get("stop_reason") == "max_tokens" for r in arm),
                                "output_tokens": sum((r["response"] or {}).get("usage", {}).get("output_tokens", 0) for r in arm),
                                "tool_calls": sum(r["tool_calls"] for r in arm), "seconds": duration,
                                "successful_per_hour": 3600 * correct / duration if duration else None})
