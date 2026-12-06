@@ -153,10 +153,15 @@ def run(args):
 def summary(args):
     rows = [json.loads(line) for line in Path(args.records).read_text(encoding="utf-8").splitlines()]
     manifest = context.read(args.cases)
-    expected = {(case["sha256"], phase) for case in manifest["cases"] for phase in ("new", "repeat")}
+    cases = {case["sha256"]: case for case in manifest["cases"]}
+    if len(cases) != len(manifest["cases"]):
+        raise ValueError("duplicated request in case manifest")
+    expected = {(digest, phase) for digest in cases for phase in ("new", "repeat")}
     observed = {(r["case"]["sha256"], r["phase"]) for r in rows}
     if not rows or observed != expected or len(observed) != len(rows):
         raise ValueError("missing or duplicated request pair")
+    if any(r["case"] != cases[r["case"]["sha256"]] for r in rows):
+        raise ValueError("streamed case metadata differs from manifest")
     if any(r["config"] != rows[0]["config"] for r in rows):
         raise ValueError("mixed configuration in streamed measurements")
     groups = {}
