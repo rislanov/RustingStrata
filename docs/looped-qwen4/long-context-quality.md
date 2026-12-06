@@ -213,3 +213,11 @@ Across the three context lengths, strict totals were 9/60 for F16 and
 10/60 for Q8_0. All 120 requests returned without an infrastructure error.
 Four seeds per workload give limited evidence about the effect of KV
 precision on other prompts. [Per-workload counts, paired intervals and run configurations](results/context-t3-f16-vs-q8.json)
+
+During the 60-request quality series at each precision, sampled peak process
+working set was 26.815 GiB for F16 and 26.841 GiB for Q8_0. Peak dedicated
+GPU memory attributed to the process was 10.715 GiB in both series. The
+engine used the smaller Q8_0 KV allocation to retain additional experts.
+All 2,598 F16 and 2,523 Q8_0 Windows counter samples in the evaluation
+windows reported zero pages out per second. The windows exclude startup
+and the subsequent streaming benchmark. [Sample windows, counter coverage and configurations](results/context-t3-memory.json)
