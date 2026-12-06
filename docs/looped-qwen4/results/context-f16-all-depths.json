@@ -35,6 +35,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "e762dd21970133b621fc484581b38543809ba6e19cf24a6f5fa798fb8888b426",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -94,6 +95,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "671b6601b3416e919e48d28944974925ec32c1f9c1ba2073cc66e54c79dd7547",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -153,6 +155,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "af0d5d1f4b252b3a2f37a548ebbef9e0df194b53c24fb3470d2c728368ddaf8e",
     "correct_first_object": 3,
     "first_object_cases": 4,
@@ -212,6 +215,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "e346a7fa3379dd9335aaf721a469dc62d7414004fb46bd1744171eeb9944b593",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -271,6 +275,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "2c66f4e6fd778f38a44dbc9b1ab2301bf328d8348d1a11b47657a45cdcd1a5dc",
     "correct_first_object": 0,
     "first_object_cases": 0,
@@ -330,6 +335,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "18701726d1d1d42a887cad4086cd66973cd14e412ed1e093ff6918e99da9564a",
     "correct_first_object": 15,
     "first_object_cases": 16,
@@ -389,6 +395,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "f501c476300ced36412e0a49050e267a71d5bc84f3589efc8efe4f2c07f491d9",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -448,6 +455,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "7298df357d06f96afdb421df7d6fa08ed6626447abb4fdfa5636673ad598df59",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -507,6 +515,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "0c14de663e5ee051b3a87bbf8951765a97f5c90fd47228cb23576c1e5747cdea",
     "correct_first_object": 2,
     "first_object_cases": 4,
@@ -566,6 +575,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "b6796b7d870fd73cc7c35d3c4fd0805c5108023ae77782f519543955e97a0b99",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -625,6 +635,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "3612cad971c017246ab1b1826792d4b60363c37d2fd0121c26e4a693827bc219",
     "correct_first_object": 0,
     "first_object_cases": 0,
@@ -684,6 +695,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "04c342841e68af5fd1ec550f2a66d9c08149f42fcb64ca5ce954c1fbc254d89a",
     "correct_first_object": 14,
     "first_object_cases": 16,
@@ -743,6 +755,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "1508d7dd0aa9e46404b25a7dc703a97c6a19b800b61e45077a7ddaaa27b1b718",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -802,6 +815,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "17e6fd44f21d783dd2223a04537fd22f947ee3f3ccb634e3b49d95f17366811d",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -861,6 +875,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "968a82d5ef5b5c30491d53294f6341669322990a3fa41f3909861a28ffa11eee",
     "correct_first_object": 2,
     "first_object_cases": 4,
@@ -920,6 +935,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "338d783b185b469df32a7af9d9e8331e7b616fb28ccce03c997f10dd0c4b1459",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -979,6 +995,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "ab9cbd302f485d044854916f21852761d232e9cd8473f82c670909673d64d0ef",
     "correct_first_object": 0,
     "first_object_cases": 0,
@@ -1038,6 +1055,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "d42b68f88b46c7af5fbd3ddd214a7011f5c00abbf654bc3ff32bebd63579356f",
     "correct_first_object": 14,
     "first_object_cases": 16,
@@ -1097,6 +1115,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "e762dd21970133b621fc484581b38543809ba6e19cf24a6f5fa798fb8888b426",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -1156,6 +1175,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "671b6601b3416e919e48d28944974925ec32c1f9c1ba2073cc66e54c79dd7547",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -1215,6 +1235,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "af0d5d1f4b252b3a2f37a548ebbef9e0df194b53c24fb3470d2c728368ddaf8e",
     "correct_first_object": 2,
     "first_object_cases": 4,
@@ -1274,6 +1295,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "e346a7fa3379dd9335aaf721a469dc62d7414004fb46bd1744171eeb9944b593",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -1333,6 +1355,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "2c66f4e6fd778f38a44dbc9b1ab2301bf328d8348d1a11b47657a45cdcd1a5dc",
     "correct_first_object": 0,
     "first_object_cases": 0,
@@ -1392,6 +1415,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "18701726d1d1d42a887cad4086cd66973cd14e412ed1e093ff6918e99da9564a",
     "correct_first_object": 14,
     "first_object_cases": 16,
@@ -1451,6 +1475,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "f501c476300ced36412e0a49050e267a71d5bc84f3589efc8efe4f2c07f491d9",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -1510,6 +1535,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "7298df357d06f96afdb421df7d6fa08ed6626447abb4fdfa5636673ad598df59",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -1569,6 +1595,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "0c14de663e5ee051b3a87bbf8951765a97f5c90fd47228cb23576c1e5747cdea",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -1628,6 +1655,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "b6796b7d870fd73cc7c35d3c4fd0805c5108023ae77782f519543955e97a0b99",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -1687,6 +1715,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "3612cad971c017246ab1b1826792d4b60363c37d2fd0121c26e4a693827bc219",
     "correct_first_object": 0,
     "first_object_cases": 0,
@@ -1746,6 +1775,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "04c342841e68af5fd1ec550f2a66d9c08149f42fcb64ca5ce954c1fbc254d89a",
     "correct_first_object": 16,
     "first_object_cases": 16,
@@ -1805,6 +1835,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "1508d7dd0aa9e46404b25a7dc703a97c6a19b800b61e45077a7ddaaa27b1b718",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -1864,6 +1895,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "17e6fd44f21d783dd2223a04537fd22f947ee3f3ccb634e3b49d95f17366811d",
     "correct_first_object": 3,
     "first_object_cases": 4,
@@ -1923,6 +1955,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "968a82d5ef5b5c30491d53294f6341669322990a3fa41f3909861a28ffa11eee",
     "correct_first_object": 2,
     "first_object_cases": 4,
@@ -1982,6 +2015,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "338d783b185b469df32a7af9d9e8331e7b616fb28ccce03c997f10dd0c4b1459",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -2041,6 +2075,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "ab9cbd302f485d044854916f21852761d232e9cd8473f82c670909673d64d0ef",
     "correct_first_object": 0,
     "first_object_cases": 0,
@@ -2100,6 +2135,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "d42b68f88b46c7af5fbd3ddd214a7011f5c00abbf654bc3ff32bebd63579356f",
     "correct_first_object": 13,
     "first_object_cases": 16,
@@ -2159,6 +2195,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "e762dd21970133b621fc484581b38543809ba6e19cf24a6f5fa798fb8888b426",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -2218,6 +2255,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "671b6601b3416e919e48d28944974925ec32c1f9c1ba2073cc66e54c79dd7547",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -2277,6 +2315,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "af0d5d1f4b252b3a2f37a548ebbef9e0df194b53c24fb3470d2c728368ddaf8e",
     "correct_first_object": 3,
     "first_object_cases": 4,
@@ -2336,6 +2375,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "e346a7fa3379dd9335aaf721a469dc62d7414004fb46bd1744171eeb9944b593",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -2395,6 +2435,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "2c66f4e6fd778f38a44dbc9b1ab2301bf328d8348d1a11b47657a45cdcd1a5dc",
     "correct_first_object": 0,
     "first_object_cases": 0,
@@ -2454,6 +2495,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "18701726d1d1d42a887cad4086cd66973cd14e412ed1e093ff6918e99da9564a",
     "correct_first_object": 15,
     "first_object_cases": 16,
@@ -2513,6 +2555,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "f501c476300ced36412e0a49050e267a71d5bc84f3589efc8efe4f2c07f491d9",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -2572,6 +2615,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "7298df357d06f96afdb421df7d6fa08ed6626447abb4fdfa5636673ad598df59",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -2631,6 +2675,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "0c14de663e5ee051b3a87bbf8951765a97f5c90fd47228cb23576c1e5747cdea",
     "correct_first_object": 2,
     "first_object_cases": 4,
@@ -2690,6 +2735,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "b6796b7d870fd73cc7c35d3c4fd0805c5108023ae77782f519543955e97a0b99",
     "correct_first_object": 3,
     "first_object_cases": 4,
@@ -2749,6 +2795,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "3612cad971c017246ab1b1826792d4b60363c37d2fd0121c26e4a693827bc219",
     "correct_first_object": 0,
     "first_object_cases": 0,
@@ -2808,6 +2855,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "04c342841e68af5fd1ec550f2a66d9c08149f42fcb64ca5ce954c1fbc254d89a",
     "correct_first_object": 13,
     "first_object_cases": 16,
@@ -2867,6 +2915,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "1508d7dd0aa9e46404b25a7dc703a97c6a19b800b61e45077a7ddaaa27b1b718",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -2926,6 +2975,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "17e6fd44f21d783dd2223a04537fd22f947ee3f3ccb634e3b49d95f17366811d",
     "correct_first_object": 3,
     "first_object_cases": 4,
@@ -2985,6 +3035,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "968a82d5ef5b5c30491d53294f6341669322990a3fa41f3909861a28ffa11eee",
     "correct_first_object": 2,
     "first_object_cases": 4,
@@ -3044,6 +3095,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "338d783b185b469df32a7af9d9e8331e7b616fb28ccce03c997f10dd0c4b1459",
     "correct_first_object": 4,
     "first_object_cases": 4,
@@ -3103,6 +3155,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "ab9cbd302f485d044854916f21852761d232e9cd8473f82c670909673d64d0ef",
     "correct_first_object": 0,
     "first_object_cases": 0,
@@ -3162,6 +3215,7 @@
       "os": "Windows 11 Home 10.0.26300",
       "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
     },
+    "request_max_tokens": 128,
     "cases_sha256": "d42b68f88b46c7af5fbd3ddd214a7011f5c00abbf654bc3ff32bebd63579356f",
     "correct_first_object": 13,
     "first_object_cases": 16,
