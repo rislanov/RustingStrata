@@ -16,7 +16,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.06199999999080319,
       "rss_after_reset_bytes": 19502010368,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130753,
+        "cached_tokens": 130654,
+        "output_tokens": 128,
+        "finish": "length"
+      }
     },
     {
       "tool_call_count": 0,
@@ -32,7 +38,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.031000000002677552,
       "rss_after_reset_bytes": 19618557952,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130755,
+        "cached_tokens": 130654,
+        "output_tokens": 0,
+        "finish": "stop"
+      }
     },
     {
       "tool_call_count": 0,
@@ -48,7 +60,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.046999999991385266,
       "rss_after_reset_bytes": 19687325696,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130756,
+        "cached_tokens": 130654,
+        "output_tokens": 128,
+        "finish": "length"
+      }
     },
     {
       "tool_call_count": 0,
@@ -64,7 +82,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.031000000002677552,
       "rss_after_reset_bytes": 19728396288,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130744,
+        "cached_tokens": 130654,
+        "output_tokens": 22,
+        "finish": "stop"
+      }
     },
     {
       "tool_call_count": 0,
@@ -80,7 +104,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.03199999999196734,
       "rss_after_reset_bytes": 19751403520,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130731,
+        "cached_tokens": 130654,
+        "output_tokens": 32,
+        "finish": "stop"
+      }
     },
     {
       "tool_call_count": 1,
@@ -96,7 +126,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.03199999999196734,
       "rss_after_reset_bytes": 19857793024,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130720,
+        "cached_tokens": 130654,
+        "output_tokens": 33,
+        "finish": "tool_calls"
+      }
     },
     {
       "tool_call_count": 1,
@@ -112,7 +148,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.031000000002677552,
       "rss_after_reset_bytes": 19864350720,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130756,
+        "cached_tokens": 130654,
+        "output_tokens": 76,
+        "finish": "tool_calls"
+      }
     },
     {
       "tool_call_count": 1,
@@ -128,7 +170,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.03199999999196734,
       "rss_after_reset_bytes": 19890864128,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130758,
+        "cached_tokens": 130654,
+        "output_tokens": 107,
+        "finish": "tool_calls"
+      }
     },
     {
       "tool_call_count": 0,
@@ -144,7 +192,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.014999999999417923,
       "rss_after_reset_bytes": 19903553536,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130757,
+        "cached_tokens": 130654,
+        "output_tokens": 128,
+        "finish": "length"
+      }
     },
     {
       "tool_call_count": 0,
@@ -160,7 +214,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.031000000002677552,
       "rss_after_reset_bytes": 19932479488,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130781,
+        "cached_tokens": 130654,
+        "output_tokens": 80,
+        "finish": "stop"
+      }
     },
     {
       "tool_call_count": 0,
@@ -176,7 +236,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.030999999988125637,
       "rss_after_reset_bytes": 19970756608,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130733,
+        "cached_tokens": 130655,
+        "output_tokens": 28,
+        "finish": "stop"
+      }
     },
     {
       "tool_call_count": 0,
@@ -192,7 +258,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.01600000000325963,
       "rss_after_reset_bytes": 19975045120,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130721,
+        "cached_tokens": 130655,
+        "output_tokens": 128,
+        "finish": "length"
+      }
     },
     {
       "tool_call_count": 1,
@@ -208,7 +280,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.04700000000593718,
       "rss_after_reset_bytes": 19983151104,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130733,
+        "cached_tokens": 130655,
+        "output_tokens": 42,
+        "finish": "tool_calls"
+      }
     },
     {
       "tool_call_count": 1,
@@ -224,7 +302,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.030999999988125637,
       "rss_after_reset_bytes": 19987144704,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130717,
+        "cached_tokens": 130655,
+        "output_tokens": 33,
+        "finish": "tool_calls"
+      }
     },
     {
       "tool_call_count": 1,
@@ -240,7 +324,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.014999999999417923,
       "rss_after_reset_bytes": 19998744576,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130807,
+        "cached_tokens": 130655,
+        "output_tokens": 33,
+        "finish": "tool_calls"
+      }
     },
     {
       "tool_call_count": 0,
@@ -256,7 +346,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.046000000002095476,
       "rss_after_reset_bytes": 20011126784,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130742,
+        "cached_tokens": 130655,
+        "output_tokens": 28,
+        "finish": "stop"
+      }
     },
     {
       "tool_call_count": 1,
@@ -272,7 +368,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.014999999999417923,
       "rss_after_reset_bytes": 20023861248,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130733,
+        "cached_tokens": 130655,
+        "output_tokens": 42,
+        "finish": "tool_calls"
+      }
     },
     {
       "tool_call_count": 0,
@@ -288,7 +390,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.031000000002677552,
       "rss_after_reset_bytes": 20017971200,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130731,
+        "cached_tokens": 130655,
+        "output_tokens": 28,
+        "finish": "stop"
+      }
     },
     {
       "tool_call_count": 0,
@@ -304,7 +412,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.04700000000593718,
       "rss_after_reset_bytes": 20018196480,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130731,
+        "cached_tokens": 130655,
+        "output_tokens": 30,
+        "finish": "stop"
+      }
     },
     {
       "tool_call_count": 0,
@@ -320,7 +434,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.01600000000325963,
       "rss_after_reset_bytes": 20037431296,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130721,
+        "cached_tokens": 130655,
+        "output_tokens": 128,
+        "finish": "length"
+      }
     },
     {
       "tool_call_count": 0,
@@ -336,7 +456,13 @@
       "tool_cached_tokens": null,
       "cleanup_seconds": 0.031000000002677552,
       "rss_after_reset_bytes": 20028133376,
-      "private_after_reset_bytes": null
+      "private_after_reset_bytes": null,
+      "server_followup": {
+        "input_tokens": 130733,
+        "cached_tokens": 130655,
+        "output_tokens": 51,
+        "finish": "stop"
+      }
     }
   ],
   "concurrent_clients": [
