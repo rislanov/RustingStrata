@@ -117,3 +117,26 @@ fn check_replay(depth: usize) -> anyhow::Result<()> {
     }
     Ok(())
 }
+
+#[test]
+#[ignore = "requires exclusive CUDA and 128K F16 cache capacity"]
+fn long_prefix_replay_t3() -> anyhow::Result<()> {
+    let gguf = Gguf::open(&PathBuf::from(std::env::var("STRATA_LOOP_GGUF")?))?;
+    let model = Model::load(&gguf)?;
+    let bundles = PathBuf::from(std::env::var("STRATA_LOOP_BUNDLES")?);
+    let adapter = Adapter::load(&bundles.join("sushi/default_t3"), Some(3))?;
+    let gpu = backend::open(Some("cuda"), 0)?;
+    let mut engine = GpuModel::load_looped(&model, gpu, 131072, 4096, 512 << 20, &adapter)?;
+    engine.short = 0;
+    engine.adapt_every = 0;
+    let ids: Vec<u32> = (0..130753).map(|i| 100 + (i * 73) % 1024).collect();
+    let boundary = 130654;
+    let (cold, hit) = engine.prefill_cached(&ids, 0, boundary)?;
+    assert_eq!(hit, 0);
+    let next = engine.step(1234)?;
+    let (warm, hit) = engine.prefill_cached(&ids, 0, boundary)?;
+    assert_eq!(hit, boundary);
+    same_logits(&warm, &cold, 3, "128K prefix replay");
+    same_logits(&engine.step(1234)?, &next, 3, "128K decode after replay");
+    Ok(())
+}

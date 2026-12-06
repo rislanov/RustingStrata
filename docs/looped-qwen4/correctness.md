@@ -27,7 +27,7 @@ cargo test --release --locked --test loop_adapter -- --include-ignored
 For the checkpoint/reset tests, set `STRATA_LOOP_GGUF` to the first GGUF shard and `STRATA_LOOP_BUNDLES` to the adapter directory containing `sushi/default_t2` and `sushi/default_t3`. Reserve one CUDA device and run the three depth cases sequentially:
 
 ```powershell
-cargo test --release --locked --test loop_state -- --ignored --nocapture --test-threads=1
+cargo test --release --locked --test loop_state -- checkpoint_and_reset --ignored --nocapture --test-threads=1
 ```
 
 Each case compares all vocabulary logits after checkpoint restoration, reset, and prefix replay using fixed token IDs. Running an operator test alone cannot detect a stale CPU expert mailbox, an incorrect RoPE position, or a shared KV cache.
@@ -41,6 +41,8 @@ logit matched exactly, including each of the four forced decode steps.
 The streaming benchmark uses rendered coding prompts, a 131,072-slot
 server and longer generation; it still exhibited cold/repeat divergence.
 [Observed cold and repeated coding outputs](benchmarks.md)
+
+The separate ignored test `long_prefix_replay_t3` uses a 131,072-position engine, a 130,654-token checkpoint and a 99-token suffix. Run it with `cargo test --release --locked --test loop_state -- long_prefix_replay_t3 --exact --ignored --nocapture` on an exclusive GPU. It uses synthetic token IDs and compares every logit before and after one forced decode step.
 
 ## Full-model reference trace
 
