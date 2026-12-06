@@ -83,6 +83,18 @@ It also records machine-wide committed bytes and paging I/O. Unavailable PDH
 counters are null with their error details. Periodic maxima can miss short
 peaks. Pages read from disk can include file-backed accesses.
 
+After the server exits, summarize that process using its run configuration.
+Use a separate output file per process, including any repeat run. The scope
+argument records which workloads ran during the sampling interval.
+
+```powershell
+python tools/looped_qwen4/summarize_process.py D:/eval/t1-process.jsonl D:/eval/T1.json D:/eval/t1-memory.json --scope "Server startup and F16 API evaluation"
+```
+
+Each counter reports the number of available observations. CPU usage is
+process CPU time divided by elapsed time, in logical core equivalents.
+The median covers the sampled lifetime, including gaps between requests.
+
 
 ## Streamed coding, review and tool workloads
 
