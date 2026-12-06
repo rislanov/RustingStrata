@@ -60,7 +60,7 @@ The pinned BF16 CPU reference and UD-Q4_K_M CUDA engine both predicted token 314
 | T=2 | 16 | 0.2562 | 0.0902 | 5 |
 | T=3 | 27 | 0.2845 | 0.1046 | 5 |
 
-The top-five order also matched at both loop depths. [Full per-boundary measurements and reference metadata](results/bf16-cuda-39.json)
+Across the three BF16 runs, each 8,192-element vector at the prelude exit, first core entry and first core exit was byte-identical across depths. Comparing the BF16 mixer inputs and outputs on this token also confirmed a change at every scheduled mixer. The number of changed elements ranged from 1,769 to 3,320 per mixer. The top-five order also matched at both loop depths. [Full per-boundary measurements and reference metadata](results/bf16-cuda-39.json)
 
 For the 39-token same-GGUF scalar/CUDA comparison, all three depths agreed
 on the final greedy token. Within each engine, the three depth settings
