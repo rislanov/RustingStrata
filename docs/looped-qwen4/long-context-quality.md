@@ -115,3 +115,14 @@ decoder could not read a complete object at the first opening brace.
 
 T=1 and T=3 each returned three correct values across the four cases. T=3
 recovered seed 3 and introduced a wrong numerical value on seed 0.
+
+### Tool calls at 64K with F16 KV
+
+All three depths processed 65,408 input tokens for each of the four rollout
+requests, with 128 tokens available for the answer. T=1 and T=2 returned the
+required call with correct arguments on all four. T=3 succeeded on seed 1
+in 85 tokens. For seeds 0, 2 and 3 it emitted prose tracing the service
+configuration, reached the output limit and returned zero tool calls.
+The three failures therefore occurred before the client received arguments.
+These trials do not establish whether a larger output budget would recover
+the calls.
