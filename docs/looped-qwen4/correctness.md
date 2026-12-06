@@ -52,6 +52,16 @@ At physical layer 0, all 8,192 GGUF attention hyper-connection normalization coe
 
 ## Full-model reference trace
 
+The pinned BF16 CPU reference and UD-Q4_K_M CUDA engine both predicted token 314 after the same 39 input IDs. The first observed difference was already present at the prelude exit (cosine similarity 0.9827), before the adapter operated. At T=3 the three core exits had cosine similarities of 0.9658, 0.9674 and 0.9611. These cross-precision measurements cover the last position of one sequence.
+
+| Depth | Boundaries compared | Logit RMSE | Total variation | Shared top-five IDs |
+| --- | ---: | ---: | ---: | ---: |
+| T=1 | 5 | 0.2208 | 0.0957 | 4 |
+| T=2 | 16 | 0.2562 | 0.0902 | 5 |
+| T=3 | 27 | 0.2845 | 0.1046 | 5 |
+
+The top-five order also matched at both loop depths. [Full per-boundary measurements and reference metadata](results/bf16-cuda-39.json)
+
 For the 39-token same-GGUF scalar/CUDA comparison, all three depths agreed
 on the final greedy token. Within each engine, the three depth settings
 produced byte-identical last-token FP32 vectors at the prelude exit, first
@@ -88,7 +98,7 @@ $python = 'D:/eval/oracle-env/Scripts/python.exe'
 & $python -m unittest discover -s tools/looped_qwen4 -p test_mapped_reference.py
 ```
 
-The Python probe requires the official BF16 checkpoint at revision `849378c8db0d4537b7c6731738147378729d8920`, the pinned reference checkout, matching Transformers support, both checkpoint files (`ckpt_best.safetensors` and `ckpt_best.json`), and a JSON array of up to 1024 token IDs. It checks the SHA-256 of each of the 33 weight shards, the base configuration, the weight index, and both adapter files. The official shards total 113,646,722,552 bytes. The probe accepts a CUDA or CPU device. CPU mode maps frozen text weights read-only and gathers PLE rows from the 128 original shards in numeric order. This avoids building a contiguous PLE tensor and loading unused vision or NextN weights. The test in test_mapped_reference.py compares every output logit and boundary PLE indices to ordinary Transformers loading on a seeded four-layer model, with exact agreement. The complete snapshot must fit on disk. Neither BF16 path has produced full-model traces here.
+The Python probe requires the official BF16 checkpoint at revision `849378c8db0d4537b7c6731738147378729d8920`, the pinned reference checkout, matching Transformers support, both checkpoint files (`ckpt_best.safetensors` and `ckpt_best.json`), and a JSON array of up to 1024 token IDs. It checks the SHA-256 of each of the 33 weight shards, the base configuration, the weight index, and both adapter files. The official shards total 113,646,722,552 bytes. The probe accepts a CUDA or CPU device. CPU mode maps frozen text weights read-only and gathers PLE rows from the 128 original shards in numeric order. This avoids building a contiguous PLE tensor and loading unused vision or NextN weights. The test in test_mapped_reference.py compares every output logit and boundary PLE indices to ordinary Transformers loading on a seeded four-layer model, with exact agreement. The complete snapshot must fit on disk. The CPU path produced all three full-model traces on Windows.
 
 The Windows CPU reference environment uses Torch 2.10.0 and Transformers 5.26.0. This Transformers release calls the QSA limit `token_budget`. The pinned loop wrapper reads `block_topk`. The probe supplies the equivalent 512 complete groups (2048 tokens divided by four), checks the division is exact and rejects incompatible limits. A seeded four-layer synthetic Qwen4 with PLE, GDN and QSA produced finite outputs at T=1, T=2 and T=3 in this environment. At T=1 all eight argmax IDs matched the native Transformers forward and the BF16 maximum absolute logit difference was 0.0009765625. The synthetic model verifies API compatibility only.
 
