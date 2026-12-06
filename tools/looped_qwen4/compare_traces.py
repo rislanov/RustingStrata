@@ -49,7 +49,8 @@ def compare(reference, candidate):
         for name in names:
             ref = read_tensor(name).ravel().astype(np.float64)
             got = np.fromfile(candidate / (name + ".f32"), dtype="<f4").astype(np.float64)
-            if ref.size == 0 or ref.shape != got.shape or not (np.isfinite(ref).all() and np.isfinite(got).all()):
+            expected_elements = 248320 if name == "logits" else 8192
+            if ref.size != expected_elements or ref.shape != got.shape or not (np.isfinite(ref).all() and np.isfinite(got).all()):
                 raise ValueError(f"{name}: invalid shape or non-finite values")
             diff = got - ref
             product = np.linalg.norm(ref) * np.linalg.norm(got)
