@@ -190,3 +190,16 @@ in each server log. The F16 server had already logged 257 completed
 requests when the series began. The Q8_0 server began with this series.
 Expert residency and prior routing history both differed, which limits
 attribution of the hit-rate difference to KV precision.
+
+### T=3 cache precision at 64K
+
+Q8_0 returned one correctly named tool call with all four expected arguments
+on each of the four cross-file requests (83, 85, 83 and 85 output tokens).
+F16 passed only seed 1. Its other three responses reached the 128-token
+limit without a tool call. The four-case result changes direction from
+32K, where F16 passed four and Q8_0 passed two.
+
+For the 16 text cases, neither precision passed strict whole-response JSON
+grading. The first JSON object had the expected value on 13 cases with
+F16 and 14 with Q8_0. Three cases changed on that diagnostic: Q8_0 gained
+trace seed 3 and instruction seed 3 and lost instruction seed 1.
