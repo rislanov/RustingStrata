@@ -166,6 +166,13 @@ on the unmodified upstream baseline.
 
 ### Windows CUDA regression run
 
+On commit `c423b4d`, Windows release library tests passed 255 cases with
+seven ignored in the default run. The opt-in trunk compatibility test also
+passed with the actual UD-Q4_K_M GGUF. Both loader integration tests passed
+when run with the pinned sidecars, including depth mismatch rejection on
+all four bundles. These counts exclude the separately executed CUDA replay
+and model trace tests.
+
 On the RTX 4070 Ti, the Qwen4 CPU/CUDA comparison and the Inkling regression
 passed with real model weights. Both Q8 KV tests passed, including the
 multi-slot comparison. With looping disabled, the Qwen4 server passed
