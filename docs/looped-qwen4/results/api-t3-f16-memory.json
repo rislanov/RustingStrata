@@ -71,5 +71,16 @@
     "samples": 4529,
     "peak": 0.0,
     "last": 0.0
+  },
+  "system_pages_in_per_second": {
+    "samples": 4529,
+    "peak": 846498.7352803545,
+    "last": 44.45759950302332
+  },
+  "cpu_core_equivalents": {
+    "samples": 4529,
+    "peak": 6.769451248716092,
+    "last": 0.0,
+    "median": 2.4283423951769554
   }
 }

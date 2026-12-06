@@ -73,6 +73,17 @@
         "samples": 2939,
         "peak": 0.0,
         "last": 0.0
+      },
+      "system_pages_in_per_second": {
+        "samples": 2939,
+        "peak": 138645.1532663152,
+        "last": 0.0
+      },
+      "cpu_core_equivalents": {
+        "samples": 2939,
+        "peak": 6.4496381767096,
+        "last": 0.0,
+        "median": 2.373964688089078
       }
     },
     {
@@ -115,6 +126,17 @@
         "samples": 167,
         "peak": 0.0,
         "last": 0.0
+      },
+      "system_pages_in_per_second": {
+        "samples": 167,
+        "peak": 876258.1127486248,
+        "last": 0.0
+      },
+      "cpu_core_equivalents": {
+        "samples": 167,
+        "peak": 6.106769520049537,
+        "last": 1.6910759421703878,
+        "median": 2.147834439328621
       }
     }
   ]

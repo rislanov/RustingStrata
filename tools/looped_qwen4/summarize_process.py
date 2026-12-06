@@ -2,13 +2,14 @@
 import argparse
 import hashlib
 import json
+import statistics
 from pathlib import Path
 
 
 COUNTERS = (
     "rss_bytes", "lifetime_peak_rss_bytes", "private_bytes",
     "wddm_dedicated_bytes", "wddm_shared_bytes", "system_committed_bytes",
-    "system_pages_out_per_second",
+    "system_pages_in_per_second", "system_pages_out_per_second", "cpu_core_equivalents",
 )
 
 
@@ -24,6 +25,8 @@ def summarize(raw, config, scope):
         values = [r[key] for r in rows if r.get(key) is not None]
         summary[key] = dict(samples=len(values), peak=max(values, default=None),
                             last=values[-1] if values else None)
+    cpu = [r["cpu_core_equivalents"] for r in rows if r.get("cpu_core_equivalents") is not None]
+    summary["cpu_core_equivalents"]["median"] = statistics.median(cpu) if cpu else None
     return summary
 
 
