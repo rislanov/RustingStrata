@@ -1,0 +1,86 @@
+{
+  "config": {
+    "mode": "T3",
+    "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+    "engine_sha256": "12e64d1919541b5cc3ab90a42484b19ff9429398030e562aa22eb9b14a72f923",
+    "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+    "model_sha256": [
+      "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76",
+      "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    ],
+    "adapter_revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+    "adapter_sha256": "c589e2b94a15703f52f79410dc7d0029502c104d46b4e9c2e6e691ca350ac8fc",
+    "chat_template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+    "model_name": "qwen4-35b-a3b",
+    "max_tokens": 1024,
+    "ctx": 131072,
+    "kv": "q8",
+    "mtp": 0,
+    "threads": 6,
+    "gpu": "RTX 4070 Ti 12 GB",
+    "cpu": "Intel Core i5-14600KF",
+    "driver": "616.56",
+    "nvrtc": "13.1",
+    "backend": "cuda",
+    "chunk": 4096,
+    "prefill_cpu": true,
+    "vram_margin_mib": 512,
+    "parallel": 1,
+    "arena": true,
+    "default_reasoning_effort": "none",
+    "os": "Windows 11 Home 10.0.26300",
+    "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
+  },
+  "scope": "Complete T3 Q8 API server process, including startup, long-context quality and streaming workloads",
+  "raw_sha256": "83b0627fa7dba10d1d7b2089071ca9ca3994dd2cf5bd04662be8736702b60260",
+  "samples": 3537,
+  "first_utc": "2026-12-06T04:18:43.4173339Z",
+  "last_utc": "2026-12-06T06:29:41.6829366Z",
+  "samples_with_counter_errors": 0,
+  "rss_bytes": {
+    "samples": 3537,
+    "peak": 29582336000,
+    "last": 26860822528
+  },
+  "lifetime_peak_rss_bytes": {
+    "samples": 3537,
+    "peak": 30773297152,
+    "last": 30773297152
+  },
+  "private_bytes": {
+    "samples": 3537,
+    "peak": 18344497152,
+    "last": 15349592064
+  },
+  "wddm_dedicated_bytes": {
+    "samples": 3533,
+    "peak": 11505541120.0,
+    "last": 11505541120.0
+  },
+  "wddm_shared_bytes": {
+    "samples": 3533,
+    "peak": 195035136.0,
+    "last": 190840832.0
+  },
+  "system_committed_bytes": {
+    "samples": 3537,
+    "peak": 73533636608.0,
+    "last": 70525079552.0
+  },
+  "system_pages_in_per_second": {
+    "samples": 3537,
+    "peak": 819902.9967209524,
+    "last": 15.866255400104816
+  },
+  "system_pages_out_per_second": {
+    "samples": 3537,
+    "peak": 177.9578963547363,
+    "last": 0.0
+  },
+  "cpu_core_equivalents": {
+    "samples": 3537,
+    "peak": 6.6001087325210905,
+    "last": 4.31817778771285,
+    "median": 2.2335118614486302
+  }
+}

@@ -251,3 +251,22 @@ corresponding new request.
 
 Each precision returned the expected tool name and arguments on all ten
 measured short tool requests. Expert residency changed with cache precision.
+
+### Streamed T=3 requests at 130,944 input tokens
+
+Each median covers three measured requests after warm-up. The new and
+repeat phases share the same request body. Both precisions completed every
+request, including all six measured tool calls with the expected arguments.
+
+| Workload | Phase | First visible event F16 / Q8_0 (s) | Decode F16 / Q8_0 (tokens/s) | End-to-end F16 / Q8_0 (s) |
+|---|---|---:|---:|---:|
+| Coding | New | 173.015 / 171.844 | 37.2 / 43.1 | 176.422 / 174.781 |
+| Coding | Repeat | 0.406 / 0.360 | 38.3 / 42.0 | 3.734 / 3.391 |
+| Review | New | 173.797 / 172.625 | 37.6 / 43.6 | 177.172 / 175.578 |
+| Review | Repeat | 0.406 / 0.375 | 37.4 / 44.3 | 3.797 / 3.250 |
+| Tool | New | 174.703 / 172.000 | 39.4 / 45.8 | 174.703 / 172.000 |
+| Tool | Repeat | 1.718 / 1.469 | 39.5 / 46.5 | 1.718 / 1.469 |
+
+Prefill dominated end-to-end latency on new long inputs. For coding,
+the median gain in generation speed with Q8_0 was 15.8%, while median
+end-to-end latency fell by 0.9%. [F16 samples and variability](results/stream-t3-f16.json) · [Q8_0 samples and variability](results/stream-t3-q8.json)
