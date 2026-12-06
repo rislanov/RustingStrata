@@ -272,3 +272,14 @@ request, including all six measured tool calls with the expected arguments.
 Prefill dominated end-to-end latency on new long inputs. For coding,
 the median gain in generation speed with Q8_0 was 15.8%, while median
 end-to-end latency fell by 0.9%. [F16 samples and variability](results/stream-t3-f16.json) · [Q8_0 samples and variability](results/stream-t3-q8.json)
+
+### T=1 repeat on the engine used for API evaluation
+
+Engine `56176f45` completed the five-length native benchmark with the
+same GGUF shard hashes, build settings, cache precision, thread count
+and MTP setting as upstream `90be912b`. At 130,944 input tokens its median
+prefill was 1,624.4 tokens/s and its three decode rates were 83.8, 83.9
+and 84.0 tokens/s. Upstream medians were 1,585.0 and 81.2 respectively.
+No measured length exceeded the 2% T=1 regression threshold in this run.
+The runs occurred at different times, so the higher repeat throughput does
+not establish a speedup caused by the feature. [Repeat results](results/repeat-56176f45-f16-t1.json) · [Upstream results](results/upstream-t1.json)

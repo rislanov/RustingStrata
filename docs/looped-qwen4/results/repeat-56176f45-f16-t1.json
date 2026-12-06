@@ -1,0 +1,185 @@
+{
+  "schema": "looped-qwen4.baseline.v1",
+  "workload": "built-in repeated prose",
+  "cache_initialization": "empty per arm",
+  "requested_output_tokens": 128,
+  "actual_output_tokens": null,
+  "engine_sha256": "12E64D1919541B5CC3AB90A42484B19FF9429398030E562AA22EB9B14A72F923",
+  "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+  "build_configuration": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022",
+  "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+  "model_shards": [
+    {
+      "name": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+      "sha256": "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76"
+    },
+    {
+      "name": "Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    }
+  ],
+  "adapter_revision": "",
+  "adapter_files": [],
+  "loop_depth": 1,
+  "os": "Microsoft Windows 10.0.26300",
+  "cpu": "Intel(R) Core(TM) i5-14600KF",
+  "gpu": "NVIDIA GeForce RTX 4070 Ti, 616.56, 12282",
+  "context": 131072,
+  "kv": "f16",
+  "threads": 6,
+  "mtp": 0,
+  "startup_gpu_memory": {
+    "weights_and_state_mib": 6451,
+    "kv_mib": 2560,
+    "context_tokens": 131072,
+    "prefill_mib": 1166,
+    "gpu_experts": 2168,
+    "total_experts": 10240,
+    "gpu_expert_mib": 4068
+  },
+  "rows": [
+    {
+      "input_tokens": 1024,
+      "samples": 5,
+      "prefill_tok_s": {
+        "min": 1068.7,
+        "median": 1413.3,
+        "max": 1470.4,
+        "values": [
+          1068.7,
+          1411.9,
+          1413.3,
+          1467.6,
+          1470.4
+        ],
+        "sample_stdev": 168.78432095428767
+      },
+      "decode_tok_s": {
+        "min": 95.4,
+        "median": 95.6,
+        "max": 96.6,
+        "values": [
+          95.4,
+          95.5,
+          95.6,
+          95.8,
+          96.6
+        ],
+        "sample_stdev": 0.4816637831516888
+      }
+    },
+    {
+      "input_tokens": 4096,
+      "samples": 5,
+      "prefill_tok_s": {
+        "min": 2511.2,
+        "median": 2538.8,
+        "max": 2548.5,
+        "values": [
+          2511.2,
+          2511.5,
+          2538.8,
+          2542.6,
+          2548.5
+        ],
+        "sample_stdev": 17.838077250645654
+      },
+      "decode_tok_s": {
+        "min": 95.0,
+        "median": 96.1,
+        "max": 96.5,
+        "values": [
+          95.0,
+          95.1,
+          96.1,
+          96.2,
+          96.5
+        ],
+        "sample_stdev": 0.6833739825307967
+      }
+    },
+    {
+      "input_tokens": 32768,
+      "samples": 3,
+      "prefill_tok_s": {
+        "min": 2209.1,
+        "median": 2214.7,
+        "max": 2222.2,
+        "values": [
+          2209.1,
+          2214.7,
+          2222.2
+        ],
+        "sample_stdev": 6.572924260428745
+      },
+      "decode_tok_s": {
+        "min": 89.9,
+        "median": 90.0,
+        "max": 90.3,
+        "values": [
+          89.9,
+          90.0,
+          90.3
+        ],
+        "sample_stdev": 0.2081665999466094
+      }
+    },
+    {
+      "input_tokens": 65536,
+      "samples": 3,
+      "prefill_tok_s": {
+        "min": 1943.7,
+        "median": 1955.5,
+        "max": 1955.9,
+        "values": [
+          1943.7,
+          1955.5,
+          1955.9
+        ],
+        "sample_stdev": 6.931089380465384
+      },
+      "decode_tok_s": {
+        "min": 88.4,
+        "median": 89.3,
+        "max": 89.5,
+        "values": [
+          88.4,
+          89.3,
+          89.5
+        ],
+        "sample_stdev": 0.5859465277082277
+      }
+    },
+    {
+      "input_tokens": 130944,
+      "samples": 3,
+      "prefill_tok_s": {
+        "min": 1623.5,
+        "median": 1624.4,
+        "max": 1626.9,
+        "values": [
+          1623.5,
+          1624.4,
+          1626.9
+        ],
+        "sample_stdev": 1.7616280348965452
+      },
+      "decode_tok_s": {
+        "min": 83.8,
+        "median": 83.9,
+        "max": 84.0,
+        "values": [
+          83.8,
+          83.9,
+          84.0
+        ],
+        "sample_stdev": 0.10000000000000142
+      }
+    }
+  ],
+  "raw_sha256": {
+    "t1-raw.json": "17054fc43a4fcbf20afecae4f6d0a92353cf0a9682ea2e0b9d1281dcb9025bb4",
+    "t1.log": "6d6bd0940fc07e36d978b843e42df3642ed10ea82a654020ed156668b95a442b",
+    "t1-summary.json": "28476b0c6929c80c3256785c7888bac50297926c3d4f75a5099e49950f4a4bc0"
+  }
+}
