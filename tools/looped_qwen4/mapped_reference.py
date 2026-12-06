@@ -55,7 +55,8 @@ def mapped_text_model(base_dir: Path):
         mapped, offset, header = mappings[file]
         info = header[name]
         start, end = info["data_offsets"]
-        dtype, native = {"BF16": ("<u2", torch.bfloat16), "F32": ("<f4", torch.float32)}[info["dtype"]]
+        dtype, native = {"BF16": ("<u2", torch.bfloat16), "F32": ("<f4", torch.float32),
+                         "I64": ("<i8", torch.int64)}[info["dtype"]]
         array = mapped[offset + start:offset + end].view(dtype).reshape(info["shape"])
         return torch.from_numpy(array).view(native)
 
@@ -78,9 +79,15 @@ def mapped_text_model(base_dir: Path):
         prefix = f"model.language_model.layers.{i}.ple.ple_embedding.ngram_embedding"
         parts = [weight(f"{prefix}.shard_{j}.weight") for j in range(config.split_ngram_parts)]
         table = ShardedEmbedding(parts, old.ngram_embedding.weight.shape)
-        # Invoke the official constructor to generate its non-persistent hash buffers.
+        # Construct the official module, then restore its serialized hash buffers.
         with patch.object(nn, "Embedding", return_value=table):
             new = type(old)(config, config.ple_embed_dim, i, old.ple_layer_index)
+        for name, buffer in new.named_buffers(recurse=False):
+            key = f"model.language_model.layers.{i}.ple.ple_embedding.{name}"
+            value = weight(key)
+            if value.shape != buffer.shape or value.dtype != buffer.dtype:
+                raise ValueError(f"incompatible PLE buffer {key}")
+            setattr(new, name, value)
         layer.ple.ple_embedding = new
     if any(t.is_meta for t in (*model.parameters(), *model.buffers())):
         raise ValueError("uninitialized reference state")
