@@ -104,6 +104,8 @@
       "samples": 5,
       "errors": 0,
       "decoded_128_samples": 5,
+      "successful_request_pairs": 5,
+      "identical_visible_text_pairs": 0,
       "first_content_seconds": {
         "min": 0.06199999999080319,
         "median": 0.07799999999406282,
@@ -232,6 +234,8 @@
       "samples": 5,
       "errors": 0,
       "decoded_128_samples": 5,
+      "successful_request_pairs": 5,
+      "identical_visible_text_pairs": 0,
       "first_content_seconds": {
         "min": 0.06199999999080319,
         "median": 0.07799999999406282,
@@ -490,6 +494,8 @@
       "samples": 3,
       "errors": 0,
       "decoded_128_samples": 3,
+      "successful_request_pairs": 3,
+      "identical_visible_text_pairs": 0,
       "first_content_seconds": {
         "min": 0.3289999999979045,
         "median": 0.375,
@@ -618,6 +624,8 @@
       "samples": 3,
       "errors": 0,
       "decoded_128_samples": 3,
+      "successful_request_pairs": 3,
+      "identical_visible_text_pairs": 0,
       "first_content_seconds": {
         "min": 0.34300000000803266,
         "median": 0.34400000001187436,
