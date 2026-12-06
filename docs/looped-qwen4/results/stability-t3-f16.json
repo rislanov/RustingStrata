@@ -468,5 +468,26 @@
       "peak": 24275353600,
       "last": 24275353600
     }
+  },
+  "server_tool_followups": {
+    "server_stderr_sha256": "e96188391966a1bdfbd35746e154c29f4a33e16ca3b86a99e8b6dcf0f0d09cf0",
+    "source": "Second long-context request of each cycle ending in a client disconnect (finish=cut).",
+    "finish_reason_counts": {
+      "length": 5,
+      "stop": 9,
+      "tool_calls": 7
+    },
+    "length_budget": 128,
+    "naturally_stopped_output_tokens": [
+      0,
+      22,
+      32,
+      80,
+      28,
+      28,
+      28,
+      30,
+      51
+    ]
   }
 }
