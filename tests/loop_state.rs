@@ -115,6 +115,26 @@ fn check_replay(depth: usize) -> anyhow::Result<()> {
         let stage = format!("1K replay decode step {}", i + 1);
         same_logits(&engine.step(token)?, &expected, depth, &stage);
     }
+    engine.reset()?;
+    engine.prefill(&ids)?;
+    // Compare incremental decoding with a full prefix at the second BF16 trace position.
+    let next_logits = engine.step(314)?;
+    let greedy = next_logits
+        .iter()
+        .enumerate()
+        .max_by(|a, b| a.1.total_cmp(b.1))
+        .unwrap()
+        .0;
+    eprintln!("T={depth} incremental next token after 314: {greedy}");
+    engine.reset()?;
+    let mut extended = ids.clone();
+    extended.push(314);
+    same_logits(
+        &engine.prefill(&extended)?,
+        &next_logits,
+        depth,
+        "40-token prefix",
+    );
     Ok(())
 }
 
