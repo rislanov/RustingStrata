@@ -44,6 +44,8 @@ server and longer generation; it still exhibited cold/repeat divergence.
 
 The separate ignored test `long_prefix_replay_t3` uses a 131,072-position engine, a 130,654-token checkpoint and a 99-token suffix. Run it with `cargo test --release --locked --test loop_state -- long_prefix_replay_t3 --exact --ignored --nocapture` on an exclusive GPU. It uses synthetic token IDs and compares every logit before and after one forced decode step.
 
+On Windows with the RTX 4070 Ti, engine commit `f274a6172162f3b33451b0384347edca55ab77a0` passed this test in 178.73 seconds with the two-shard UD-Q4_K_M model and F16 KV (4,608 MiB). Cold and warm logits matched exactly at both observations. This synthetic engine-level case does not exercise chat rendering, tool parsing or adaptive expert placement.
+
 ## Full-model reference trace
 
 For the 39-token same-GGUF scalar/CUDA comparison, all three depths agreed
