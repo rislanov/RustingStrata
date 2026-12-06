@@ -92,7 +92,13 @@ The Python probe requires the official BF16 checkpoint at revision `849378c8db0d
 
 The Windows CPU reference environment uses Torch 2.10.0 and Transformers 5.26.0. This Transformers release calls the QSA limit `token_budget`. The pinned loop wrapper reads `block_topk`. The probe supplies the equivalent 512 complete groups (2048 tokens divided by four), checks the division is exact and rejects incompatible limits. A seeded four-layer synthetic Qwen4 with PLE, GDN and QSA produced finite outputs at T=1, T=2 and T=3 in this environment. At T=1 all eight argmax IDs matched the native Transformers forward and the BF16 maximum absolute logit difference was 0.0009765625. The synthetic model verifies API compatibility only.
 
-For example, use the same single token sequence and depth for both captures.
+To reproduce the 39-token input used on the RTX 4070 Ti workstation, run the following in PowerShell. Use an existing fixture directory. The input contains token IDs directly and bypasses tokenization.
+
+```powershell
+python -c "import json, pathlib; pathlib.Path(r'C:\fixtures\ids.json').write_text(json.dumps([100 + (73 * i) % 1024 for i in range(39)]), encoding='ascii')"
+```
+
+Use the same sequence and depth for both captures. On the 12 GB workstation, pass `--device cpu` to the Python command to run the BF16 reference using system RAM. The Rust capture uses CUDA.
 
 ```powershell
 python tools/looped_qwen4/model_fixtures.py --checkout C:\refs\loopedqwen-next --base C:\models\qwen4-bf16 --checkpoint C:\adapters\ckpt_best.safetensors --token-ids C:\fixtures\ids.json --depth 2 --device cuda --output C:\fixtures\reference-t2.safetensors
