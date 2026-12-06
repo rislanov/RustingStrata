@@ -305,3 +305,7 @@ Pooling inference time across tasks allowed three T=1 attempts on each
 remaining failure within either looped run's total inference time. Enforcing
 each task's individual T=3 deadline instead yielded 141 successes, matching
 T=3. [Individual run scores](results/humaneval-t1.json) · [Per-task deadline replay](results/humaneval-all-depths.json)
+
+## Five-suite Q8_0 pilot
+
+The paired T=1, T=2 and T=3 run covers 153 tasks per depth across MATH-500, MuSR, LiveCodeBench, BFCL Multi-Turn Base and RULER. It includes task-level gains and losses, measured latency and scoring limits. [Reasoning benchmark report](reasoning-benchmarks.md)
