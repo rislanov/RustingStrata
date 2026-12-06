@@ -221,3 +221,17 @@ engine used the smaller Q8_0 KV allocation to retain additional experts.
 All 2,598 F16 and 2,523 Q8_0 Windows counter samples in the evaluation
 windows reported zero pages out per second. The windows exclude startup
 and the subsequent streaming benchmark. [Sample windows, counter coverage and configurations](results/context-t3-memory.json)
+
+From the repository root, set `$arm` to the directory containing the raw
+API runs. The timestamps in the report also work on copies of the logs
+with different file creation times.
+
+```powershell
+$windows = Get-Content docs/looped-qwen4/results/context-t3-memory.json -Raw | ConvertFrom-Json -AsHashtable -DateKind String
+foreach ($kv in 'f16','q8') {
+    $w = $windows[$kv]
+    python tools/looped_qwen4/summarize_process.py "$arm/api-t3-$kv/process-counters.jsonl" "$arm/t3-$kv.json" "context-memory-$kv.json" --scope $w.scope --window $w.window_start_utc $w.window_end_utc
+}
+```
+
+This example uses PowerShell 7.5 or newer to preserve the timestamp strings.

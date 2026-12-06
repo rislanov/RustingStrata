@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import statistics
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -35,7 +36,19 @@ if __name__ == "__main__":
     for name in ("samples", "config", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--scope", required=True)
+    parser.add_argument("--window", nargs=2, metavar=("START", "END"), type=datetime.fromisoformat,
+                        help="Include samples within these two ISO timestamps (both require a UTC offset)")
     args = parser.parse_args()
-    result = summarize(args.samples.read_bytes(), json.loads(args.config.read_bytes()), args.scope)
+    raw = args.samples.read_bytes()
+    if args.window:
+        start, end = args.window
+        if start.tzinfo is None or end.tzinfo is None or start > end:
+            parser.error("--window requires ordered timestamps with UTC offsets")
+        raw = b"".join(line for line in raw.splitlines(keepends=True)
+                       if start <= datetime.fromisoformat(json.loads(line)["timestamp_utc"]) <= end)
+    result = summarize(raw, json.loads(args.config.read_bytes()), args.scope)
+    if args.window:
+        result.update(window_start_utc=start.astimezone(timezone.utc).isoformat(),
+                      window_end_utc=end.astimezone(timezone.utc).isoformat())
     with args.output.open("x", encoding="utf-8") as out:
         print(json.dumps(result, indent=2, allow_nan=False), file=out)
