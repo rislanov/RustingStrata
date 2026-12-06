@@ -29,6 +29,10 @@ class MappedReferenceTests(unittest.TestCase):
         original = Qwen4MoeForCausalLM(cfg).to(torch.bfloat16).eval()
         original.model.rotary_emb = type(original.model.rotary_emb)(config=cfg)
         weights = {}
+        embedding = original.model.layers[1].ple.ple_embedding
+        embedding.layer_multipliers[0] += 2
+        for name, buffer in embedding.named_buffers(recurse=False):
+            weights[f"model.language_model.layers.1.ple.ple_embedding.{name}"] = buffer
         for name, tensor in original.named_parameters():
             key = "model.language_model." + name[6:] if name.startswith("model.") else name
             if key.endswith("ngram_embedding.weight"):
@@ -45,6 +49,8 @@ class MappedReferenceTests(unittest.TestCase):
             (root / "model.safetensors.index.json").write_text(json.dumps(
                 {"weight_map": dict.fromkeys(weights, filename)}))
             mapped = mapped_text_model(root)
+            torch.testing.assert_close(mapped.model.layers[1].ple.ple_embedding.layer_multipliers,
+                                       embedding.layer_multipliers, atol=0, rtol=0)
             ids = torch.tensor([[10, 15, 22, 45, 18, 59, 101, 93]])
             with torch.inference_mode():
                 expected = original(ids, use_cache=False).logits
