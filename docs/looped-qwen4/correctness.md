@@ -44,6 +44,15 @@ server and longer generation; it still exhibited cold/repeat divergence.
 
 ## Full-model reference trace
 
+The GGUF stores the PLE lookup table `per_layer_token_embd.weight` as
+IQ4_NL. A CPU diagnostic compared rows 0, 625014 and 1250027 from each
+of the 128 pinned BF16 PLE partitions to the corresponding global GGUF
+rows (`partition * 1250028 + row`), dequantized with Python gguf 0.17.1.
+Across 49,152 weights the RMSE was 0.018770, reference RMS was 0.246761,
+maximum absolute difference was 0.065681 and cosine similarity was
+0.997107. This deterministic weight sample measures table quantization
+before the reference computes activations.
+
 Set `LOOPED_QWEN_REFERENCE` to the pinned loopedqwen-next checkout when
 running `python -B tools/looped_qwen4/test_mapped_reference.py` to include
 the miniature BF16 pass-order test. It exercises the reference controller
