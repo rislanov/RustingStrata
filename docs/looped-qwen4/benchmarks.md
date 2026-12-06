@@ -203,3 +203,11 @@ The server reported 13 cached tokens and 130,931 newly processed tokens for
 every measured new prompt. Each repeat reused 130,939 tokens and processed
 five. These counts matched across depths for every pair. The new-request
 column therefore includes a small shared prefix.
+
+The client also retained the output text. At each depth, none of the five
+measured 1,024-token coding pairs or three 130,944-token coding pairs
+produced identical text on immediate repeat, despite identical request
+bodies and temperature zero. This includes stock T=1 in the candidate
+binary. The benchmark establishes the latency of prefix reuse. Identifying
+the cause of output divergence would require comparing logits from the
+same prefix with and without reuse under controlled execution settings.
