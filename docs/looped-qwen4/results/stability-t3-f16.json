@@ -26,7 +26,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19502010368,
         "device_used_bytes": 12811985116
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": true
     },
     {
       "tool_call_count": 0,
@@ -52,7 +54,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19618557952,
         "device_used_bytes": 12811985116
-      }
+      },
+      "followup_text_contains_marker": false,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 0,
@@ -78,7 +82,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19687325696,
         "device_used_bytes": 12811985116
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": true
     },
     {
       "tool_call_count": 0,
@@ -104,7 +110,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19728396288,
         "device_used_bytes": 12811985116
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 0,
@@ -130,7 +138,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19751403520,
         "device_used_bytes": 12811985116
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 1,
@@ -156,7 +166,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19857793024,
         "device_used_bytes": 12811985116
-      }
+      },
+      "followup_text_contains_marker": false,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 1,
@@ -182,7 +194,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19864350720,
         "device_used_bytes": 12811985116
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": true
     },
     {
       "tool_call_count": 1,
@@ -208,7 +222,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19890864128,
         "device_used_bytes": 12811985116
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": true
     },
     {
       "tool_call_count": 0,
@@ -234,7 +250,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19903553536,
         "device_used_bytes": 12811985116
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": true
     },
     {
       "tool_call_count": 0,
@@ -260,7 +278,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19932479488,
         "device_used_bytes": 12811985116
-      }
+      },
+      "followup_text_contains_marker": false,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 0,
@@ -286,7 +306,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19970756608,
         "device_used_bytes": 12808380636
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 0,
@@ -312,7 +334,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19975045120,
         "device_used_bytes": 12808380636
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": true
     },
     {
       "tool_call_count": 1,
@@ -338,7 +362,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19983151104,
         "device_used_bytes": 12808380636
-      }
+      },
+      "followup_text_contains_marker": false,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 1,
@@ -364,7 +390,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19987144704,
         "device_used_bytes": 12808380636
-      }
+      },
+      "followup_text_contains_marker": false,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 1,
@@ -390,7 +418,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 19998744576,
         "device_used_bytes": 12808380636
-      }
+      },
+      "followup_text_contains_marker": false,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 0,
@@ -416,7 +446,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 20011126784,
         "device_used_bytes": 12808380636
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 1,
@@ -442,7 +474,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 20023861248,
         "device_used_bytes": 12808380636
-      }
+      },
+      "followup_text_contains_marker": false,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 0,
@@ -468,7 +502,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 20017971200,
         "device_used_bytes": 12808380636
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 0,
@@ -494,7 +530,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 20018196480,
         "device_used_bytes": 12808380636
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": false
     },
     {
       "tool_call_count": 0,
@@ -520,7 +558,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 20037431296,
         "device_used_bytes": 12808380636
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": true
     },
     {
       "tool_call_count": 0,
@@ -546,7 +586,9 @@
       "post_reset_memory": {
         "process_rss_bytes": 20028133376,
         "device_used_bytes": 12808380636
-      }
+      },
+      "followup_text_contains_marker": true,
+      "followup_text_names_tool": false
     }
   ],
   "concurrent_clients": [

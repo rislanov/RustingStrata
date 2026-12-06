@@ -24,7 +24,11 @@ def summarize(path):
             raise ValueError("missing phase in a completed cycle")
         tool = phases["tool"]
         calls = sum(block["type"] == "tool_use" for block in tool["response"])
+        text_blocks = [block["text"] for block in tool["response"] if block["type"] == "text"]
+        marker = f"LOG-{sequence:06d}"
         cycles.append(dict(tool_call_count=calls, tool_stop_reason=tool.get("stop_reason"),
+                           followup_text_contains_marker=any(marker in text for text in text_blocks),
+                           followup_text_names_tool=any("record_marker" in text for text in text_blocks),
                            tool_output_tokens=tool.get("output_tokens"), sequence=sequence, input_tokens=phases["recall"]["tokens"],
                            recall=phases["recall"]["passed"], tool=phases["tool"]["passed"],
                            prefix_hit=tool["cache_hit"], erased=reset["erased"],
