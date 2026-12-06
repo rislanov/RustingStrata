@@ -79,3 +79,22 @@ reached the correct zone mapping before the output limit. For the same
 seed, T=2 returned the correct zone at 32K and 64K, and T=1 returned it at
 all three lengths. This case documents a semantic regression that the
 whole-response score alone hides because both responses failed formatting.
+
+## Completed T=2 F16 evaluation
+
+T=2 matched all 60 entries in the same request manifest as T=1, including
+the input token counts reported by the server. All requests returned API
+responses. Its strict scores were 4/20 at each context. Only one paired
+outcome changed: at 32K, T=2 issued the expected tool call for seed 3 in
+85 output tokens. T=1 reached its 128-token limit without issuing a call.
+
+| T=2 workload at 128K | Strict passes | Correct first object | Reached 128 output tokens |
+| --- | ---: | ---: | ---: |
+| Value lookup | 0/4 | 4/4 | 0/4 |
+| Cross-file dependency | 0/4 | 3/4 | 2/4 |
+| Multi-hop calculation | 0/4 | 2/4 | 4/4 |
+| Release selection | 0/4 | 4/4 | 0/4 |
+| Tool calls | 4/4 | Inapplicable | 0/4 |
+
+The raw T=2 JSONL SHA-256 is
+`439b4f96db655b6aef6a4b286f04e003e2ff900546345f8f01a9a3c703e98ee8`.
