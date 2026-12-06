@@ -85,7 +85,12 @@ workspace and driver allocations can increase the total. At 262,144 slots,
 the T=3 Q8 device trial reported 9,787 MiB for weights and state, 251 MiB
 above the projection. Its KV allocation was exactly 4,896 MiB. The
 remaining expert budget held 389 of 10,240 experts in 730 MiB, down from
-1,979 resident experts at 131,072 slots. This observation covers startup.
+1,979 resident experts at 131,072 slots. The native benchmark completed
+one warm-up and three measured requests with 262,016 input tokens. Median
+prefill was 629.3 tokens/s and median decode was 33.8 tokens/s. The engine
+requested 128 output tokens and did not record actual output length.
+[Extended-context measurements](results/extended-56176f45-q8-t3-256k.json)
 At 512K the projection exceeds physical VRAM even
-with no resident experts under these settings. Extended-context runtime,
-throughput and quality require separate validation. [Primary allocation measurements](benchmarks.md)
+with no resident experts under these settings. The 256K trial measures
+synthetic throughput. Quality and session reliability at that length remain
+unverified. [Primary allocation measurements](benchmarks.md)

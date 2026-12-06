@@ -1,0 +1,91 @@
+{
+  "schema": "looped-qwen4.baseline.v1",
+  "workload": "built-in repeated prose",
+  "cache_initialization": "empty per arm",
+  "requested_output_tokens": 128,
+  "actual_output_tokens": null,
+  "engine_sha256": "12E64D1919541B5CC3AB90A42484B19FF9429398030E562AA22EB9B14A72F923",
+  "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+  "build_configuration": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022",
+  "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+  "model_shards": [
+    {
+      "name": "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+      "sha256": "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76"
+    },
+    {
+      "name": "Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    }
+  ],
+  "adapter_revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+  "adapter_files": [
+    {
+      "name": "loop_adapter_mlx.json",
+      "sha256": "76efb3e8fddd698ce5904e2682551610a589fb63301971b7319c8059ac835f40"
+    },
+    {
+      "name": "loop_adapter_mlx.safetensors",
+      "sha256": "c589e2b94a15703f52f79410dc7d0029502c104d46b4e9c2e6e691ca350ac8fc"
+    }
+  ],
+  "loop_depth": 3,
+  "os": "Microsoft Windows 10.0.26300",
+  "cpu": "Intel(R) Core(TM) i5-14600KF",
+  "gpu": "NVIDIA GeForce RTX 4070 Ti, 616.56, 12282",
+  "context": 262144,
+  "kv": "q8",
+  "threads": 6,
+  "mtp": 0,
+  "startup_gpu_memory": {
+    "weights_and_state_mib": 9787,
+    "kv_mib": 4896,
+    "context_tokens": 262144,
+    "prefill_mib": 1166,
+    "gpu_experts": 389,
+    "total_experts": 10240,
+    "gpu_expert_mib": 730
+  },
+  "rows": [
+    {
+      "input_tokens": 262016,
+      "samples": 3,
+      "prefill_tok_s": {
+        "max": 630.2,
+        "min": 628.2,
+        "median": 629.3,
+        "values": [
+          628.2,
+          629.3,
+          630.2
+        ],
+        "sample_stdev": 1.0016652800877783
+      },
+      "decode_tok_s": {
+        "max": 33.8,
+        "min": 33.7,
+        "median": 33.8,
+        "values": [
+          33.7,
+          33.8,
+          33.8
+        ],
+        "sample_stdev": 0.05773502691895929
+      }
+    }
+  ],
+  "expert_cache_whole_run": {
+    "hit_rate_pct": 37.4,
+    "misses": 184552,
+    "swaps": 474
+  },
+  "reported_expert_mb_per_token_range": [
+    1064.5,
+    1064.5
+  ],
+  "raw_sha256": {
+    "t3-q8-raw.json": "da619197451b35aeae20821139fed34e276a694989ca977376e10ea8d6de28fa",
+    "t3-q8.log": "13b4bcf97d0b53664fd1039d18f1594c2b61c1e3fa04f5b6e7280959d492a6f9",
+    "t3-q8-summary.json": "480fd685f0d4859b812e0bfc4316f03fe84d886203899609add4e96471e2dd76"
+  }
+}
