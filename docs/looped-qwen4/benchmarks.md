@@ -283,3 +283,10 @@ and 84.0 tokens/s. Upstream medians were 1,585.0 and 81.2 respectively.
 No measured length exceeded the 2% T=1 regression threshold in this run.
 The runs occurred at different times, so the higher repeat throughput does
 not establish a speedup caused by the feature. [Repeat results](results/repeat-56176f45-f16-t1.json) · [Upstream results](results/upstream-t1.json)
+
+On the same build with the compact T=2 adapter, median prefill at 130,944
+input tokens was 1,119.9 tokens/s and median decode was 57.0 tokens/s
+(57.0–57.3 across three measured runs). T=2 retained 68% of T=1 decode
+throughput and exceeded the 35 tokens/s minimum target on this synthetic
+workload. The F16 KV allocation grew from 2,560 to 3,584 MiB, reducing the
+GPU-resident expert count from 2,168 to 1,421. [T=2 repeat results](results/repeat-56176f45-f16-t2.json)
