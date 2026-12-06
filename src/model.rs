@@ -12,9 +12,6 @@ use anyhow::Context;
 use std::collections::HashMap;
 use std::path::Path;
 
-#[cfg(test)]
-mod loop_oracle;
-
 #[derive(Clone)]
 pub struct LoraEntry {
     pub rank: usize,

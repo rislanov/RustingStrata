@@ -1,10 +1,23 @@
-# Experimental Looped-Qwen4 reasoning benchmarks
+# Experimental Looped-Qwen4 benchmark report
 
 This pilot compared T=1, T=2 and T=3 on 153 identical tasks per depth, for 459 scored task attempts. T=3 passed more LiveCodeBench tasks in this sample. The uncertainty interval includes zero. T=1 delivered the most successful tasks per inference hour in every suite.
 
+## Try the experimental CUDA path
+
+Qwen4-35B-A3B loop mode requires a single CUDA device and one slot. Both GGUF shards belong in the same directory. Download the pinned adapter and select the matching depth.
+
+```powershell
+hf download sliderforthewin/Looped-Qwen4-35B-A3B --revision 7b08957d6bf36562a825e3c248285c37f6c361b6 --include "sushi/default_t*/*" --local-dir adapters
+cargo build --release --locked
+$gguf = 'C:\models\Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'
+target/release/rustingstrata serve --model $gguf --gpu --backend cuda --parallel 1 --mtp 0 --threads 6 --ctx 4096 --kv q8 --loop-adapter adapters/sushi/default_t2 --loop-depth 2
+```
+
+For T=3, use `adapters/sushi/default_t3` and `--loop-depth 3`. For stock T=1, omit the loop options. See the archived compatibility matrix for model and configuration restrictions. [Compatibility](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/compatibility.md)
+
 ## Setup
 
-All depths used Qwen4-35B-A3B UD-Q4_K_M with Q8_0 KV on a Windows workstation with an RTX 4070 Ti 12 GB. The RustingStrata build was `56176f45`, with six CPU threads, one slot, a 131,072-token context capacity, a prefill chunk size of 4,096 and MTP disabled. Each depth ran alone on the GPU. T=1 used the stock path. T=2 and T=3 used the pinned Sushi adapters for their respective depths. Generation was greedy with the same request and output budget within each suite. The published manifest records the selected IDs, pinned revisions and hashes. [Run manifest](results/reasoning-q8-manifest.json)
+All depths used Qwen4-35B-A3B UD-Q4_K_M with Q8_0 KV on a Windows workstation with an RTX 4070 Ti 12 GB. The RustingStrata build was `56176f45`, with six CPU threads, one slot, a 131,072-token context capacity, a prefill chunk size of 4,096 and MTP disabled. Each depth ran alone on the GPU. T=1 used the stock path. T=2 and T=3 used the pinned Sushi adapters for their respective depths. Generation was greedy with the same request and output budget within each suite. The published manifest records the selected IDs, pinned revisions and hashes. [Run manifest](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/results/reasoning-q8-manifest.json)
 
 | Suite | Selection and scoring |
 | --- | --- |
@@ -32,7 +45,7 @@ Each comparison below counts gains and losses on the same items, followed by the
 | LiveCodeBench | +2 / −3, −3.3 [−16.7, +10.0] | +5 / −2, +10.0 [−6.7, +26.7] | +5 / −1, +13.3 [0.0, +30.0] |
 | BFCL Multi-Turn Base | 0 / 0, 0.0 [0.0, 0.0] | +2 / −1, +6.7 [−13.3, +26.7] | +2 / −1, +6.7 [−13.3, +26.7] |
 
-All depths passed the same 28 math tasks and all RULER tasks. The RULER selection reached the accuracy ceiling at all three lengths. The observed ties apply to this sample. On the 15 hard LiveCodeBench tasks, the counts were 0, 1 and 3 at T=1, T=2 and T=3 respectively. [Per-group and paired results](results/reasoning-q8-t1-t2-t3.json)
+All depths passed the same 28 math tasks and all RULER tasks. The RULER selection reached the accuracy ceiling at all three lengths. The observed ties apply to this sample. On the 15 hard LiveCodeBench tasks, the counts were 0, 1 and 3 at T=1, T=2 and T=3 respectively. [Per-group and paired results](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/results/reasoning-q8-t1-t2-t3.json)
 
 ## Speed and output budgets
 
@@ -46,4 +59,17 @@ All depths passed the same 28 math tasks and all RULER tasks. The RULER selectio
 
 Single-response suites use elapsed request time, including prefill and decode. BFCL uses the sum of model call latencies within each case. At 128K, median RULER response times across the 16 matched requests were 87.6, 120.6 and 178.3 seconds. A response could receive RULER credit at the cap if it already contained all expected values.
 
-The small selections, one greedy attempt per item and specific hardware and quantization limit generalization. The BFCL result measures these short multi-turn scenarios. The separate 128K stability run still recorded missed repeat tool calls. [Known limitations](known-limitations.md) · [Earlier speed runs](benchmarks.md)
+## Earlier speed and quality measurements
+
+| 128K synthetic benchmark, F16 KV | Upstream T=1 | Feature T=1 | Feature T=2 | Feature T=3 |
+| --- | ---: | ---: | ---: | ---: |
+| Prefill, tokens/s | 1585.0 | 1624.4 | 1119.9 | 832.7 |
+| Decode, tokens/s | 81.2 | 83.9 | 57.0 | 40.5 |
+
+A separate Q8_0 streaming code test at 130,944 input tokens measured 78.0 and 54.3 decode tokens/s at T=1 and T=2, with KV allocations of 1,360 and 1,904 MiB. HumanEval+ scores for these modes were 137/164 and 139/164. T=3 with Q8_0 reached 48.6 decode tokens/s in the separate 128K synthetic run and 33.8 at 256K. Across the separate F16 HumanEval+ runs, the three depths passed 142, 140 and 141 of 164 tasks. [Speed records](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/benchmarks.md) · [Earlier quality evaluation](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/quality-evaluation.md)
+
+## Validation and limitations
+
+The pinned BF16 reference picked the same next token as CUDA after a 39-token input at all depths. The T=3 CUDA replay reproduced every logit after restoring a 130,654-token prefix. In the 127-minute server test at T=3 and 128K, 14 of 21 cycles missed the expected repeat tool call. The cause is unresolved. [Correctness evidence](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/correctness.md) · [Reference fixture generator](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/tools/looped_qwen4/adapter_fixtures.py)
+
+The small selections, one greedy attempt per item and specific hardware and quantization limit generalization. The BFCL result measures these short multi-turn scenarios. The separate 128K stability run still recorded missed repeat tool calls. [Known limitations](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/known-limitations.md) · [Earlier speed runs](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/benchmarks.md)

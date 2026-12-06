@@ -568,31 +568,12 @@ impl GpuModel<'_> {
                 Ok(())
             })
         };
-        #[cfg(test)]
-        let capture = |rows: usize, label: String| -> anyhow::Result<()> {
-            if let Some(directory) = std::env::var_os("STRATA_LOOP_TRACE_OUTPUT") {
-                let width = c.hc_n * ne;
-                let last: Vec<f32> = g.get(&pf.slab, (rows - 1) * width, width)?;
-                super::loop_trace::write(&std::path::PathBuf::from(directory), &label, &last)?;
-            }
-            Ok(())
-        };
         for (logical, ly) in self.layers.iter().enumerate().map(|(i, ly)| (self.first + i, ly)).chain(mtp.map(|mh| (c.n_layer, &mh.layer))) {
             let il = if let Some(state) = &self.loop_state {
                 let (physical, pass) = super::LoopState::visit(state.depth, logical);
                 state.before(&**g, physical, pass, &pf.slab, t)?;
                 physical
             } else { logical };
-            #[cfg(test)]
-            if c.hc_n == 4 {
-                let pass = super::LoopState::visit(self.loop_state.as_ref().map_or(1, |s| s.depth), logical).1;
-                if il == 12 {
-                    if pass > 0 { capture(t, format!("workspace_{pass}"))?; }
-                    capture(t, format!("core_entry_{pass}"))?;
-                } else if pass > 0 && matches!(il, 15 | 19 | 23 | 27) {
-                    capture(t, format!("mixer_{il}_{pass}"))?;
-                }
-            }
             let cpu_frac = if cpu_enabled { fixed_cpu_frac.unwrap_or(self.cpu_frac) } else { 0.0 };
             let early = if let Some(experts) = ahead.take() {
                 experts
@@ -1125,19 +1106,6 @@ impl GpuModel<'_> {
             }
             probe(&mut tr, "| ffn", &pf.slab, x, d, t)?;
             if trace { crate::say!("nan-trace pos {} layer {il}:{tr}", self.pos); tr.clear(); }
-            #[cfg(test)]
-            if c.hc_n == 4 {
-                match il {
-                    14 | 18 | 22 | 26 if self.loop_state.is_some() => {
-                        let pass = (logical - 12) / 16;
-                        if pass > 0 { capture(t, format!("mixer_input_{}_{pass}", il + 1))?; }
-                    }
-                    11 => capture(t, "prelude_exit".into())?,
-                    27 => capture(t, format!("core_exit_{}", (logical - 27) / 16))?,
-                    39 => capture(t, "coda_exit".into())?,
-                    _ => {}
-                }
-            }
             if il < c.n_layer {
                 if let (Some(dff), Some(df)) = (&pf.dflash_feat, self.dflash.as_ref()) {
                     if let Some(idx) = df.cfg.target_layer_ids.iter().position(|&tl| tl == il) {

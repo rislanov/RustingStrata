@@ -85,8 +85,6 @@ Ryzen 5 7600X and 32 GB RAM.
 
 ## Qwen4-35B-A3B (UD-Q5_K_M, 39.5 GB)
 
-The experimental single-slot CUDA path can use a local pretrained loop adapter at fixed depth 2 or 3. [Looped-Qwen4 setup and examples](looped-qwen4/implementation.md).
-
 ```bash
 rustingstrata chat --gpu --model Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf
 rustingstrata serve --gpu --model Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf --parallel 4 --ctx 16384
