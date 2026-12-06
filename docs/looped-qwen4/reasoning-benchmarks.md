@@ -68,6 +68,26 @@ Single-response suites use elapsed request time, including prefill and decode. B
 
 A separate Q8_0 streaming code test at 130,944 input tokens measured 78.0 and 54.3 decode tokens/s at T=1 and T=2, with KV allocations of 1,360 and 1,904 MiB. HumanEval+ scores for these modes were 137/164 and 139/164. T=3 with Q8_0 reached 48.6 decode tokens/s in the separate 128K synthetic run and 33.8 at 256K. Across the separate F16 HumanEval+ runs, the three depths passed 142, 140 and 141 of 164 tasks. [Speed records](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/benchmarks.md) · [Earlier quality evaluation](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/quality-evaluation.md)
 
+## Repeated tool calls at 128K
+
+Engine `0374b783` replayed four selected conversations from the earlier T=3 F16 stability run on the same Windows RTX 4070 Ti workstation and UD-Q4_K_M model revision `85a51187d937d87d799be9a10fa30732ee31432c`. Each replay supplied the same saved first assistant call, a successful tool result and a request to call the tool again. The input was 130,720 to 130,753 tokens. The API check required a single structured `record_marker` call with the exact marker. Each Q8_0 follow-up reused 130,654 or 130,655 input tokens and had a 128-token output cap. [Earlier stability run](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/results/stability-t3-f16.json)
+
+| Q8_0 mode | Correct repeated calls | Median first-turn latency | Median cached follow-up latency |
+| --- | ---: | ---: | ---: |
+| T=1 | 0/4 | 82.30 s | 2.13 s |
+| T=2 | 1/4 | 114.23 s | 1.59 s |
+| T=3 | 3/4 | 150.38 s | 2.27 s |
+
+All three modes missed the call in case 0. T=2 also passed case 11, and T=3 passed cases 5, 11 and 12. This selected sample contains two historical successes and two historical failures. The reported latencies include prefill and decode and reflect different numbers of generated tokens.
+
+| T=3 diagnostic for case 0 | Output cap | Warm prefix, 130,654 cached | Cold prefix, zero cached |
+| --- | ---: | --- | --- |
+| Q8_0 | 128 | No call, end turn at 53 tokens | No call, end turn at 33 tokens |
+| Q8_0 | 256 | No call, end turn at 8 tokens | No call, end turn at 58 tokens |
+| F16 | 128 | No call, cap reached at 128 tokens | No call, end turn at 94 tokens |
+
+The 130,753-token input leaves 319 output positions, so the larger Q8_0 cap was 256. The failure persisted without prefix reuse and at both KV precisions. Warm and cold requests produced different API response text in each pair. This check observes API output and leaves the cause of those differences unresolved. F16 at the larger cap was unmeasured.
+
 ## Validation and limitations
 
 The pinned BF16 reference picked the same next token as CUDA after a 39-token input at all depths. The T=3 CUDA replay reproduced every logit after restoring a 130,654-token prefix. In the 127-minute server test at T=3 and 128K, 14 of 21 cycles missed the expected repeat tool call. The cause is unresolved. [Correctness evidence](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/correctness.md) · [Reference fixture generator](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/tools/looped_qwen4/adapter_fixtures.py)
