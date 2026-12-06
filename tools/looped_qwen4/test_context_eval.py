@@ -35,6 +35,21 @@ class ContextTests(unittest.TestCase):
         self.assertFalse(ev.scored({"content": [{"type": "tool_use", "name": "other", "input": truth}]}, "tool", truth)[0])
         self.assertFalse(ev.scored({"content": [{"type": "text", "text": '{"limit":true}'}]}, "lookup", {"limit": 1})[0])
 
+    def test_first_object_diagnostic(self):
+        case = {"kind": "trace", "seed": 0}
+        truth = json.dumps(ev.response_case("trace", 0)[2])
+        for text, expected in (
+            ("Result: " + truth + " (computed)", True),
+            ('{"admitted":77} corrected to ' + truth, False),
+            ('{unfinished followed by ' + truth, False),
+            ("", False),
+        ):
+            with self.subTest(text=text):
+                row = {"case": case, "error": None,
+                       "response": {"content": [{"type": "text", "text": text}]}}
+                self.assertEqual(ev.correct_first_object(row), expected)
+        self.assertFalse(ev.correct_first_object({"case": case, "error": "timeout", "response": None}))
+
     def test_records_pairing_and_incomplete_run(self):
         with tempfile.TemporaryDirectory() as temp:
             d = Path(temp)
