@@ -18,6 +18,12 @@ python -B tools/looped_qwen4/test_context_eval.py
 
 For the separate T=3 cache-precision comparison, collect the same cases into a new directory with `kv` set to `q8` in the provenance file and `--kv q8` on the server. Record `kv` as `f16` for the control. The paired report requires the same adapter, executable, hardware and other recorded runtime settings in both arms. Automatic expert placement can still differ between arms as the cache reservation changes, so record the actual placement from each startup log.
 
+During the measured Q8 run, a 57-second CPU build of the cache replay test
+overlapped the 32K quality cases. The raw elapsed times include that load,
+so the 32K Q8 quality timings cannot establish an isolated speed difference.
+Use the dedicated throughput benchmark for that comparison. The build
+did not launch the CUDA test or change the evaluation prompts.
+
 ```powershell
 python tools/looped_qwen4/context_eval.py compare-kv D:/eval/context/results/T3.jsonl D:/eval/context/q8/T3.jsonl --output D:/eval/context/t3-f16-vs-q8.json
 ```
