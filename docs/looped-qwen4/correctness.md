@@ -203,3 +203,9 @@ multi-slot comparison. With looping disabled, the Qwen4 server passed
 `serve_auto_unload_loads_again_on_a_chat`. These server tests exercise stock
 behavior. Loop-mode cancellation, reset and concurrent client observations
 are recorded separately in the [128K stability results](results/stability-t3-f16.json).
+
+### Loop-disabled Qwen3.6 MoE regression on Windows
+
+The release integration binaries ran with `STRATA_MODEL` set to the Qwen3.6-35B-A3B UD-Q2_K_XL GGUF from [the pinned model revision](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/tree/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d). The 12,574,128,416-byte file matched SHA-256 `ed7cda7e38985b4fcff76475865135039641d2bfbac3c169df15ca770f37fb0c`. The CPU greedy test predicted token 11751 (` Paris`), and the batched-prefill comparison passed. Fast CPU expert outputs had relative errors of 0.0120, 0.0136 and 0.0148 at layers 0, 17 and 39, below the test threshold of 0.02.
+
+The GGUF, model and CPU MoE binaries reported 20, 7 and 3 tests passed respectively, with four ignored across the binaries. The model binary also returned success for architecture-specific optional tests whose inputs were unavailable. Its aggregate count does not establish Qwen4 coverage.
