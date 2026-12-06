@@ -225,3 +225,10 @@ bodies and temperature zero. This includes stock T=1 in the candidate
 binary. The benchmark establishes the latency of prefix reuse. Identifying
 the cause of output divergence would require comparing logits from the
 same prefix with and without reuse under controlled execution settings.
+
+All 24 code-review pairs also produced different visible text. Across the
+combined 48 F16 coding and review pairs, six differed at the first visible
+character (one T=1, four T=2 and one T=3). The other 42 shared some text
+before diverging. This counts Unicode characters in the assembled stream.
+Token IDs and logits were not recorded by the streaming client. A comparison
+of the first generated token alone would miss differences that start later.
