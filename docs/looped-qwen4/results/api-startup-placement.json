@@ -39,7 +39,8 @@
       "prefill_mib": 1166,
       "gpu_experts": 2168,
       "total_experts": 10240,
-      "gpu_expert_mib": 4068
+      "gpu_expert_mib": 4068,
+      "loop_adapter": null
     }
   },
   {
@@ -82,7 +83,12 @@
       "prefill_mib": 1166,
       "gpu_experts": 1421,
       "total_experts": 10240,
-      "gpu_expert_mib": 2667
+      "gpu_expert_mib": 2667,
+      "loop_adapter": {
+        "weight_bytes": 23592960,
+        "scratch_bytes": 3162112,
+        "hc_snapshot_bytes": 268435456
+      }
     }
   },
   {
@@ -125,7 +131,12 @@
       "prefill_mib": 1166,
       "gpu_experts": 829,
       "total_experts": 10240,
-      "gpu_expert_mib": 1555
+      "gpu_expert_mib": 1555,
+      "loop_adapter": {
+        "weight_bytes": 23920640,
+        "scratch_bytes": 3162112,
+        "hc_snapshot_bytes": 268435456
+      }
     }
   },
   {
@@ -168,7 +179,12 @@
       "prefill_mib": 1166,
       "gpu_experts": 1979,
       "total_experts": 10240,
-      "gpu_expert_mib": 3713
+      "gpu_expert_mib": 3713,
+      "loop_adapter": {
+        "weight_bytes": 23920640,
+        "scratch_bytes": 3162112,
+        "hc_snapshot_bytes": 268435456
+      }
     }
   }
 ]
