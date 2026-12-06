@@ -81,7 +81,11 @@ prefill chunk and model placement settings fixed gives the following projection.
 | 524,288 | 524,160 + 128 | 9,792 | 1,152 | 15,008 |
 
 The calculation scales only KV and QSA pools. Additional context-dependent
-workspace and driver allocations can increase the total. T=3 Q8 at 256K
-merits a device trial. At 512K the projection exceeds physical VRAM even
+workspace and driver allocations can increase the total. At 262,144 slots,
+the T=3 Q8 device trial reported 9,787 MiB for weights and state, 251 MiB
+above the projection. Its KV allocation was exactly 4,896 MiB. The
+remaining expert budget held 389 of 10,240 experts in 730 MiB, down from
+1,979 resident experts at 131,072 slots. This observation covers startup.
+At 512K the projection exceeds physical VRAM even
 with no resident experts under these settings. Extended-context runtime,
 throughput and quality require separate validation. [Primary allocation measurements](benchmarks.md)
