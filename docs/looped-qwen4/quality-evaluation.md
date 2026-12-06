@@ -242,6 +242,16 @@ interval covers variation across the 20 fixed tasks and excludes generation
 variability within a task. The recorded T=1 retry policy reached the same
 19 successes in 132.76 seconds. [Paired scores and provenance](results/agentic-t1-vs-t2.json)
 
+T=3 passed the same 19 tasks as T=2 in 244.80 seconds with 102 tool
+calls. Its only failed submission was `repair_offset`. T=3 therefore
+added 67.13 seconds over T=2 for the same first-attempt score. The
+pooled T=1 retry result above allows time saved on one task to be spent
+on another. With a separate time limit for each task equal to that
+task's measured T=3 latency, replaying the T=1 attempts yielded 18/20
+in 129.84 seconds with four retries and two timed-out attempts. Using
+each task's T=2 latency yielded 18/20 in 123.41 seconds with three
+retries and two timed-out attempts. [All-depth scores and replay results](results/agentic-all-depths.json)
+
 ### Greedy coding repeatability
 
 Across three T=1 HumanEval runs, all 164 task IDs and prompt hashes
