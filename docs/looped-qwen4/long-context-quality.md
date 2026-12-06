@@ -136,3 +136,21 @@ the team as the zone at 128K. Both 128K responses also contained the correct
 zone later in the text. An application consuming the first object would
 therefore receive the wrong value. The identities are fixed across lengths,
 while the number of distractor records changes.
+
+### Completed F16 comparison
+
+All 180 requests returned API responses. Each cell below gives strict
+passes out of 20 followed by correct first JSON objects out of 16 text
+tasks. All strict passes came from tool calls.
+
+| Context slots | T=1 | T=2 | T=3 |
+| ---: | ---: | ---: | ---: |
+| 32,768 | 3/20, 15/16 | 4/20, 14/16 | 4/20, 15/16 |
+| 65,536 | 4/20, 14/16 | 4/20, 16/16 | 1/20, 13/16 |
+| 131,072 | 4/20, 14/16 | 4/20, 13/16 | 4/20, 13/16 |
+
+At 128K, T=3 completed all four tool calls. That result coexists with the
+three missed calls at 64K and the failures in the separate multi-turn soak.
+The raw T=3 JSONL SHA-256 is
+`bd5fe22a9fb4d1debb0a44b0cf1ac1453e5b6ad7c6a05ca5480a4bc56f093eac`.
+[Paired results, input identities and run configurations](results/context-f16-all-depths.json)
