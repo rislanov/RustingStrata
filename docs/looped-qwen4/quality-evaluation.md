@@ -293,6 +293,7 @@ after each submission. Times sum request durations and exclude grading.
 | 2 | 144 | 186 | 619.48 | 41,183 |
 | 3 | 145 | 206 | 699.51 | 46,823 |
 
-These cumulative results provide a baseline for equivalent-time comparison
-once the looped runs finish. The [individual run scores and grading provenance](results/humaneval-t1.json)
-include both the original and extended tests.
+Pooling inference time across tasks allowed three T=1 attempts on each
+remaining failure within either looped run's total inference time. Enforcing
+each task's individual T=3 deadline instead yielded 141 successes, matching
+T=3. [Individual run scores](results/humaneval-t1.json) · [Per-task deadline replay](results/humaneval-all-depths.json)

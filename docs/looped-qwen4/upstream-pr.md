@@ -16,6 +16,8 @@ On 164 HumanEval+ tasks with the same four-bit weights and F16 KV, T=1 solved 14
 
 Across 20 agentic coding tasks, T=1 solved 18 on the first attempt in 112 seconds. T=2 and T=3 solved the same 19 in 178 and 245 seconds respectively. T=1 with retries solved 19 in 133 seconds when time could be shared across tasks. With each task limited to its measured T=3 latency, the T=1 retry replay solved 18. [Paired scores and retry methodology](quality-evaluation.md)
 
+On HumanEval+, replaying T=1 attempts under each task's T=3 deadline matched T=3's 141 successes in 617 seconds of inference, compared with 1,040 seconds for T=3. Pooling time across tasks yielded 145 successes in 700 seconds. Both replay policies assume immediate grading feedback and exclude grading time. [Coding retry budgets](results/humaneval-all-depths.json)
+
 A separate matched 128K cycle at each depth reproduced the T=3 tool-call failure with generated conversation history. All three depths produced the expected call with fixed history and passed four client-isolation probes each. T=1 missed the recall marker. Each depth ran only one matched cycle, so this comparison cannot establish the failure rate or its cause. [Per-depth checks and run configuration](results/matched-tool-cycle.json)
 
 Immediate prefix reuse changed the generated text in all 24 paired greedy coding requests across T=1, T=2 and T=3. The same behavior at T=1 leaves attribution to loop inference unresolved. [Streaming benchmark](benchmarks.md)
