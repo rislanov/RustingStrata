@@ -32,6 +32,14 @@ cargo test --release --locked --test loop_state -- --ignored --nocapture --test-
 
 Each case compares all vocabulary logits after checkpoint restoration, reset, and prefix replay using fixed token IDs. Running an operator test alone cannot detect a stale CPU expert mailbox, an incorrect RoPE position, or a shared KV cache.
 
+The 1,024-token replay uses deterministic synthetic token IDs, a 1,019-token
+checkpoint and a five-token suffix. It compares the next-token logits
+before decoding. The engine test sets `adapt_every` and `short` to zero.
+The streaming benchmark uses rendered coding prompts, a 131,072-slot
+server and multi-token generation. Even an exact match on the synthetic
+case would leave those serving conditions and later decode steps untested.
+[Observed cold and repeated coding outputs](benchmarks.md)
+
 ## Full-model reference trace
 
 The CPU oracle's mapped-loader regression passed on Windows with Python
