@@ -126,3 +126,13 @@ configuration, reached the output limit and returned zero tool calls.
 The three failures therefore occurred before the client received arguments.
 These trials do not establish whether a larger output budget would recover
 the calls.
+
+### Cross-file dependency at three context lengths
+
+For dependency seed 3 the requested zone is `701d2262`, and the intermediate
+team is `076ae504`. T=1 returned the zone in its first JSON object at all
+three lengths. T=2 and T=3 returned the zone at 32K and 64K, then returned
+the team as the zone at 128K. Both 128K responses also contained the correct
+zone later in the text. An application consuming the first object would
+therefore receive the wrong value. The identities are fixed across lengths,
+while the number of distractor records changes.
