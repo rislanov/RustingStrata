@@ -34,7 +34,7 @@ During the measured Q8 run, a 57-second CPU build of the cache replay test
 overlapped the 32K quality cases. The raw elapsed times include that load,
 so the 32K Q8 quality timings cannot establish an isolated speed difference.
 Use the dedicated throughput benchmark for that comparison. The build
-did not launch the CUDA test or change the evaluation prompts. A second CPU-only check of the revised replay test overlapped the 128K Q8 lookup series from 04:59:55 to 05:00:55 UTC. Treat elapsed times from that interval as including concurrent compiler load.
+did not launch the CUDA test or change the evaluation prompts. A second CPU-only check of the revised replay test overlapped prefill for Q8 case `131072/lookup/1` from 04:59:55 to 05:00:55 UTC. The preceding lookup finished at 04:58:29 UTC. Treat elapsed times from that interval as including concurrent compiler load.
 
 ```powershell
 python tools/looped_qwen4/context_eval.py compare-kv D:/eval/context/results/T3.jsonl D:/eval/context/q8/T3.jsonl --output D:/eval/context/t3-f16-vs-q8.json
