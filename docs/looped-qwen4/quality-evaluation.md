@@ -6,8 +6,17 @@ and lost five relative to T=1. The paired difference was −1.22 percentage
 points (95% task-bootstrap interval −4.88 to +2.44). T=2 used 729.12
 seconds of inference. With immediate grading feedback and up to two
 retries per failed task, T=1 solved 145 in 699.51 seconds, excluding
-grading time. T=3 grading is pending. [Paired scores](results/humaneval-t1-vs-t2.json)
+grading time. [Paired scores](results/humaneval-t1-vs-t2.json)
 and [stock grading results](results/humaneval-t1.json).
+
+T=3 passed 151/164 base tasks and 141/164 HumanEval+ tasks. Its paired
+difference from T=1 on HumanEval+ was −0.61 percentage points (95%
+task-bootstrap interval −3.66 to +2.44). The target gain of five points
+was missed. Sequential first attempts yielded 976, 691 and 488 successful
+tasks per inference hour for T=1, T=2 and T=3 respectively. Under the
+individual T=3 task deadlines, replaying the recorded T=1 retries solved
+141 tasks in 617.00 seconds, versus 1,040.27 seconds for T=3. The replay
+assumes immediate grading. [All-depth scores and retry budgets](results/humaneval-all-depths.json)
 
 The official evaluator scored the
 canonical solutions 164/164 and the negative control 0/164 on both the base
@@ -253,22 +262,6 @@ each task's T=2 latency yielded 18/20 in 123.41 seconds with three
 retries and two timed-out attempts. [All-depth scores and replay results](results/agentic-all-depths.json)
 
 ### Greedy coding repeatability
-
-Before official T=3 grading, 131 of its 164 submitted solutions matched the
-source text for the same task in at least one scored T=1 or T=2 run (including
-both T=1 retries). All matched grades agreed: 119 passed HumanEval+ and 12
-failed. Of the 33 remaining submissions, five failed Python compilation
-(tasks 3, 83, 106, 130 and 151). If the identical submissions retain their
-recorded grades, even 28 further passes would give 147/164, below the
-151/164 required for a five-percentage-point gain over T=1. This conditional
-bound is separate from the measured Pass@1.
-
-Across the 164 first attempts, cumulative request latency was 523.67 seconds
-for T=1, 729.12 for T=2 and 1,040.27 for T=3. Using inference time alone,
-the official T=1 and T=2 grades yield 976 and 691 successful tasks per hour.
-Even a perfect T=3 score would yield at most 568 per hour on this workload.
-These rates exclude grading time and apply to sequential requests on the
-recorded workstation.
 
 Across three T=1 HumanEval runs, all 164 task IDs and prompt hashes
 matched. The submitted Python source was identical across all three runs
