@@ -168,6 +168,10 @@ Debian Bookworm's glslc lacked GL_KHR_cooperative_matrix. The backend rejected
 Mesa llvmpipe as a CPU device, so this run measured compilation only.
 
 On Windows the actual Inkling 2 Mini UD-Q4_K_M CPU chunked-prefill test passed.
+With the target Qwen4 UD-Q4_K_M loaded on CPU and looping disabled, greedy
+decode produced the expected next token in `qwen4_greedy_paris`. The stock
+MTP regression accepted 21 of 33 drafts (63.6%) on its fixed story prompt
+with six CPU threads. Loop mode rejects MTP.
 With the real Qwen4 GGUF loaded on CPU, the server returned the expected HTTP
 400 for unsupported image input on both tested routes. Six newly added Rust
 files passed rustfmt directly. Workspace-wide rustfmt also reports differences
