@@ -34,10 +34,10 @@ Each case compares all vocabulary logits after checkpoint restoration, reset, an
 
 The 1,024-token replay uses deterministic synthetic token IDs, a 1,019-token
 checkpoint and a five-token suffix. It compares the next-token logits
-before decoding. The engine test sets `adapt_every` and `short` to zero.
+before decoding and after each of four identical continuation tokens. The engine test sets `adapt_every` and `short` to zero.
 The streaming benchmark uses rendered coding prompts, a 131,072-slot
 server and multi-token generation. Even an exact match on the synthetic
-case would leave those serving conditions and later decode steps untested.
+case would leave those serving conditions and longer generations untested.
 [Observed cold and repeated coding outputs](benchmarks.md)
 
 ## Full-model reference trace

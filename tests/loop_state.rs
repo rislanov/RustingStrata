@@ -52,11 +52,11 @@ fn check_replay(depth: usize) -> anyhow::Result<()> {
     let replay_ids: Vec<u32> = (0..1024).map(|i| 100 + (i * 73) % 1024).collect();
     let gpu = backend::open(Some("cuda"), 0)?;
     let mut engine = if depth == 1 {
-        GpuModel::load(&model, gpu, 1024, 16, 512 << 20, 0)?
+        GpuModel::load(&model, gpu, 1040, 16, 512 << 20, 0)?
     } else {
         let dir = bundles.join("sushi").join(format!("default_t{depth}"));
         let adapter = Adapter::load(&dir, Some(depth))?;
-        GpuModel::load_looped(&model, gpu, 1024, 16, 512 << 20, &adapter)?
+        GpuModel::load_looped(&model, gpu, 1040, 16, 512 << 20, &adapter)?
     };
     engine.short = 0;
     engine.adapt_every = 0;
@@ -103,8 +103,17 @@ fn check_replay(depth: usize) -> anyhow::Result<()> {
     engine.erase_slot(0)?;
     let (cold, hit) = engine.prefill_cached(&replay_ids, 0, 1019)?;
     assert_eq!(hit, 0, "T={depth} cold 1K replay");
+    let continuation_ids = [1234, 2345, 3456, 4567];
+    let mut cold_steps = Vec::new();
+    for token in continuation_ids {
+        cold_steps.push(engine.step(token)?);
+    }
     let (warm, hit) = engine.prefill_cached(&replay_ids, 0, 1019)?;
     assert_eq!(hit, 1019, "T={depth} 1K replay suffix");
     same_logits(&warm, &cold, depth, "1K five-token suffix replay");
+    for (i, (token, expected)) in continuation_ids.into_iter().zip(cold_steps).enumerate() {
+        let stage = format!("1K replay decode step {}", i + 1);
+        same_logits(&engine.step(token)?, &expected, depth, &stage);
+    }
     Ok(())
 }
