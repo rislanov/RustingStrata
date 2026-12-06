@@ -1,0 +1,754 @@
+{
+  "provenance": {
+    "T1": {
+      "mode": "T1",
+      "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+      "engine_sha256": "12e64d1919541b5cc3ab90a42484b19ff9429398030e562aa22eb9b14a72f923",
+      "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+      "model_sha256": [
+        "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76",
+        "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      ],
+      "adapter_revision": null,
+      "adapter_sha256": null,
+      "chat_template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+      "model_name": "qwen4-35b-a3b",
+      "max_tokens": 1024,
+      "ctx": 131072,
+      "kv": "f16",
+      "mtp": 0,
+      "threads": 6,
+      "gpu": "RTX 4070 Ti 12 GB",
+      "cpu": "Intel Core i5-14600KF",
+      "driver": "616.56",
+      "nvrtc": "13.1",
+      "backend": "cuda",
+      "chunk": 4096,
+      "prefill_cpu": true,
+      "vram_margin_mib": 512,
+      "parallel": 1,
+      "arena": true,
+      "default_reasoning_effort": "none",
+      "os": "Windows 11 Home 10.0.26300",
+      "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022",
+      "suite_sha256": "582d8682c6391bdd85486f91c2ac5dee56628e8166e026574a8acc51f004dc40",
+      "tools_sha256": "3f117f2ae8a0e057173ff571811c2af3db6ec7367f3406cb1afc2e86aa01f65e",
+      "system_sha256": "bf44edf5ae39c949d77166477b5efac89a33178a564f33b44928757271a913a8",
+      "temperature": 0,
+      "top_p": 1,
+      "max_tool_turns": 20
+    },
+    "T2": {
+      "mode": "T2",
+      "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+      "engine_sha256": "12e64d1919541b5cc3ab90a42484b19ff9429398030e562aa22eb9b14a72f923",
+      "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+      "model_sha256": [
+        "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76",
+        "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      ],
+      "adapter_revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+      "adapter_sha256": "9d3f5f4bebcf73b7429e193bd918d6ac2b240b38d4f402e7a1d9c17273e82dd6",
+      "chat_template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+      "model_name": "qwen4-35b-a3b",
+      "max_tokens": 1024,
+      "ctx": 131072,
+      "kv": "f16",
+      "mtp": 0,
+      "threads": 6,
+      "gpu": "RTX 4070 Ti 12 GB",
+      "cpu": "Intel Core i5-14600KF",
+      "driver": "616.56",
+      "nvrtc": "13.1",
+      "backend": "cuda",
+      "chunk": 4096,
+      "prefill_cpu": true,
+      "vram_margin_mib": 512,
+      "parallel": 1,
+      "arena": true,
+      "default_reasoning_effort": "none",
+      "os": "Windows 11 Home 10.0.26300",
+      "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022",
+      "suite_sha256": "582d8682c6391bdd85486f91c2ac5dee56628e8166e026574a8acc51f004dc40",
+      "tools_sha256": "3f117f2ae8a0e057173ff571811c2af3db6ec7367f3406cb1afc2e86aa01f65e",
+      "system_sha256": "bf44edf5ae39c949d77166477b5efac89a33178a564f33b44928757271a913a8",
+      "temperature": 0,
+      "top_p": 1,
+      "max_tool_turns": 20
+    },
+    "T3": {
+      "mode": "T3",
+      "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+      "engine_sha256": "12e64d1919541b5cc3ab90a42484b19ff9429398030e562aa22eb9b14a72f923",
+      "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+      "model_sha256": [
+        "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76",
+        "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      ],
+      "adapter_revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+      "adapter_sha256": "c589e2b94a15703f52f79410dc7d0029502c104d46b4e9c2e6e691ca350ac8fc",
+      "chat_template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+      "model_name": "qwen4-35b-a3b",
+      "max_tokens": 1024,
+      "ctx": 131072,
+      "kv": "f16",
+      "mtp": 0,
+      "threads": 6,
+      "gpu": "RTX 4070 Ti 12 GB",
+      "cpu": "Intel Core i5-14600KF",
+      "driver": "616.56",
+      "nvrtc": "13.1",
+      "backend": "cuda",
+      "chunk": 4096,
+      "prefill_cpu": true,
+      "vram_margin_mib": 512,
+      "parallel": 1,
+      "arena": true,
+      "default_reasoning_effort": "none",
+      "os": "Windows 11 Home 10.0.26300",
+      "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022",
+      "suite_sha256": "582d8682c6391bdd85486f91c2ac5dee56628e8166e026574a8acc51f004dc40",
+      "tools_sha256": "3f117f2ae8a0e057173ff571811c2af3db6ec7367f3406cb1afc2e86aa01f65e",
+      "system_sha256": "bf44edf5ae39c949d77166477b5efac89a33178a564f33b44928757271a913a8",
+      "temperature": 0,
+      "top_p": 1,
+      "max_tool_turns": 20
+    }
+  },
+  "modes": {
+    "T1": {
+      "tasks": 20,
+      "passed": 18,
+      "failed_attempts": 2,
+      "request_errors": 1,
+      "success_fraction": 0.9,
+      "paired_difference": 0,
+      "paired_bootstrap_95": [
+        0.0,
+        0.0
+      ],
+      "seconds": 112.36477109996486,
+      "successful_tasks_per_hour": 576.6932052248916,
+      "median_success_seconds": 5.506753649991879,
+      "tokens_per_success": null,
+      "tool_calls": 101,
+      "tool_calls_per_success": 5.611111111111111,
+      "tool_failures": 0,
+      "per_task": {
+        "repair_subtotal": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 3.367138800007524,
+          "output_tokens": 104,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "repair_remainder": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 3.7787578999996185,
+          "output_tokens": 184,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "repair_rectangle": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 2.091488299993216,
+          "output_tokens": 104,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "repair_offset": {
+          "category": "bug diagnosis and code repair",
+          "passed": false,
+          "submitted": true,
+          "elapsed_seconds": 3.8256772000022465,
+          "output_tokens": 199,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "repair_net": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 4.619159499998204,
+          "output_tokens": 261,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "repair_tripled": {
+          "category": "refactoring and bug repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 2.137717400008114,
+          "output_tokens": 106,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "repair_average_pair_sum": {
+          "category": "refactoring and bug repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 2.1923707999958424,
+          "output_tokens": 110,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "repair_volume": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 2.1274776000063866,
+          "output_tokens": 108,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "interface_billing": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 8.4444727999944,
+          "output_tokens": 499,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "interface_inventory": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 7.815214399990509,
+          "output_tokens": 508,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "interface_shipping": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 8.42010059999302,
+          "output_tokens": 517,
+          "tool_calls": 8,
+          "tool_failures": 0
+        },
+        "interface_identity": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 8.848036899988074,
+          "output_tokens": 540,
+          "tool_calls": 8,
+          "tool_failures": 0
+        },
+        "tests_add": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 9.07486149999022,
+          "output_tokens": 521,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "tests_multiply": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 7.063560299997334,
+          "output_tokens": 411,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "tests_discount": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 10.309154600006877,
+          "output_tokens": 640,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "tests_double": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 8.990108600002714,
+          "output_tokens": 564,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "security_storage": {
+          "category": "defensive configuration review",
+          "passed": false,
+          "submitted": false,
+          "elapsed_seconds": 3.2390070000110427,
+          "output_tokens": null,
+          "tool_calls": 3,
+          "tool_failures": 0
+        },
+        "security_service": {
+          "category": "defensive configuration review",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 5.928371799993329,
+          "output_tokens": 345,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "security_audit": {
+          "category": "defensive configuration review",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 5.085135499990429,
+          "output_tokens": 326,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "security_backup": {
+          "category": "defensive configuration review",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 5.006959599995753,
+          "output_tokens": 313,
+          "tool_calls": 5,
+          "tool_failures": 0
+        }
+      }
+    },
+    "T2": {
+      "tasks": 20,
+      "passed": 19,
+      "failed_attempts": 1,
+      "request_errors": 0,
+      "success_fraction": 0.95,
+      "paired_difference": 0.05,
+      "paired_bootstrap_95": [
+        0.0,
+        0.15
+      ],
+      "seconds": 177.6687528000184,
+      "successful_tasks_per_hour": 384.9860986922677,
+      "median_success_seconds": 8.841244299997925,
+      "tokens_per_success": 378.0,
+      "tool_calls": 109,
+      "tool_calls_per_success": 5.7368421052631575,
+      "tool_failures": 0,
+      "per_task": {
+        "repair_subtotal": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 6.602123499993468,
+          "output_tokens": 172,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "repair_remainder": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 7.100776300008874,
+          "output_tokens": 255,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "repair_rectangle": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 3.1281073999998625,
+          "output_tokens": 104,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "repair_offset": {
+          "category": "bug diagnosis and code repair",
+          "passed": false,
+          "submitted": true,
+          "elapsed_seconds": 8.531225700004143,
+          "output_tokens": 338,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "repair_net": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 7.420391899999231,
+          "output_tokens": 298,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "repair_tripled": {
+          "category": "refactoring and bug repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 3.9590224999992643,
+          "output_tokens": 131,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "repair_average_pair_sum": {
+          "category": "refactoring and bug repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 3.2628154999983963,
+          "output_tokens": 110,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "repair_volume": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 3.142142900003819,
+          "output_tokens": 108,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "interface_billing": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 12.86880189999647,
+          "output_tokens": 518,
+          "tool_calls": 8,
+          "tool_failures": 0
+        },
+        "interface_inventory": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 13.13188970000192,
+          "output_tokens": 569,
+          "tool_calls": 8,
+          "tool_failures": 0
+        },
+        "interface_shipping": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 10.313249200000428,
+          "output_tokens": 450,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "interface_identity": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 11.350440599999274,
+          "output_tokens": 505,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "tests_add": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 12.854066500003682,
+          "output_tokens": 517,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "tests_multiply": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 11.64274049999949,
+          "output_tokens": 476,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "tests_discount": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 13.647473400007584,
+          "output_tokens": 576,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "tests_double": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 14.217330700004823,
+          "output_tokens": 613,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "security_storage": {
+          "category": "defensive configuration review",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 9.580396099991049,
+          "output_tokens": 383,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "security_service": {
+          "category": "defensive configuration review",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 8.713389900003676,
+          "output_tokens": 358,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "security_audit": {
+          "category": "defensive configuration review",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 8.841244299997925,
+          "output_tokens": 388,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "security_backup": {
+          "category": "defensive configuration review",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 7.361124300005031,
+          "output_tokens": 313,
+          "tool_calls": 5,
+          "tool_failures": 0
+        }
+      }
+    },
+    "T3": {
+      "tasks": 20,
+      "passed": 19,
+      "failed_attempts": 1,
+      "request_errors": 0,
+      "success_fraction": 0.95,
+      "paired_difference": 0.05,
+      "paired_bootstrap_95": [
+        0.0,
+        0.15
+      ],
+      "seconds": 244.80473269996583,
+      "successful_tasks_per_hour": 279.4063629637073,
+      "median_success_seconds": 11.114723099992261,
+      "tokens_per_success": 373.3157894736842,
+      "tool_calls": 102,
+      "tool_calls_per_success": 5.368421052631579,
+      "tool_failures": 0,
+      "per_task": {
+        "repair_subtotal": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 10.62836889999744,
+          "output_tokens": 223,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "repair_remainder": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 7.394292899989523,
+          "output_tokens": 181,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "repair_rectangle": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 5.5536015999969095,
+          "output_tokens": 145,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "repair_offset": {
+          "category": "bug diagnosis and code repair",
+          "passed": false,
+          "submitted": true,
+          "elapsed_seconds": 13.272015300011844,
+          "output_tokens": 370,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "repair_net": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 8.202529300004244,
+          "output_tokens": 235,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "repair_tripled": {
+          "category": "refactoring and bug repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 4.565014399995562,
+          "output_tokens": 106,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "repair_average_pair_sum": {
+          "category": "refactoring and bug repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 6.093307699993602,
+          "output_tokens": 166,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "repair_volume": {
+          "category": "bug diagnosis and code repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 5.666080299997702,
+          "output_tokens": 151,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "interface_billing": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 18.030401500000153,
+          "output_tokens": 518,
+          "tool_calls": 8,
+          "tool_failures": 0
+        },
+        "interface_inventory": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 15.949552899997798,
+          "output_tokens": 501,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "interface_shipping": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 11.114723099992261,
+          "output_tokens": 315,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "interface_identity": {
+          "category": "multi-file interface repair",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 18.64833599999838,
+          "output_tokens": 573,
+          "tool_calls": 8,
+          "tool_failures": 0
+        },
+        "tests_add": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 18.657970100000966,
+          "output_tokens": 547,
+          "tool_calls": 6,
+          "tool_failures": 0
+        },
+        "tests_multiply": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 19.35029809999105,
+          "output_tokens": 595,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "tests_discount": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 18.65561620000517,
+          "output_tokens": 566,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "tests_double": {
+          "category": "test generation and mutant detection",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 19.343852499994682,
+          "output_tokens": 597,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "security_storage": {
+          "category": "defensive configuration review",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 11.271971100009978,
+          "output_tokens": 325,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "security_service": {
+          "category": "defensive configuration review",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 11.649237699995865,
+          "output_tokens": 344,
+          "tool_calls": 5,
+          "tool_failures": 0
+        },
+        "security_audit": {
+          "category": "defensive configuration review",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 10.716586099995766,
+          "output_tokens": 336,
+          "tool_calls": 4,
+          "tool_failures": 0
+        },
+        "security_backup": {
+          "category": "defensive configuration review",
+          "passed": true,
+          "submitted": true,
+          "elapsed_seconds": 10.040976999996928,
+          "output_tokens": 299,
+          "tool_calls": 5,
+          "tool_failures": 0
+        }
+      }
+    }
+  },
+  "matched_budget": {
+    "T2": {
+      "successful_tasks": 18,
+      "n": 20,
+      "attempted": 23,
+      "failed_attempts": 5,
+      "retries_used": 3,
+      "timed_out_attempts": 2,
+      "tasks_exhausted_attempts": 0,
+      "spent_seconds": 123.41170869994676,
+      "successful_tasks_per_hour": 525.0717349481764,
+      "median_success_seconds": 5.506753649991879,
+      "tokens_per_successful_solution": null,
+      "tool_calls_per_successful_solution": null
+    },
+    "T3": {
+      "successful_tasks": 18,
+      "n": 20,
+      "attempted": 24,
+      "failed_attempts": 6,
+      "retries_used": 4,
+      "timed_out_attempts": 2,
+      "tasks_exhausted_attempts": 0,
+      "spent_seconds": 129.8440732999734,
+      "successful_tasks_per_hour": 499.0601292235745,
+      "median_success_seconds": 5.506753649991879,
+      "tokens_per_successful_solution": null,
+      "tool_calls_per_successful_solution": null
+    }
+  },
+  "t1_retry_rounds": 2
+}
