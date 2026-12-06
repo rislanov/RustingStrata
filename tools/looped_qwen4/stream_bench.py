@@ -46,7 +46,7 @@ def correct_tool_call(calls):
         arguments = json.loads(calls[0]["json"])
     except json.JSONDecodeError:
         return False
-    return context.digest(arguments) == context.digest({"service": "alloc_v3", "pending": 17, "branch": "stable"})
+    return arguments == {"service": "alloc_v3", "pending": 17, "branch": "stable"}
 
 
 def prepare(args):
