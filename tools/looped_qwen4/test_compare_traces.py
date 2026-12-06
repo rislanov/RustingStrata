@@ -33,6 +33,21 @@ class TraceValidationTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, name + ": .*non-finite"):
                         compare(packed, raw)
 
+    def test_integer_reference_with_valid_shape_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Path(directory)
+            (raw / "metadata.json").write_text(json.dumps({"depth": 1, "ids": [42]}))
+            tensors = {}
+            for name in boundaries(1):
+                values = np.zeros(248320 if name == "logits" else 8192, dtype="<f4")
+                values.tofile(raw / (name + ".f32"))
+                tensors[name] = values
+            tensors["logits"] = tensors["logits"].astype(np.int32)
+            packed = raw / "reference.safetensors"
+            save_file(tensors, packed, metadata={"depth": "1", "ids": "[42]"})
+            with self.assertRaisesRegex(ValueError, "logits: expected FP32"):
+                compare(packed, raw)
+
     def test_partial_float_at_end(self):
         with tempfile.TemporaryDirectory() as directory:
             raw = Path(directory)

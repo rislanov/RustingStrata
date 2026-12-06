@@ -63,7 +63,10 @@ def compare(reference, candidate):
         if reference_names != set(names) or {p.stem for p in candidate.glob("*.f32")} != set(names):
             raise ValueError("trace boundary set differs from the execution schedule")
         for name in names:
-            ref = read_tensor(name).ravel().astype(np.float64)
+            values = read_tensor(name)
+            if values.dtype != np.dtype("<f4"):
+                raise ValueError(f"{name}: expected FP32 reference trace, got {values.dtype}")
+            ref = values.ravel().astype(np.float64)
             got = read_raw(candidate, name).astype(np.float64)
             if ref.size != expected_elements(name) or ref.shape != got.shape or not (np.isfinite(ref).all() and np.isfinite(got).all()):
                 raise ValueError(f"{name}: invalid shape or non-finite values")
