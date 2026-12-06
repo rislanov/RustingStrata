@@ -46,6 +46,13 @@ tokens including prefix hits, with 128 tokens reserved for generation.
 Seven text responses reached the output limit and nine ended naturally.
 All 20 requests received API responses.
 
+At 64K, T=2 had the same strict outcome as T=1 on each of the 20 paired
+cases. Both passed all four tool calls. In the 16 text responses, T=2
+started with the expected JSON object in 16/16 cases, compared with 14/16
+for T=1, allowing an opening Markdown fence and ignoring trailing text.
+The difference came from the multi-hop calculations (4/4 versus 2/4).
+This diagnostic does not change the whole-response scores.
+
 ## Stock model at 128K
 
 All 20 requests used 130,944 input tokens, including cached tokens. Four
