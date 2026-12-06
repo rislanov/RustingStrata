@@ -232,3 +232,22 @@ character (one T=1, four T=2 and one T=3). The other 42 shared some text
 before diverging. This counts Unicode characters in the assembled stream.
 Token IDs and logits were not recorded by the streaming client. A comparison
 of the first generated token alone would miss differences that start later.
+
+### Short streamed requests with T=3 and Q8_0 KV
+
+Each cell gives the median across five measured 1,024-token requests after
+warm-up. Both cache configurations used engine `56176f45`, the compact T=3
+bundle and the same request manifest. The repeat immediately followed the
+corresponding new request.
+
+| Workload | Phase | First visible event F16 / Q8_0 (s) | Decode F16 / Q8_0 (tokens/s) | End-to-end F16 / Q8_0 (s) |
+|---|---|---:|---:|---:|
+| Coding | New | 2.109 / 1.875 | 39.2 / 47.9 | 5.344 / 4.531 |
+| Coding | Repeat | 0.125 / 0.109 | 40.8 / 49.3 | 3.250 / 2.688 |
+| Review | New | 2.125 / 1.922 | 39.8 / 48.5 | 5.313 / 4.547 |
+| Review | Repeat | 0.125 / 0.094 | 40.2 / 48.2 | 3.281 / 2.719 |
+| Tool | New | 3.063 / 2.625 | 44.1 / 52.2 | 3.078 / 2.625 |
+| Tool | Repeat | 1.266 / 1.062 | 44.6 / 53.0 | 1.266 / 1.062 |
+
+Each precision returned the expected tool name and arguments on all ten
+measured short tool requests. Expert residency changed with cache precision.
