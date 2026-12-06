@@ -1,0 +1,76 @@
+{
+  "config": {
+    "mode": "T2",
+    "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+    "engine_sha256": "12e64d1919541b5cc3ab90a42484b19ff9429398030e562aa22eb9b14a72f923",
+    "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+    "model_sha256": [
+      "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76",
+      "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    ],
+    "adapter_revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+    "adapter_sha256": "9d3f5f4bebcf73b7429e193bd918d6ac2b240b38d4f402e7a1d9c17273e82dd6",
+    "chat_template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+    "model_name": "qwen4-35b-a3b",
+    "max_tokens": 1024,
+    "ctx": 131072,
+    "kv": "f16",
+    "mtp": 0,
+    "threads": 6,
+    "gpu": "RTX 4070 Ti 12 GB",
+    "cpu": "Intel Core i5-14600KF",
+    "driver": "616.56",
+    "nvrtc": "13.1",
+    "backend": "cuda",
+    "chunk": 4096,
+    "prefill_cpu": true,
+    "vram_margin_mib": 512,
+    "parallel": 1,
+    "arena": true,
+    "default_reasoning_effort": "none",
+    "os": "Windows 11 Home 10.0.26300",
+    "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
+  },
+  "official": {
+    "base": {
+      "pass@1": 0.926829268292683
+    },
+    "plus": {
+      "pass@1": 0.8536585365853658
+    }
+  },
+  "scoring": [
+    {
+      "image": "sha256:365df485d0ca71181f506d2a6f484308bd1cbeab975237e7bf1e7effcf13d8db",
+      "evalplus_revision": "26d6d00bb1fd0fa37f39c99d5290da67891d1c5e",
+      "dataset_sha256": "272720b90ac375502c8ed23cd791c2a93dfb22a911641a494da74a426c09f101",
+      "samples_sha256": "849d954d283db1bf6c351b29fbffb2fa0f391304a048b74f005b5260ffe4cfbc",
+      "result_sha256": "a60cad0d4f475de38085f01399463ccc4ecc3ad4d8e2dc7973927406ae3df37c",
+      "official_parallel": 2,
+      "docker_cpus": 4,
+      "docker_memory": "4g",
+      "docker_network": "none"
+    },
+    {
+      "image": "sha256:365df485d0ca71181f506d2a6f484308bd1cbeab975237e7bf1e7effcf13d8db",
+      "evalplus_revision": "26d6d00bb1fd0fa37f39c99d5290da67891d1c5e",
+      "dataset_sha256": "272720b90ac375502c8ed23cd791c2a93dfb22a911641a494da74a426c09f101",
+      "samples_sha256": "ce11f694d5a26a6397e3d404cb9b56bbe6af115cb497eaf7be46eaddcd5fc9a6",
+      "result_sha256": "8ed6b987b793fee5091b34a1c2d1ff9b600059e687587c7f40db2a5dee9e8c89",
+      "official_parallel": 2,
+      "docker_cpus": 4,
+      "docker_memory": "4g",
+      "docker_network": "none"
+    }
+  ],
+  "paired_tasks": 164,
+  "t2_only": 3,
+  "t1_only": 5,
+  "difference": -0.012195121951219513,
+  "paired_bootstrap_95": [
+    -0.04878048780487805,
+    0.024390243902439025
+  ],
+  "bootstrap_seed": 42,
+  "resamples": 20000
+}

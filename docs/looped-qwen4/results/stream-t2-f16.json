@@ -1,0 +1,809 @@
+{
+  "config": {
+    "mode": "T2",
+    "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+    "engine_sha256": "12e64d1919541b5cc3ab90a42484b19ff9429398030e562aa22eb9b14a72f923",
+    "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+    "model_sha256": [
+      "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76",
+      "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    ],
+    "adapter_revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+    "adapter_sha256": "9d3f5f4bebcf73b7429e193bd918d6ac2b240b38d4f402e7a1d9c17273e82dd6",
+    "chat_template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+    "model_name": "qwen4-35b-a3b",
+    "max_tokens": 1024,
+    "ctx": 131072,
+    "kv": "f16",
+    "mtp": 0,
+    "threads": 6,
+    "gpu": "RTX 4070 Ti 12 GB",
+    "cpu": "Intel Core i5-14600KF",
+    "driver": "616.56",
+    "nvrtc": "13.1",
+    "backend": "cuda",
+    "chunk": 4096,
+    "prefill_cpu": true,
+    "vram_margin_mib": 512,
+    "parallel": 1,
+    "arena": true,
+    "default_reasoning_effort": "none",
+    "os": "Windows 11 Home 10.0.26300",
+    "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
+  },
+  "case_manifest_sha256": "d81bc2d68ecea5dde11a69b425f1a31b09dfac5b153be76930ba76a96f47d9aa",
+  "rows": [
+    {
+      "kind": "coding",
+      "requested_input": 1024,
+      "phase": "new",
+      "samples": 5,
+      "errors": 0,
+      "decoded_128_samples": 5,
+      "first_content_seconds": {
+        "min": 1.5469999999913853,
+        "median": 1.5939999999973224,
+        "max": 1.625,
+        "n": 5,
+        "stdev": 0.030369392489719368
+      },
+      "first_visible_seconds": {
+        "min": 1.5469999999913853,
+        "median": 1.5939999999973224,
+        "max": 1.625,
+        "n": 5,
+        "stdev": 0.030369392489719368
+      },
+      "elapsed_seconds": {
+        "min": 3.812999999994645,
+        "median": 3.875,
+        "max": 4.0939999999973224,
+        "n": 5,
+        "stdev": 0.10884300620642139
+      },
+      "message_start_seconds": {
+        "min": 1.5319999999919673,
+        "median": 1.5780000000086147,
+        "max": 1.6089999999967404,
+        "n": 5,
+        "stdev": 0.030141333749627977
+      },
+      "decode_tokens_per_second": {
+        "min": 49.96096799365045,
+        "median": 55.74912891980975,
+        "max": 56.888888888888886,
+        "n": 5,
+        "stdev": 2.818771848645797
+      },
+      "output_tokens": {
+        "min": 128,
+        "median": 128,
+        "max": 128,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 1011,
+        "median": 1011,
+        "max": 1011,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 13,
+        "median": 13,
+        "max": 13,
+        "n": 5,
+        "stdev": 0.0
+      }
+    },
+    {
+      "kind": "coding",
+      "requested_input": 1024,
+      "phase": "repeat",
+      "samples": 5,
+      "errors": 0,
+      "decoded_128_samples": 5,
+      "first_content_seconds": {
+        "min": 0.09299999999348074,
+        "median": 0.09399999999732245,
+        "max": 0.11000000000058208,
+        "n": 5,
+        "stdev": 0.007280109891263387
+      },
+      "first_visible_seconds": {
+        "min": 0.09299999999348074,
+        "median": 0.09399999999732245,
+        "max": 0.11000000000058208,
+        "n": 5,
+        "stdev": 0.007280109891263387
+      },
+      "elapsed_seconds": {
+        "min": 2.25,
+        "median": 2.4060000000026776,
+        "max": 2.437999999994645,
+        "n": 5,
+        "stdev": 0.09779672796195174
+      },
+      "message_start_seconds": {
+        "min": 0.07799999999406282,
+        "median": 0.07800000000861473,
+        "max": 0.09399999999732245,
+        "n": 5,
+        "stdev": 0.00715541752620317
+      },
+      "decode_tokens_per_second": {
+        "min": 54.26027977964259,
+        "median": 54.98281786921235,
+        "max": 58.93186003706615,
+        "n": 5,
+        "stdev": 2.3771906775236054
+      },
+      "output_tokens": {
+        "min": 128,
+        "median": 128,
+        "max": 128,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 5,
+        "median": 5,
+        "max": 5,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 1019,
+        "median": 1019,
+        "max": 1019,
+        "n": 5,
+        "stdev": 0.0
+      }
+    },
+    {
+      "kind": "review",
+      "requested_input": 1024,
+      "phase": "new",
+      "samples": 5,
+      "errors": 0,
+      "decoded_128_samples": 5,
+      "first_content_seconds": {
+        "min": 1.562999999994645,
+        "median": 1.5939999999973224,
+        "max": 1.625,
+        "n": 5,
+        "stdev": 0.023097618926693965
+      },
+      "first_visible_seconds": {
+        "min": 1.562999999994645,
+        "median": 1.5939999999973224,
+        "max": 1.625,
+        "n": 5,
+        "stdev": 0.023097618926693965
+      },
+      "elapsed_seconds": {
+        "min": 3.812999999994645,
+        "median": 3.875,
+        "max": 4.0,
+        "n": 5,
+        "stdev": 0.07100492940885708
+      },
+      "message_start_seconds": {
+        "min": 1.5469999999913853,
+        "median": 1.5780000000086147,
+        "max": 1.610000000000582,
+        "n": 5,
+        "stdev": 0.023362362897084633
+      },
+      "decode_tokens_per_second": {
+        "min": 53.55648535566158,
+        "median": 55.72485851131043,
+        "max": 56.487202118188826,
+        "n": 5,
+        "stdev": 1.158541996340653
+      },
+      "output_tokens": {
+        "min": 128,
+        "median": 128,
+        "max": 128,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 1011,
+        "median": 1011,
+        "max": 1011,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 13,
+        "median": 13,
+        "max": 13,
+        "n": 5,
+        "stdev": 0.0
+      }
+    },
+    {
+      "kind": "review",
+      "requested_input": 1024,
+      "phase": "repeat",
+      "samples": 5,
+      "errors": 0,
+      "decoded_128_samples": 5,
+      "first_content_seconds": {
+        "min": 0.09300000000803266,
+        "median": 0.09399999999732245,
+        "max": 0.11000000000058208,
+        "n": 5,
+        "stdev": 0.007280109889264527
+      },
+      "first_visible_seconds": {
+        "min": 0.09300000000803266,
+        "median": 0.09399999999732245,
+        "max": 0.11000000000058208,
+        "n": 5,
+        "stdev": 0.007280109889264527
+      },
+      "elapsed_seconds": {
+        "min": 2.3430000000080327,
+        "median": 2.375,
+        "max": 2.422000000005937,
+        "n": 5,
+        "stdev": 0.03218229326928973
+      },
+      "message_start_seconds": {
+        "min": 0.07799999999406282,
+        "median": 0.07800000000861473,
+        "max": 0.09400000001187436,
+        "n": 5,
+        "stdev": 0.007056911509869326
+      },
+      "decode_tokens_per_second": {
+        "min": 54.98281786955603,
+        "median": 55.74912891980975,
+        "max": 56.51214128036772,
+        "n": 5,
+        "stdev": 0.6351768203173102
+      },
+      "output_tokens": {
+        "min": 128,
+        "median": 128,
+        "max": 128,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 5,
+        "median": 5,
+        "max": 5,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 1019,
+        "median": 1019,
+        "max": 1019,
+        "n": 5,
+        "stdev": 0.0
+      }
+    },
+    {
+      "kind": "tool",
+      "requested_input": 1024,
+      "phase": "new",
+      "samples": 5,
+      "errors": 0,
+      "decoded_128_samples": 0,
+      "first_content_seconds": {
+        "min": 2.1559999999881256,
+        "median": 2.25,
+        "max": 2.4059999999881256,
+        "n": 5,
+        "stdev": 0.09263530644339739
+      },
+      "first_visible_seconds": {
+        "min": 2.1559999999881256,
+        "median": 2.25,
+        "max": 2.4059999999881256,
+        "n": 5,
+        "stdev": 0.09263530644339739
+      },
+      "elapsed_seconds": {
+        "min": 2.1719999999913853,
+        "median": 2.25,
+        "max": 2.4059999999881256,
+        "n": 5,
+        "stdev": 0.08911677731883842
+      },
+      "message_start_seconds": {
+        "min": 1.3279999999940628,
+        "median": 1.375,
+        "max": 1.4059999999881256,
+        "n": 5,
+        "stdev": 0.029971653273391043
+      },
+      "decode_tokens_per_second": {
+        "min": 53.0,
+        "median": 61.62790697670248,
+        "max": 62.79620853100491,
+        "n": 5,
+        "stdev": 4.388291727154961
+      },
+      "output_tokens": {
+        "min": 53,
+        "median": 53,
+        "max": 53,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 844,
+        "median": 844,
+        "max": 844,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 180,
+        "median": 180,
+        "max": 180,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "correct_tool_calls": 5
+    },
+    {
+      "kind": "tool",
+      "requested_input": 1024,
+      "phase": "repeat",
+      "samples": 5,
+      "errors": 0,
+      "decoded_128_samples": 0,
+      "first_content_seconds": {
+        "min": 0.875,
+        "median": 0.9220000000059372,
+        "max": 1.0320000000065193,
+        "n": 5,
+        "stdev": 0.05987653964785045
+      },
+      "first_visible_seconds": {
+        "min": 0.875,
+        "median": 0.9220000000059372,
+        "max": 1.0320000000065193,
+        "n": 5,
+        "stdev": 0.05987653964785045
+      },
+      "elapsed_seconds": {
+        "min": 0.8910000000032596,
+        "median": 0.9220000000059372,
+        "max": 1.0320000000065193,
+        "n": 5,
+        "stdev": 0.055982140009991174
+      },
+      "message_start_seconds": {
+        "min": 0.046999999991385266,
+        "median": 0.06199999999080319,
+        "max": 0.06300000000919681,
+        "n": 5,
+        "stdev": 0.008590692637937354
+      },
+      "decode_tokens_per_second": {
+        "min": 54.69556243565165,
+        "median": 61.699650755882736,
+        "max": 62.79620853100491,
+        "n": 5,
+        "stdev": 3.502817409707872
+      },
+      "output_tokens": {
+        "min": 53,
+        "median": 53,
+        "max": 53,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 5,
+        "median": 5,
+        "max": 5,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 1019,
+        "median": 1019,
+        "max": 1019,
+        "n": 5,
+        "stdev": 0.0
+      },
+      "correct_tool_calls": 5
+    },
+    {
+      "kind": "coding",
+      "requested_input": 130944,
+      "phase": "new",
+      "samples": 3,
+      "errors": 0,
+      "decoded_128_samples": 3,
+      "first_content_seconds": {
+        "min": 132.73399999999674,
+        "median": 133.4380000000092,
+        "max": 133.79699999999139,
+        "n": 3,
+        "stdev": 0.5407504045295706
+      },
+      "first_visible_seconds": {
+        "min": 132.73399999999674,
+        "median": 133.4380000000092,
+        "max": 133.79699999999139,
+        "n": 3,
+        "stdev": 0.5407504045295706
+      },
+      "elapsed_seconds": {
+        "min": 135.35899999999674,
+        "median": 136.09400000001187,
+        "max": 136.28100000000268,
+        "n": 3,
+        "stdev": 0.4873872519242708
+      },
+      "message_start_seconds": {
+        "min": 132.70299999999406,
+        "median": 133.42200000000594,
+        "max": 133.78100000000268,
+        "n": 3,
+        "stdev": 0.5489271354246859
+      },
+      "decode_tokens_per_second": {
+        "min": 47.90419161666002,
+        "median": 48.192771084288765,
+        "max": 51.2,
+        "n": 3,
+        "stdev": 1.8252423017378987
+      },
+      "output_tokens": {
+        "min": 128,
+        "median": 128,
+        "max": 128,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 130931,
+        "median": 130931,
+        "max": 130931,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 13,
+        "median": 13,
+        "max": 13,
+        "n": 3,
+        "stdev": 0.0
+      }
+    },
+    {
+      "kind": "coding",
+      "requested_input": 130944,
+      "phase": "repeat",
+      "samples": 3,
+      "errors": 0,
+      "decoded_128_samples": 3,
+      "first_content_seconds": {
+        "min": 0.34399999999732245,
+        "median": 0.35899999999674037,
+        "max": 0.3600000000005821,
+        "n": 3,
+        "stdev": 0.008962886440711396
+      },
+      "first_visible_seconds": {
+        "min": 0.34399999999732245,
+        "median": 0.35899999999674037,
+        "max": 0.3600000000005821,
+        "n": 3,
+        "stdev": 0.008962886440711396
+      },
+      "elapsed_seconds": {
+        "min": 2.7189999999973224,
+        "median": 2.7339999999967404,
+        "max": 2.827999999994063,
+        "n": 3,
+        "stdev": 0.05907904309590748
+      },
+      "message_start_seconds": {
+        "min": 0.3279999999940628,
+        "median": 0.3279999999940628,
+        "max": 0.3279999999940628,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "decode_tokens_per_second": {
+        "min": 51.2,
+        "median": 53.20033250201893,
+        "max": 53.53408615634692,
+        "n": 3,
+        "stdev": 1.2623179608469581
+      },
+      "output_tokens": {
+        "min": 128,
+        "median": 128,
+        "max": 128,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 5,
+        "median": 5,
+        "max": 5,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 130939,
+        "median": 130939,
+        "max": 130939,
+        "n": 3,
+        "stdev": 0.0
+      }
+    },
+    {
+      "kind": "review",
+      "requested_input": 130944,
+      "phase": "new",
+      "samples": 3,
+      "errors": 0,
+      "decoded_128_samples": 3,
+      "first_content_seconds": {
+        "min": 134.29700000000594,
+        "median": 134.53100000000268,
+        "max": 134.65600000000268,
+        "n": 3,
+        "stdev": 0.18223702514222792
+      },
+      "first_visible_seconds": {
+        "min": 134.29700000000594,
+        "median": 134.53100000000268,
+        "max": 134.65600000000268,
+        "n": 3,
+        "stdev": 0.18223702514222792
+      },
+      "elapsed_seconds": {
+        "min": 136.71899999999732,
+        "median": 137.0,
+        "max": 137.17200000000594,
+        "n": 3,
+        "stdev": 0.2286751699140625
+      },
+      "message_start_seconds": {
+        "min": 134.28100000000268,
+        "median": 134.51499999999942,
+        "max": 134.64100000000326,
+        "n": 3,
+        "stdev": 0.18268004817159686
+      },
+      "decode_tokens_per_second": {
+        "min": 50.57289608844907,
+        "median": 51.509054325943666,
+        "max": 52.502050861477095,
+        "n": 3,
+        "stdev": 0.9647169276966852
+      },
+      "output_tokens": {
+        "min": 128,
+        "median": 128,
+        "max": 128,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 130931,
+        "median": 130931,
+        "max": 130931,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 13,
+        "median": 13,
+        "max": 13,
+        "n": 3,
+        "stdev": 0.0
+      }
+    },
+    {
+      "kind": "review",
+      "requested_input": 130944,
+      "phase": "repeat",
+      "samples": 3,
+      "errors": 0,
+      "decoded_128_samples": 3,
+      "first_content_seconds": {
+        "min": 0.34399999999732245,
+        "median": 0.375,
+        "max": 0.375,
+        "n": 3,
+        "stdev": 0.017897858346424284
+      },
+      "first_visible_seconds": {
+        "min": 0.34399999999732245,
+        "median": 0.375,
+        "max": 0.375,
+        "n": 3,
+        "stdev": 0.017897858346424284
+      },
+      "elapsed_seconds": {
+        "min": 2.7969999999913853,
+        "median": 2.812000000005355,
+        "max": 2.8439999999973224,
+        "n": 3,
+        "stdev": 0.02400694344164864
+      },
+      "message_start_seconds": {
+        "min": 0.3279999999940628,
+        "median": 0.34399999999732245,
+        "max": 0.3590000000112923,
+        "n": 3,
+        "stdev": 0.015502687947533648
+      },
+      "decode_tokens_per_second": {
+        "min": 51.2,
+        "median": 51.84285135688085,
+        "max": 52.18100285377489,
+        "n": 3,
+        "stdev": 0.4983256801546729
+      },
+      "output_tokens": {
+        "min": 128,
+        "median": 128,
+        "max": 128,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 5,
+        "median": 5,
+        "max": 5,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 130939,
+        "median": 130939,
+        "max": 130939,
+        "n": 3,
+        "stdev": 0.0
+      }
+    },
+    {
+      "kind": "tool",
+      "requested_input": 130944,
+      "phase": "new",
+      "samples": 3,
+      "errors": 0,
+      "decoded_128_samples": 0,
+      "first_content_seconds": {
+        "min": 133.43799999999464,
+        "median": 133.68799999999464,
+        "max": 134.67200000000594,
+        "n": 3,
+        "stdev": 0.6523690162336667
+      },
+      "first_visible_seconds": {
+        "min": 133.43799999999464,
+        "median": 133.68799999999464,
+        "max": 134.67200000000594,
+        "n": 3,
+        "stdev": 0.6523690162336667
+      },
+      "elapsed_seconds": {
+        "min": 133.4539999999979,
+        "median": 133.68799999999464,
+        "max": 134.67200000000594,
+        "n": 3,
+        "stdev": 0.6463404675607979
+      },
+      "message_start_seconds": {
+        "min": 132.5,
+        "median": 132.71899999999732,
+        "max": 133.61000000000058,
+        "n": 3,
+        "stdev": 0.5879260157545233
+      },
+      "decode_tokens_per_second": {
+        "min": 49.905838041179614,
+        "median": 54.69556243565165,
+        "max": 55.555555555677586,
+        "n": 3,
+        "stdev": 3.044129758927216
+      },
+      "output_tokens": {
+        "min": 53,
+        "median": 53,
+        "max": 53,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 130764,
+        "median": 130764,
+        "max": 130764,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 180,
+        "median": 180,
+        "max": 180,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "correct_tool_calls": 3
+    },
+    {
+      "kind": "tool",
+      "requested_input": 130944,
+      "phase": "repeat",
+      "samples": 3,
+      "errors": 0,
+      "decoded_128_samples": 0,
+      "first_content_seconds": {
+        "min": 1.2810000000026776,
+        "median": 1.2810000000026776,
+        "max": 1.375,
+        "n": 3,
+        "stdev": 0.054270925302278936
+      },
+      "first_visible_seconds": {
+        "min": 1.2810000000026776,
+        "median": 1.2810000000026776,
+        "max": 1.375,
+        "n": 3,
+        "stdev": 0.054270925302278936
+      },
+      "elapsed_seconds": {
+        "min": 1.2810000000026776,
+        "median": 1.2810000000026776,
+        "max": 1.375,
+        "n": 3,
+        "stdev": 0.054270925302278936
+      },
+      "message_start_seconds": {
+        "min": 0.3279999999940628,
+        "median": 0.34299999999348074,
+        "max": 0.35899999999674037,
+        "n": 3,
+        "stdev": 0.015502687940337176
+      },
+      "decode_tokens_per_second": {
+        "min": 52.1653543305413,
+        "median": 55.61385099634932,
+        "max": 56.503198293689074,
+        "n": 3,
+        "stdev": 2.291286324243516
+      },
+      "output_tokens": {
+        "min": 53,
+        "median": 53,
+        "max": 53,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "input_tokens": {
+        "min": 5,
+        "median": 5,
+        "max": 5,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "cache_read_input_tokens": {
+        "min": 130939,
+        "median": 130939,
+        "max": 130939,
+        "n": 3,
+        "stdev": 0.0
+      },
+      "correct_tool_calls": 3
+    }
+  ]
+}
