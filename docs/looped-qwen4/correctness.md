@@ -45,7 +45,10 @@ server and longer generation; it still exhibited cold/repeat divergence.
 ## Full-model reference trace
 
 For the 39-token same-GGUF scalar/CUDA comparison, all three depths agreed
-on the final greedy token. Full-vocabulary total variation distance after
+on the final greedy token. Within each engine, the three depth settings
+produced byte-identical last-token FP32 vectors at the prelude exit, first
+core entry and first core exit (8,192 values at each boundary).
+Full-vocabulary total variation distance after
 softmax was 0.1035 at T=1, 0.0876 at T=2 and 0.0848 at T=3. At T=1, for
 example, the leading token received 5.70% probability on the scalar path
 and 7.23% on CUDA. These values describe the last position of this one input.
