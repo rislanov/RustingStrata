@@ -148,6 +148,22 @@ Each cell gives median prefill / decode in tokens per second on the same repeate
 
 At 130,944 input tokens the candidate T=1 decode median was 0.37% below upstream. T=2 and T=3 exceeded their respective 35 and 25 tok/s minimum targets on this workload. See the distributions and build metadata for each run. [upstream-t1](results/upstream-t1.json) [candidate-f16-t1](results/candidate-f16-t1.json) [candidate-f16-t2](results/candidate-f16-t2.json) [candidate-f16-t3](results/candidate-f16-t3.json)
 
+## F16 cache and expert placement by depth
+
+The same candidate executable (`9d3263de`) reported the following GPU
+allocations at startup on the RTX 4070 Ti with 131,072 context slots.
+All three runs used F16 KV and a 4,096-token prefill chunk.
+
+| Depth and run record | KV (MiB) | Prefill (MiB) | GPU-resident experts out of 10,240 | GPU expert weights (MiB) |
+| --- | ---: | ---: | ---: | ---: |
+| [T=1](results/candidate-f16-t1.json) | 2,560 | 1,166 | 2,168 | 4,068 |
+| [T=2](results/candidate-f16-t2.json) | 3,584 | 1,166 | 1,421 | 2,667 |
+| [T=3](results/candidate-f16-t3.json) | 4,608 | 1,166 | 829 | 1,555 |
+
+Each additional core pass required 1,024 MiB more KV storage at this
+context. End-to-end timings include both the extra core execution and
+changes in expert placement.
+
 ## T=3 cache precision and expert placement
 
 On the RTX 4070 Ti, the same T=3 executable and compact adapter reported the
