@@ -457,6 +457,11 @@
       "samples": 3435,
       "peak": 0.0,
       "last": 0.0
+    },
+    "lifetime_peak_rss_bytes": {
+      "samples": 3435,
+      "peak": 24275353600,
+      "last": 24275353600
     }
   }
 }
