@@ -254,6 +254,15 @@ retries and two timed-out attempts. [All-depth scores and replay results](result
 
 ### Greedy coding repeatability
 
+Before official T=3 grading, 131 of its 164 submitted solutions matched the
+source text for the same task in at least one scored T=1 or T=2 run (including
+both T=1 retries). All matched grades agreed: 119 passed HumanEval+ and 12
+failed. Of the 33 remaining submissions, five failed Python compilation
+(tasks 3, 83, 106, 130 and 151). If the identical submissions retain their
+recorded grades, even 28 further passes would give 147/164, below the
+151/164 required for a five-percentage-point gain over T=1. This conditional
+bound is separate from the measured Pass@1.
+
 Across three T=1 HumanEval runs, all 164 task IDs and prompt hashes
 matched. The submitted Python source was identical across all three runs
 for 94 tasks. The table compares submitted strings and Python syntax trees
