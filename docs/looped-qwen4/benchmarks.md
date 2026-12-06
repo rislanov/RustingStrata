@@ -296,3 +296,18 @@ rate of 88.9% for T=1 (108,869 misses and 3,978 swaps) and 80.1% for T=2
 (274,481 misses and 4,139 swaps). Its reported expert traffic per token
 rose from 600.5 to 832.5 MB. These are engine statistics over the full
 run, including warm-ups. Hardware PCIe traffic was not sampled.
+
+### F16 repeat comparison at 130,944 input tokens
+
+| Native benchmark | Median prefill (tokens/s) | Median decode (tokens/s) | KV allocation (MiB) |
+|---|---:|---:|---:|
+| Upstream T=1 | 1,585.0 | 81.2 | 2,560 |
+| Candidate T=1 | 1,624.4 | 83.9 | 2,560 |
+| Candidate T=2 | 1,119.9 | 57.0 | 3,584 |
+| Candidate T=3 | 832.7 | 40.5 | 4,608 |
+
+All three candidate runs used engine `56176f45`. The three measured T=3
+decode rates were 40.5, 40.5 and 40.7 tokens/s. Over its five-length run
+T=3 reported a 66.1% expert hit rate, 599,938 misses and 3,363 swaps.
+Both loop depths exceeded their desired synthetic decode rates. The
+separate coding evaluation missed its T=3 quality target. [T=3 repeat results](results/repeat-56176f45-f16-t3.json) · [Coding quality](quality-evaluation.md)
