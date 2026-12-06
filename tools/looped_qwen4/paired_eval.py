@@ -172,7 +172,7 @@ def budget_metrics(ids, attempts, budgets, passed):
 
 def report(args):
     root = Path(args.directory)
-    modes = ('T1', 'T2', 'T3')
+    modes = ('T1', 'T2') if args.t1_t2_only else ('T1', 'T2', 'T3')
     runs = {}
     varied = {'mode', 'adapter_revision', 'adapter_sha256'}
     for mode in modes:
@@ -246,7 +246,7 @@ def report(args):
                 raise ValueError('Retry prompts or scored solutions differ')
             attempts.append((manifest, rec, result))
         retry_summary = {}
-        for mode in ('T2', 'T3'):
+        for mode in modes[1:]:
             budgets = {key: runs[mode][1][key]['elapsed_seconds'] for key in ids}
             retry_summary[mode] = dict(budget_metrics(ids, attempts, budgets, passed), budget_source=mode)
     output = {'modes':summary, 'paired_difference_vs_T1':diffs, 'equivalent_budget_retries':retry_summary, 'retry_note':'Greedy retries may repeat results. Attempts exceeding the remaining budget are charged until the deadline and counted as failed.'}
@@ -270,6 +270,7 @@ def main():
     run.add_argument('--timeout', type=float, default=600)
     summary = sub.add_parser('report')
     summary.add_argument('--directory', required=True)
+    summary.add_argument('--t1-t2-only', action='store_true', help='Compare T1 and T2 without requiring T3 samples')
     summary.add_argument('--retry-directory', action='append', default=[])
     args = parser.parse_args()
     (collect if args.command == 'collect' else report)(args)

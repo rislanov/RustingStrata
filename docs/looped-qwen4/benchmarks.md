@@ -311,3 +311,21 @@ decode rates were 40.5, 40.5 and 40.7 tokens/s. Over its five-length run
 T=3 reported a 66.1% expert hit rate, 599,938 misses and 3,363 swaps.
 Both loop depths exceeded their desired synthetic decode rates. The
 separate coding evaluation missed its T=3 quality target. [T=3 repeat results](results/repeat-56176f45-f16-t3.json) · [Coding quality](quality-evaluation.md)
+
+## Paired T=1 and T=2 with Q8_0 KV
+
+Both modes ran on the same RTX 4070 Ti with UD-Q4_K_M, engine `56176f45`, six CPU threads, 131072 context positions and MTP disabled. The table gives medians for new streaming code-generation requests after warm-up (five short and three long samples). The long requests reused 13 prefix tokens.
+
+| Metric | T=1 | T=2 |
+| --- | ---: | ---: |
+| Decode at 1024 input tokens, tokens/s | 81.9 | 62.5 |
+| Decode at 130944 input tokens, tokens/s | 78.0 | 54.3 |
+| Prefill at 130944 input tokens, tokens/s | 1321.9 | 957.9 |
+| First visible event at 130944 input tokens, seconds | 99.2 | 136.8 |
+| Allocated KV cache, MiB | 1360 | 1904 |
+| HumanEval+ first-attempt successes | 137/164 | 139/164 |
+| Successful HumanEval+ tasks per inference hour | 967 | 730 |
+
+T=2 gained seven solutions and lost five relative to T=1. Its paired Pass@1 difference was +1.22 percentage points (95% task-bootstrap interval -3.05 to +5.49). T=1 delivered more passing solutions per hour. Both modes passed all eight measured new streaming tool requests. These workloads measure Python coding and a specific tool schema. The separate T=3 stability failures remain open.
+
+Use the collection and official grading commands in [quality evaluation](quality-evaluation.md) with Q8 cache settings for both modes, then run `python tools/looped_qwen4/paired_eval.py report --directory <scored-directory> --t1-t2-only`. [Per-workload results, scorer hashes and machine configuration](results/q8-t1-t2.json)
