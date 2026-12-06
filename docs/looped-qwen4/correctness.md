@@ -133,6 +133,8 @@ The ignored Rust test writes last-token FP32 tensors at the prelude exit, worksp
 
 ### Same-GGUF scalar comparison
 
+Appending the shared greedy token 314 to the 39-token input and recomputing both the BF16 CPU reference and scalar GGUF paths produced the same next token 279 at every depth. The logit RMSE was 0.2969, 0.2647 and 0.2930 respectively. This validates two consecutive greedy decisions on one sequence with full-prefix recomputation. CUDA incremental decoding at the second position remains unverified against BF16. [40-token comparison](results/bf16-scalar-40.json)
+
 The optional scalar trace uses the existing CPU physical-layer operators with the same quantized GGUF and the pinned PyTorch entry/mixer classes on CPU. It runs the rows of a single prompt in token order within each physical layer, initializes separate DeltaNet/QSA history for every core pass, and keeps positions fixed across passes. T=1 must reproduce the ordinary scalar `Model::step` logits exactly. The CPU engine accumulates in FP32 and stores FP32 recurrent/attention state. Compare its trace with the F16-cache CUDA trace at T=1 before interpreting extra-pass errors.
 
 Set the trace variables above and point `STRATA_TEST_LOOP_ADAPTER` at the **full MLX** sidecar for the selected depth. The CUDA trace can use its corresponding compact Sushi export.
