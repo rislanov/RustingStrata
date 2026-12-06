@@ -492,6 +492,16 @@
     "failed_response_block_types": {
       "text": 13,
       "empty": 1
+    },
+    "by_previous_response": {
+      "all_previous_calls_correct": {
+        "cycles": 17,
+        "followup_passes": 5
+      },
+      "no_previous_call": {
+        "cycles": 4,
+        "followup_passes": 2
+      }
     }
   },
   "failed_cycle_ids_zero_based": {
