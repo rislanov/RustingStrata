@@ -263,6 +263,13 @@ recorded grades, even 28 further passes would give 147/164, below the
 151/164 required for a five-percentage-point gain over T=1. This conditional
 bound is separate from the measured Pass@1.
 
+Across the 164 first attempts, cumulative request latency was 523.67 seconds
+for T=1, 729.12 for T=2 and 1,040.27 for T=3. Using inference time alone,
+the official T=1 and T=2 grades yield 976 and 691 successful tasks per hour.
+Even a perfect T=3 score would yield at most 568 per hour on this workload.
+These rates exclude grading time and apply to sequential requests on the
+recorded workstation.
+
 Across three T=1 HumanEval runs, all 164 task IDs and prompt hashes
 matched. The submitted Python source was identical across all three runs
 for 94 tasks. The table compares submitted strings and Python syntax trees
