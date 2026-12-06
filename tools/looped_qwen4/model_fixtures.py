@@ -125,6 +125,10 @@ def main():
         "reference": revision, "depth": str(args.depth), "ids": json.dumps(ids),
         "precision": "BF16 base, FP32 exported last-token activations",
         "base_revision": base_manifest["revision"], "device": args.device,
+        "adapter_sha256": checks[args.checkpoint],
+        "torch_num_threads": str(torch.get_num_threads()),
+        "torch_num_interop_threads": str(torch.get_num_interop_threads()),
+        "safetensors": importlib.metadata.version("safetensors"),
         "torch": torch.__version__, "transformers": importlib.metadata.version("transformers"),
     })
 
