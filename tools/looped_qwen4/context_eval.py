@@ -216,6 +216,19 @@ def correct_inside_json_fence(row):
     return scored(inner, case["kind"], truth)[0]
 
 
+def correct_first_object(row):
+    case = row["case"]
+    if row["error"] or case["kind"] == "tool":
+        return False
+    text = "".join(b["text"] for b in row["response"]["content"] if b["type"] == "text")
+    try:
+        obj, _ = json.JSONDecoder().raw_decode(text[text.index("{"):])
+    except ValueError:
+        return False
+    truth = response_case(case["kind"], case["seed"])[2]
+    return digest(obj) == digest(truth)
+
+
 def report(args):
     expected = {f"{c}/{k}/{s}" for c, k, s in itertools.product(CONTEXTS, KINDS, SEEDS)}
     precision = getattr(args, "precision", False)
@@ -258,6 +271,8 @@ def report(args):
                 duration = sum(r["seconds"] for r in arm)
                 fenced_correct = sum(correct_inside_json_fence(r) for r in arm)
                 output.append({"correct_inside_json_fence_only": fenced_correct, "mode": arm[0]["config"]["mode"], "kv": arm[0]["config"].get("kv"),
+                               "correct_first_object": sum(correct_first_object(r) for r in arm),
+                               "first_object_cases": sum(r["case"]["kind"] != "tool" for r in arm),
                                "control": labels[0], "context": c, "workload": kind, "cases": len(arm),
                                "correct": correct, "infrastructure_errors": sum(r["error"] is not None for r in arm),
                                "accuracy": correct / len(arm), "paired_delta": statistics.mean(changes),
