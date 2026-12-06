@@ -21,7 +21,7 @@ assumes immediate grading. [All-depth scores and retry budgets](results/humaneva
 The official per-task grades show that T=3 solved three tasks missed by T=1
 and lost four that T=1 solved. Both passed 138 and both missed 19.
 T=2 gained three and lost five relative to T=1, with 137 joint passes
-and 19 joint failures. Each comparison uses the same 164 task IDs.
+and 19 joint failures. Each comparison uses the same 164 task IDs. [Per-task base and plus grades for all first attempts](results/humaneval-first-attempts.csv)
 
 The official evaluator scored the
 canonical solutions 164/164 and the negative control 0/164 on both the base
