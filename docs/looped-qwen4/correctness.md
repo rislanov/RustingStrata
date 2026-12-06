@@ -46,6 +46,10 @@ The separate ignored test `long_prefix_replay_t3` uses a 131,072-position engine
 
 On Windows with the RTX 4070 Ti, engine commit `f274a6172162f3b33451b0384347edca55ab77a0` passed this test in 178.73 seconds with the two-shard UD-Q4_K_M model and F16 KV (4,608 MiB). Cold and warm logits matched exactly at both observations. This synthetic engine-level case does not exercise chat rendering, tool parsing or adaptive expert placement.
 
+## GGUF hyper-connection weight layout
+
+At physical layer 0, all 8,192 GGUF attention hyper-connection normalization coefficients exactly matched the effective Transformers scale (one plus the BF16 parameter converted to FP32). For the feed-forward hyper-connection, dequantizing `blk.0.hc_ffn_down_inject.weight` from Q8_0 yielded 260 rows of 8,192 elements. Comparing its first 256 rows against `mlp_hyper_connection.input_mix_weight_down.weight` gave an RMSE of 0.000565 and cosine similarity of 0.999955. Shifting the comparison by four rows reduced cosine similarity to 0.013441. This checks the down-projection placement at layer 0. The four remaining injection rows were outside this comparison.
+
 ## Full-model reference trace
 
 For the 39-token same-GGUF scalar/CUDA comparison, all three depths agreed
