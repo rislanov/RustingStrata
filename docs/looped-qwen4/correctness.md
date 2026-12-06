@@ -44,6 +44,13 @@ server and longer generation; it still exhibited cold/repeat divergence.
 
 ## Full-model reference trace
 
+For the 39-token same-GGUF scalar/CUDA comparison, all three depths agreed
+on the final greedy token. Full-vocabulary total variation distance after
+softmax was 0.1035 at T=1, 0.0876 at T=2 and 0.0848 at T=3. At T=1, for
+example, the leading token received 5.70% probability on the scalar path
+and 7.23% on CUDA. These values describe the last position of this one input.
+[Per-depth top-five IDs and probabilities](results/scalar-and-adapter-parity.json)
+
 The GGUF stores the PLE lookup table `per_layer_token_embd.weight` as
 IQ4_NL. A CPU diagnostic compared rows 0, 625014 and 1250027 from each
 of the 128 pinned BF16 PLE partitions to the corresponding global GGUF

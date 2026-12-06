@@ -27,6 +27,11 @@ def expected_elements(name):
     return 248320 if name == "logits" else 8192
 
 
+def probabilities(logits):
+    weights = np.exp(logits - logits.max())
+    return weights / weights.sum()
+
+
 def read_raw(directory, name):
     path = directory / (name + ".f32")
     if path.stat().st_size != 4 * expected_elements(name):
@@ -70,6 +75,11 @@ def compare(reference, candidate):
             if name == "logits":
                 row["reference_top5"] = np.argsort(-ref, kind="stable")[:5].tolist()
                 row["candidate_top5"] = np.argsort(-got, kind="stable")[:5].tolist()
+                ref_probs = probabilities(ref)
+                got_probs = probabilities(got)
+                row["reference_top5_probabilities"] = ref_probs[row["reference_top5"]].tolist()
+                row["candidate_top5_probabilities"] = got_probs[row["candidate_top5"]].tolist()
+                row["total_variation_distance"] = float(0.5 * np.abs(ref_probs - got_probs).sum())
             rows.append(row)
     return dict(depth=depth, reference_metadata=meta, candidate_metadata=run, boundaries=rows)
 
