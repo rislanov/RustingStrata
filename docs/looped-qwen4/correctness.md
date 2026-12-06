@@ -24,7 +24,13 @@ $env:STRATA_LOOP_BUNDLES = 'adapters'
 cargo test --release --locked --test loop_adapter -- --include-ignored
 ```
 
-For the checkpoint/reset test, set STRATA_LOOP_GGUF to the first local shard, use an exclusive CUDA device and run `cargo test --release --locked --test loop_state -- --ignored --nocapture`. It compares all vocabulary logits after a checkpoint and reset using fixed token IDs. Running an operator test alone cannot detect a stale CPU expert mailbox, an incorrect RoPE position, or a shared KV cache.
+For the checkpoint/reset tests, set `STRATA_LOOP_GGUF` to the first GGUF shard and `STRATA_LOOP_BUNDLES` to the adapter directory containing `sushi/default_t2` and `sushi/default_t3`. Reserve one CUDA device and run the three depth cases sequentially:
+
+```powershell
+cargo test --release --locked --test loop_state -- --ignored --nocapture --test-threads=1
+```
+
+Each case compares all vocabulary logits after checkpoint restoration, reset, and prefix replay using fixed token IDs. Running an operator test alone cannot detect a stale CPU expert mailbox, an incorrect RoPE position, or a shared KV cache.
 
 ## Full-model reference trace
 
