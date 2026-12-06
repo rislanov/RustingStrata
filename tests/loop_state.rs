@@ -33,6 +33,7 @@ fn checkpoint_and_reset_reproduce_logits_at_each_depth() -> anyhow::Result<()> {
     let gguf = Gguf::open(&path)?;
     let model = Model::load(&gguf)?;
     let ids: Vec<u32> = (0..39).map(|i| 100 + (i * 73) % 1024).collect();
+    let replay_ids: Vec<u32> = (0..1024).map(|i| 100 + (i * 73) % 1024).collect();
     for depth in 1..=3 {
         let gpu = backend::open(Some("cuda"), 0)?;
         let mut engine = if depth == 1 {
@@ -84,6 +85,12 @@ fn checkpoint_and_reset_reproduce_logits_at_each_depth() -> anyhow::Result<()> {
         engine.erase_slot(0)?;
         let (_, hit) = engine.prefill_cached(&ids, 0, 32)?;
         assert_eq!(hit, 0, "T={depth} erased sequence");
+        engine.erase_slot(0)?;
+        let (cold, hit) = engine.prefill_cached(&replay_ids, 0, 1019)?;
+        assert_eq!(hit, 0, "T={depth} cold 1K replay");
+        let (warm, hit) = engine.prefill_cached(&replay_ids, 0, 1019)?;
+        assert_eq!(hit, 1019, "T={depth} 1K replay suffix");
+        same_logits(&warm, &cold, depth, "1K five-token suffix replay");
     }
     Ok(())
 }
