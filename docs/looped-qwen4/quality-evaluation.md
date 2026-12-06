@@ -1,7 +1,13 @@
 # Coding quality evaluation
 
-The initial stock run passed 152/164 HumanEval and 142/164 HumanEval+
-tasks. Paired loop-depth scores are pending. [Stock grading results](results/humaneval-t1.json)
+On the same 164 prompts, T=1 and T=2 each passed 152 HumanEval tasks.
+On HumanEval+, T=1 passed 142 and T=2 passed 140. T=2 gained three tasks
+and lost five relative to T=1. The paired difference was −1.22 percentage
+points (95% task-bootstrap interval −4.88 to +2.44). T=2 used 729.12
+seconds of inference. With immediate grading feedback and up to two
+retries per failed task, T=1 solved 145 in 699.51 seconds, excluding
+grading time. T=3 grading is pending. [Paired scores](results/humaneval-t1-vs-t2.json)
+and [stock grading results](results/humaneval-t1.json).
 
 The official evaluator scored the
 canonical solutions 164/164 and the negative control 0/164 on both the base
