@@ -586,11 +586,7 @@ impl Engine {
         if self.loop_adapter.is_some() {
             anyhow::ensure!(g.get("general.architecture")?.as_str() == Some("qwen4exp")
                 && g.get("general.name")?.as_str() == Some("Qwen4-35B-A3B"), "--loop-adapter requires a Qwen4-35B-A3B GGUF");
-            anyhow::ensure!(self.gpu && !self.cpu_fallback && self.backend.as_deref().is_none_or(|b| b == "cuda")
-                && self.device.len() == 1, "--loop-adapter requires one CUDA device with CPU fallback disabled");
-            anyhow::ensure!(self.parallel <= 1 && self.mtp.unwrap_or(0) == 0 && self.aux_model_path().is_none()
-                && self.spec_type == "none", "--loop-adapter requires --parallel 1 and --mtp 0, with no draft model");
-            anyhow::ensure!(self.prompt_cache.is_none(), "on-disk --prompt-cache is unsupported in loop mode");
+            self.validate_loop_options()?;
         }
         // PTQ1 repacking and tokenization can start Rayon before runner gets control.
         if self.fast_cpu && !self.gpu && g.get("general.architecture").ok().and_then(|v| v.as_str())
@@ -602,6 +598,17 @@ impl Engine {
             }
         }
         Ok(g)
+    }
+
+    fn validate_loop_options(&self) -> anyhow::Result<()> {
+        anyhow::ensure!((4..=1_048_576).contains(&self.ctx) && self.ctx.is_multiple_of(4),
+            "--loop-adapter requires --ctx to be a multiple of four between 4 and 1048576");
+        anyhow::ensure!(self.gpu && !self.cpu_fallback && self.backend.as_deref().is_none_or(|b| b == "cuda")
+            && self.device.len() == 1, "--loop-adapter requires one CUDA device with CPU fallback disabled");
+        anyhow::ensure!(self.parallel <= 1 && self.mtp.unwrap_or(0) == 0 && self.aux_model_path().is_none()
+            && self.spec_type == "none", "--loop-adapter requires --parallel 1 and --mtp 0, with no draft model");
+        anyhow::ensure!(self.prompt_cache.is_none(), "on-disk --prompt-cache is unsupported in loop mode");
+        Ok(())
     }
 
     fn worker_threads(&self, cal: &serde_json::Value, memory_bound: bool) -> Option<usize> {
@@ -731,6 +738,10 @@ impl Engine {
             // Accept the old key in API load bodies for existing clients.
             e.graph = v["status_graph"].as_bool().context("status_graph must be true or false")?;
         }
+        if e.loop_adapter.is_some() {
+            anyhow::ensure!(v["calibrate"] != true, "calibration of a loop adapter is unsupported");
+            e.validate_loop_options()?;
+        }
         Ok(e)
     }
 
@@ -762,7 +773,7 @@ impl Engine {
             v = serde_json::Value::Null;
         }
         if !v.is_null() { say!("calibration: {}", path.display()); }
-        else if bk.is_some() { say!("note: not calibrated on this machine, the defaults are used. Run `rustingstrata calibrate --model {}` once to tune them.", model.display()); }
+        else if bk.is_some() && adapter.is_none() { say!("note: not calibrated on this machine, the defaults are used. Run `rustingstrata calibrate --model {}` once to tune them.", model.display()); }
         let get = |k: &str| v[k].as_u64().map(|x| x as usize);
         if let Some(dp) = &self.draft_model {
             anyhow::ensure!(dp.exists(), "draft model path does not exist: {}", dp.display());
@@ -4869,14 +4880,16 @@ fn handle(mut w: TcpStream, q: anyhow::Result<serve::Request>, l: Option<&mut Lo
                 "auto_unload": s.idle.lock().unwrap().map_or(0, |d| d.as_secs()),
                 "gpu": e.gpu, "ctx_train": s.stats.lock().unwrap().ctx_train,
                 // false: a GPU model with no calibration file (the page offers to calibrate it).
-                "calibrated": l.as_ref().filter(|l| e.gpu && !matches!(l.r, Runner::Own(_))).map(|l| calibration_path(&l.path, &s.stats.lock().unwrap().backend, &e.device).exists())});
+                "calibrated": l.as_ref().filter(|l| e.gpu && e.loop_adapter.is_none() && !matches!(l.r, Runner::Own(_))).map(|l| calibration_path(&l.path, &s.stats.lock().unwrap().backend, &e.device).exists())});
             send(&mut w, "200 OK", json!({"dir": s.dir, "models": models, "options": options, "reasoning_effort": efforts}))
         }
         // Answered once the model has loaded (or failed to).
         ("POST", "/api/load") => {
             let v = serde_json::from_slice::<serde_json::Value>(&body).unwrap_or_default();
             let id = v["model"].as_str().unwrap_or_default();
-            if let Err(err) = e.with(&v["options"]) { return send(&mut w, "400 Bad Request", json!({"error": {"message": format!("{err:#}"), "type": "invalid_request_error"}})); }
+            let mut o = v["options"].clone();
+            if v["calibrate"] == true { if !o.is_object() { o = json!({}); } o["calibrate"] = true.into(); }
+            if let Err(err) = e.with(&o) { return send(&mut w, "400 Bad Request", json!({"error": {"message": format!("{err:#}"), "type": "invalid_request_error"}})); }
             // `--auto-unload` belongs to the server, not to a model: seconds, 0 for never.
             let idle = &v["options"]["auto_unload"];
             if !idle.is_null() && idle.as_u64().is_none() { return send(&mut w, "400 Bad Request", json!({"error": {"message": "auto_unload must be a whole number of seconds (0: never)", "type": "invalid_request_error"}})); }
@@ -4885,9 +4898,6 @@ fn handle(mut w: TcpStream, q: anyhow::Result<serve::Request>, l: Option<&mut Lo
             if let Some(p) = &path && let Err(err) = s.add(p) { return send(&mut w, "400 Bad Request", json!({"error": {"message": format!("{err:#}"), "type": "invalid_request_error"}})); }
             match s.models().into_iter().find(|m| path.as_ref().map_or(m.0 == id, |p| &m.1 == p)) {
                 Some((_, p, _)) => {
-                    // `calibrate: true` measures the model first; it travels with the options to the load loop.
-                    let mut o = v["options"].clone();
-                    if v["calibrate"] == true { if !o.is_object() { o = json!({}); } o["calibrate"] = true.into(); }
                     if let Some(n) = idle.as_u64() { *s.idle.lock().unwrap() = (n > 0).then(|| Duration::from_secs(n)); }
                     *s.opts.lock().unwrap() = o; *next = Some((p, w)); Ok(())
                 }
@@ -5482,6 +5492,18 @@ mod flag_tests {
         for depth in ["2", "3"] {
             assert!(super::Cli::try_parse_from(["rustingstrata", "serve", "--gpu", "--loop-adapter", "bundle", "--loop-depth", depth]).is_ok());
         }
+    }
+
+    #[test]
+    fn loop_load_options_reject_incompatible_requests() {
+        use serde_json::json;
+        let cli = super::Cli::parse_from(["rustingstrata", "serve", "--gpu", "--loop-adapter", "bundle"]);
+        let Some(super::Cmd::Serve { engine, .. }) = cli.cmd else { panic!("expected serve") };
+        for options in [json!({"calibrate": true}), json!({"mtp": 1}), json!({"ctx": 257}),
+                        json!({"parallel": 2}), json!({"device": "0,1"})] {
+            assert!(engine.with(&options).is_err(), "{options}");
+        }
+        assert!(engine.with(&json!({"calibrate": false, "mtp": 0, "parallel": 1, "kv": "q8"})).is_ok());
     }
 
     #[test]

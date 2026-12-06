@@ -13,7 +13,7 @@ $gguf = 'C:\models\Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'
 target/release/rustingstrata serve --model $gguf --gpu --backend cuda --parallel 1 --mtp 0 --threads 6 --ctx 4096 --kv q8 --loop-adapter adapters/sushi/default_t2 --loop-depth 2
 ```
 
-For T=3, use `adapters/sushi/default_t3` and `--loop-depth 3`. For stock T=1, omit the loop options. See the archived compatibility matrix for model and configuration restrictions. [Compatibility](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/compatibility.md)
+For T=3, use `adapters/sushi/default_t3` and `--loop-depth 3`. For stock T=1, omit the loop options. Loop mode requires a context length divisible by four and within the model's trained limit. The server rejects calibration requests in loop mode because the calibrator measures stock inference. [Compatibility](https://github.com/rislanov/RustingStrata/blob/fe4ebe371eda1e7bdb6f52961b349d5a567fcff8/docs/looped-qwen4/compatibility.md)
 
 ## Setup
 
