@@ -98,3 +98,20 @@ outcome changed: at 32K, T=2 issued the expected tool call for seed 3 in
 
 The raw T=2 JSONL SHA-256 is
 `439b4f96db655b6aef6a4b286f04e003e2ff900546345f8f01a9a3c703e98ee8`.
+
+### Paired calculation results at 32K with F16 KV
+
+All twelve calculation responses reached the 128-token output limit and failed
+the strict grader. The table records the value of `admitted` in the first JSON
+object for the separately reported content diagnostic. A dash means the
+decoder could not read a complete object at the first opening brace.
+
+| Case seed | Expected | T=1 | T=2 | T=3 |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 23 | 23 | — | 77 |
+| 1 | 45 | 45 | — | 45 |
+| 2 | 24 | 24 | 24 | 24 |
+| 3 | 32 | — | 32 | 32 |
+
+T=1 and T=3 each returned three correct values across the four cases. T=3
+recovered seed 3 and introduced a wrong numerical value on seed 0.
