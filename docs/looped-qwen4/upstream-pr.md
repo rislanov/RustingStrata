@@ -12,4 +12,8 @@ On a Windows RTX 4070 Ti with 12 GB of VRAM, all three depths completed the synt
 
 At the same context and depth T=3, Q8_0 KV reduced cache allocation from 4,608 to 2,448 MiB and raised median decode throughput from 40.6 to 48.6 tokens/s. The paired quality evaluation is still in progress. [Benchmark record](benchmarks.md)
 
+Across 20 agentic coding tasks, T=1 solved 18 on the first attempt in 112 seconds. T=2 and T=3 solved the same 19 in 178 and 245 seconds respectively. T=1 with retries solved 19 in 133 seconds when time could be shared across tasks. With each task limited to its measured T=3 latency, the T=1 retry replay solved 18. [Paired scores and retry methodology](quality-evaluation.md)
+
+A separate matched 128K cycle at each depth reproduced the T=3 tool-call failure with generated conversation history. All three depths produced the expected call with fixed history and passed four client-isolation probes each. T=1 missed the recall marker. Each depth ran only one matched cycle, so this comparison cannot establish the failure rate or its cause. [Per-depth checks and run configuration](results/matched-tool-cycle.json)
+
 **Review status** Hold submission. The 127-minute T=3 F16 run completed 21 cycles with successful prefix reuse, streaming cancellation and resets. It missed the expected repeated tool call in 14 cycles and the recall marker in two. One of five long generations ended below the required length. These failures leave the reliability gate open. The full BF16 reference comparison and paired quality evaluation are also outstanding. [Stability results](results/stability-t3-f16.json) · [Known limitations](known-limitations.md)
