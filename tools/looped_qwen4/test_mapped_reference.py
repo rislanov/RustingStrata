@@ -53,7 +53,13 @@ class MappedReferenceTests(unittest.TestCase):
                               entry_rank=4, mixer_rank=4, lora_rank=0, coda_lora_rank=0,
                               coda_lora_layers=0, mixer_source="core_exit", delta_rms_match=True,
                               grad_checkpoint=False, per_pass_conditioning=False)
+        projections = ("gate_up_proj", "down_proj")
+        original_experts = [[getattr(layer.mlp.experts, key) for key in projections]
+                            for layer in base.model.layers]
         model = LoopedQwen4Exp(base, loop).eval()
+        for layer, original in zip(model.text_model.layers, original_experts):
+            for key, weight in zip(projections, original):
+                self.assertEqual(getattr(layer.mlp.experts, key).data_ptr(), weight.data_ptr())
         visits = []
         run = model._run_single_layer
 
