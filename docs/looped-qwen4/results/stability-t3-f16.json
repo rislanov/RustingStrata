@@ -488,7 +488,11 @@
       28,
       30,
       51
-    ]
+    ],
+    "failed_response_block_types": {
+      "text": 13,
+      "empty": 1
+    }
   },
   "failed_cycle_ids_zero_based": {
     "recall": [
