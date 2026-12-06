@@ -44,6 +44,12 @@ server and longer generation; it still exhibited cold/repeat divergence.
 
 ## Full-model reference trace
 
+Set `LOOPED_QWEN_REFERENCE` to the pinned loopedqwen-next checkout when
+running `python -B tools/looped_qwen4/test_mapped_reference.py` to include
+the miniature BF16 pass-order test. It exercises the reference controller
+at all three depths with four randomly initialized physical layers and
+checks where the trained architecture applies a cross-pass mixer.
+
 The CPU oracle's mapped-loader regression passed on Windows with Python
 3.12.8, torch 2.10.0, transformers 5.26.0, numpy 2.5.5 and safetensors
 0.8.0. Reproduce this check in a separate validation environment:
