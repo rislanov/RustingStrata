@@ -182,3 +182,11 @@ response. Both precisions delivered correct calls in 83 tokens on seeds 0
 and 2. Both also returned the correct first JSON object on 15 of 16 text
 tasks, although their failed calculation cases differed. Each arm used
 automatic expert placement, which changed along with cache precision.
+
+Across these 20 requests, the median server-reported expert hit rate was
+48.7% with F16 (range 34.3–51.9%) and 73.0% with Q8_0 (31.5–90.1%).
+These are unweighted per-request rates. All 20 requests were consecutive
+in each server log. The F16 server had already logged 257 completed
+requests when the series began. The Q8_0 server began with this series.
+Expert residency and prior routing history both differed, which limits
+attribution of the hit-rate difference to KV precision.
