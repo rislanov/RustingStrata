@@ -203,3 +203,13 @@ For the 16 text cases, neither precision passed strict whole-response JSON
 grading. The first JSON object had the expected value on 13 cases with
 F16 and 14 with Q8_0. Three cases changed on that diagnostic: Q8_0 gained
 trace seed 3 and instruction seed 3 and lost instruction seed 1.
+
+### T=3 cache precision at 128K
+
+Both precisions passed the four tool cases. All 16 text cases at each
+precision failed strict JSON grading. The expected value appeared in the
+first JSON object in 13/16 F16 responses and 15/16 Q8_0 responses.
+Across the three context lengths, strict totals were 9/60 for F16 and
+10/60 for Q8_0. All 120 requests returned without an infrastructure error.
+Four seeds per workload give limited evidence about the effect of KV
+precision on other prompts. [Per-workload counts, paired intervals and run configurations](results/context-t3-f16-vs-q8.json)

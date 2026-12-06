@@ -10,7 +10,7 @@ Review the [design](design.md) for the schedule and memory accounting, [implemen
 
 On a Windows RTX 4070 Ti with 12 GB of VRAM, all three depths completed the synthetic 130,944-token prefill with F16 KV, six CPU threads and MTP disabled. Across three measured runs, median decode rates were 81.2 tokens/s for upstream T=1, 80.9 for candidate T=1, 55.1 for T=2 and 40.6 for T=3. The bench output does not record how many tokens were emitted before EOS. [Measurements and run metadata](benchmarks.md)
 
-At the same context and depth T=3, Q8_0 KV reduced cache allocation from 4,608 to 2,448 MiB and raised median decode throughput from 40.6 to 48.6 tokens/s. The paired T=3 cache-precision quality evaluation is still in progress. [Benchmark record](benchmarks.md)
+At the same context and depth T=3, Q8_0 KV reduced cache allocation from 4,608 to 2,448 MiB and raised median synthetic decode throughput from 40.6 to 48.6 tokens/s. On the 20 paired 128K quality cases, both precisions passed the four tool cases and missed the whole-response JSON requirement on all 16 text cases. The first JSON object contained the expected answer in 13/16 F16 and 15/16 Q8_0 responses. [Benchmark record](benchmarks.md) · [Paired quality results](results/context-t3-f16-vs-q8.json)
 
 On 164 HumanEval+ tasks with the same four-bit weights and F16 KV, T=1 solved 142, T=2 solved 140 and T=3 solved 141. T=3 missed the five-point gain target. Its paired difference from T=1 was −0.61 percentage points (95% task-bootstrap interval −3.66 to +2.44). First attempts produced 976, 691 and 488 successful tasks per inference hour respectively. [Official paired evaluation](results/humaneval-all-depths.json)
 
