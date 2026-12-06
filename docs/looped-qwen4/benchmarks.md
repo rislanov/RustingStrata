@@ -183,3 +183,18 @@ At 130,944 input tokens the Q8 medians were 880.0 tokens/s for prefill and
 48.6 tokens/s for decode (48.5–48.9 across three runs). Relative to the same
 T=3 build with F16 KV, prefill increased by 4.8% and decode by 19.7%.
 [Q8 measurements, telemetry and raw artifact hashes](results/candidate-q8-t3.json)
+
+## Streaming code generation at 128K
+
+Each measured pair used a new 130,944-token coding prompt followed by an
+immediate repeat. All 18 responses generated 128 tokens. Times in seconds
+are medians of three measured pairs per depth after warm-up, using F16 KV,
+the RTX 4070 Ti and engine revision `56176f45c17c2e71fbbe645d1571e73356de9809`.
+The first-visible metric starts at request submission and ends when visible
+content arrives at the client.
+
+| Depth | New, first visible | New, complete | Repeat, first visible | Repeat, complete |
+| --- | ---: | ---: | ---: | ---: |
+| T=1 | 94.704 | 96.313 | 0.375 | 2.000 |
+| T=2 | 133.438 | 136.094 | 0.359 | 2.734 |
+| T=3 | 173.015 | 176.422 | 0.406 | 3.734 |
