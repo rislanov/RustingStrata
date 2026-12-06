@@ -62,6 +62,14 @@ The pinned BF16 CPU reference and UD-Q4_K_M CUDA engine both predicted token 314
 
 Across the three BF16 runs, each 8,192-element vector at the prelude exit, first core entry and first core exit was byte-identical across depths. Comparing the BF16 mixer inputs and outputs on this token also confirmed a change at every scheduled mixer. The number of changed elements ranged from 1,769 to 3,320 per mixer. The top-five order also matched at both loop depths. [Full per-boundary measurements and reference metadata](results/bf16-cuda-39.json)
 
+Subtracting each mixer's input from its output isolates the update in the recorded activations. The table gives the range across layers 15, 19, 23 and 27 for the last token. Each engine used its own upstream activations. BF16 rounding at the two capture points and the different base weights both affect this comparison.
+
+| Depth and core execution | BF16/CUDA update cosine similarity | CUDA/BF16 update L2 norm ratio |
+| --- | ---: | ---: |
+| T=2, second | 0.770 to 0.822 | 0.942 to 1.011 |
+| T=3, second | 0.666 to 0.744 | 1.026 to 1.116 |
+| T=3, third | 0.787 to 0.821 | 0.923 to 1.021 |
+
 For the 39-token same-GGUF scalar/CUDA comparison, all three depths agreed
 on the final greedy token. Within each engine, the three depth settings
 produced byte-identical last-token FP32 vectors at the prelude exit, first
