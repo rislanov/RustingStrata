@@ -18,6 +18,18 @@ python -B tools/looped_qwen4/test_context_eval.py
 
 For the separate T=3 cache-precision comparison, collect the same cases into a new directory with `kv` set to `q8` in the provenance file and `--kv q8` on the server. Record `kv` as `f16` for the control. The paired report requires the same adapter, executable, hardware and other recorded runtime settings in both arms. Automatic expert placement can still differ between arms as the cache reservation changes, so record the actual placement from each startup log.
 
+The two T=3 servers used the following launch settings. Set the four paths
+to the tested executable, first GGUF shard, pinned compact T=3 adapter
+directory and a fresh slot directory for this arm. Start one server at a
+time. Set the cache argument to `f16` or `q8` to match its provenance file.
+
+```powershell
+& $engine serve --model $gguf --alias qwen4-35b-a3b --addr 127.0.0.1:8190 `
+    --gpu --backend cuda --ctx 131072 --kv $kv --threads 6 --mtp 0 `
+    --chunk 4096 --vram-margin 512 --parallel 1 --arena --prefill-cpu `
+    --reasoning-effort none --slot-save-path $slots --loop-adapter $adapter --loop-depth 3
+```
+
 During the measured Q8 run, a 57-second CPU build of the cache replay test
 overlapped the 32K quality cases. The raw elapsed times include that load,
 so the 32K Q8 quality timings cannot establish an isolated speed difference.
@@ -28,9 +40,9 @@ did not launch the CUDA test or change the evaluation prompts.
 python tools/looped_qwen4/context_eval.py compare-kv D:/eval/context/results/T3.jsonl D:/eval/context/q8/T3.jsonl --output D:/eval/context/t3-f16-vs-q8.json
 ```
 
-Scoring requires a valid JSON object with exactly the expected keys and typed values, or a single correctly named tool call with all expected arguments. The harness saves the complete server responses, request hashes, elapsed time and usage. Infrastructure errors count as unsuccessful attempts and are reported separately. Each paired summary includes the sample count, accuracy, difference from T=1, a task-resampled 95% percentile interval, output tokens, tool calls and successful tasks per hour. With four cases per workload and context, the individual intervals are exploratory. Results at different context lengths share task identities and should be analyzed separately.
+Scoring requires a valid JSON object with exactly the expected keys and typed values, or a single correctly named tool call with all expected arguments. The harness saves the complete server responses, request hashes, elapsed time and usage. Infrastructure errors count as unsuccessful attempts and are reported separately. Each paired summary includes the sample count, accuracy, difference from the control (T=1 for the depth comparison, F16 for the precision comparison), counts of newly passing and newly failing cases, a task-resampled 95% percentile interval, output tokens, tool calls and successful tasks per hour. With four cases per workload and context, the individual intervals are exploratory. Results at different context lengths share task identities and should be analyzed separately.
 
-Three offline unit tests passed. They exercised calibration at all three target sizes with a deterministic mock counter, oracle grading for each task type, paired reporting and rejection of incomplete results.
+Four offline unit tests passed. They exercised calibration at all three target sizes with a deterministic mock counter, oracle grading for each task type, paired reporting and rejection of incomplete results.
 
 ## Stock model at 32K
 
@@ -41,7 +53,7 @@ Eight returned the correct object inside a Markdown fence. Seven more
 began with a fenced object containing the correct value and then added
 explanations. One trace response lacked a complete object. All 20
 requests received API responses. These diagnostics preserve the strict
-score. Paired results at the other depths are pending.
+score. The paired F16 results for all three depths appear below.
 
 ## Stock model at 64K
 
