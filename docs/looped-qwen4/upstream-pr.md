@@ -16,7 +16,7 @@ At 131,072 context positions and T=3, Q8_0 KV reduced cache allocation from 4,60
 
 On 164 HumanEval+ tasks with the same four-bit weights and F16 KV, T=1 solved 142, T=2 solved 140 and T=3 solved 141. T=3 missed the five-point gain target. Its paired difference from T=1 was −0.61 percentage points (95% task-bootstrap interval −3.66 to +2.44). First attempts produced 976, 691 and 488 successful tasks per inference hour respectively. [Official paired evaluation](results/humaneval-all-depths.json)
 
-Across 20 agentic coding tasks, T=1 solved 18 on the first attempt in 112 seconds. T=2 and T=3 solved the same 19 in 178 and 245 seconds respectively. T=1 with retries solved 19 in 133 seconds when time could be shared across tasks. With each task limited to its measured T=3 latency, the T=1 retry replay solved 18. [Paired scores and retry methodology](quality-evaluation.md)
+Across 20 agentic coding tasks, T=1 solved 18 on the first attempt in 112 seconds. T=2 and T=3 solved the same 19 in 178 and 245 seconds respectively. One of the two T=1 failures was a request error. T=2 and T=3 recorded zero request errors. T=1 with retries solved 19 in 133 seconds when time could be shared across tasks. With each task limited to its measured T=3 latency, the T=1 retry replay solved 18. [Paired scores and retry methodology](quality-evaluation.md)
 
 On HumanEval+, replaying T=1 attempts under each task's T=3 deadline matched T=3's 141 successes in 617 seconds of inference, compared with 1,040 seconds for T=3. Pooling time across tasks yielded 145 successes in 700 seconds. Both replay policies assume immediate grading feedback and exclude grading time. [Coding retry budgets](results/humaneval-all-depths.json)
 
