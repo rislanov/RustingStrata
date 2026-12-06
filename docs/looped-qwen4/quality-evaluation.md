@@ -40,6 +40,14 @@ whitespace-normalized characters of user prompts against its evaluation lists.
 This documents a partial overlap check. Training independence for all 164
 tasks, including base-model pretraining, remains unknown. [Canary construction](https://github.com/jasontitus/loopedqwen-next/blob/8288d80a2ae6c81ce73a7fc45cfa6f6723b5f2fe/scripts/build_phase1_datasets.py) · [Training prompt filter](https://github.com/jasontitus/loopedqwen-next/blob/8288d80a2ae6c81ce73a7fc45cfa6f6723b5f2fe/scripts/build_gate2_and_merge_datasets.py)
 
+Excluding any 20 tasks from the 164 paired grades leaves 144 tasks.
+Even if the exclusion removed every T=3 loss and retained all three gains,
+the observed T=3 advantage could reach only 3/144, or +2.08 percentage
+points. Removing the gains and retaining all four losses yields the other
+extreme, −2.78 points. Thus excluding the 20 development canaries could
+not bring these runs to the +5-point target, regardless of their identities.
+These bounds describe the observed grades only. [Paired first-attempt grades](results/humaneval-first-attempts.csv)
+
 The collector uses all 164 HumanEval+ v0.1.10 tasks and expects the official
 compressed dataset SHA-256
 `272720b90ac375502c8ed23cd791c2a93dfb22a911641a494da74a426c09f101`.
