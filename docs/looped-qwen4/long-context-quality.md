@@ -71,3 +71,11 @@ fence. It permits trailing explanations and leaves the strict score intact.
 All 60 T=1 records across the three contexts matched the complete case
 manifest and expected input counts. The raw JSONL SHA-256 is
 `7f625f4ca6166ad85be0f78d94d1f3ec4515173a1633b7a46291e8f0a2d25964`.
+
+In the paired 128K cross-file dependency cases, T=2 returned the expected
+zone in its opening JSON object on three of four prompts. On seed 3 it
+put the intermediate team ID in the zone field. Its trailing explanation
+reached the correct zone mapping before the output limit. For the same
+seed, T=2 returned the correct zone at 32K and 64K, and T=1 returned it at
+all three lengths. This case documents a semantic regression that the
+whole-response score alone hides because both responses failed formatting.
