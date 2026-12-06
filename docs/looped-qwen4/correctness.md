@@ -35,9 +35,11 @@ Each case compares all vocabulary logits after checkpoint restoration, reset, an
 The 1,024-token replay uses deterministic synthetic token IDs, a 1,019-token
 checkpoint and a five-token suffix. It compares the next-token logits
 before decoding and after each of four identical continuation tokens. The engine test sets `adapt_every` and `short` to zero.
+On Windows with the RTX 4070 Ti and the two-shard UD-Q4_K_M model,
+all three depth cases passed in 106.93 seconds. Every compared vocabulary
+logit matched exactly, including each of the four forced decode steps.
 The streaming benchmark uses rendered coding prompts, a 131,072-slot
-server and multi-token generation. Even an exact match on the synthetic
-case would leave those serving conditions and longer generations untested.
+server and longer generation; it still exhibited cold/repeat divergence.
 [Observed cold and repeated coding outputs](benchmarks.md)
 
 ## Full-model reference trace
