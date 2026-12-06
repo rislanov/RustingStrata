@@ -18,6 +18,11 @@ individual T=3 task deadlines, replaying the recorded T=1 retries solved
 141 tasks in 617.00 seconds, versus 1,040.27 seconds for T=3. The replay
 assumes immediate grading. [All-depth scores and retry budgets](results/humaneval-all-depths.json)
 
+The official per-task grades show that T=3 solved three tasks missed by T=1
+and lost four that T=1 solved. Both passed 138 and both missed 19.
+T=2 gained three and lost five relative to T=1, with 137 joint passes
+and 19 joint failures. Each comparison uses the same 164 task IDs.
+
 The official evaluator scored the
 canonical solutions 164/164 and the negative control 0/164 on both the base
 and extended tests. The 128K tool-call observation below comes from a live
