@@ -39,6 +39,16 @@ def take_stock(stock, requested):
     return body
 
 
+def correct_tool_call(calls):
+    if len(calls) != 1 or calls[0]["name"] != "inspect_service":
+        return False
+    try:
+        arguments = json.loads(calls[0]["json"])
+    except json.JSONDecodeError:
+        return False
+    return context.digest(arguments) == context.digest({"service": "alloc_v3", "pending": 17, "branch": "stable"})
+
+
 def prepare(args):
     cases = []
     for length in args.lengths:
@@ -133,7 +143,7 @@ def run(args):
                     if usage["input_tokens"] + usage.get("cache_read_input_tokens", 0) + usage.get("cache_creation_input_tokens", 0) != case["input_tokens"]:
                         raise ValueError("unexpected runtime prompt usage")
                     if k == "tool":
-                        row["tool_correct"] = len(result["calls"]) == 1 and result["calls"][0]["name"] == "inspect_service" and json.loads(result["calls"][0]["json"]) == {"service": "alloc_v3", "pending": 17, "branch": "stable"}
+                        row["tool_correct"] = correct_tool_call(result["calls"])
                 except (ValueError, KeyError, TypeError, OSError) as exc:
                     row["error"] = str(exc)
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")
