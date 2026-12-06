@@ -7,10 +7,18 @@ import unittest
 import numpy as np
 from safetensors.numpy import save_file
 
-from compare_traces import boundaries, compare
+from compare_traces import boundaries, compare, read_raw
 
 
 class TraceValidationTests(unittest.TestCase):
+    def test_partial_float_at_end(self):
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Path(directory)
+            for extra in (1, 2, 3):
+                (raw / "prelude_exit.f32").write_bytes(bytes(8192 * 4 + extra))
+                with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "invalid shape"):
+                    read_raw(raw, "prelude_exit")
+
     def test_matching_truncation_is_rejected(self):
         for name in ("prelude_exit", "logits"):
             with tempfile.TemporaryDirectory() as directory:

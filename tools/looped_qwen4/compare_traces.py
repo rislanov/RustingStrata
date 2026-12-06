@@ -23,12 +23,23 @@ def boundaries(depth):
     yield "logits"
 
 
+def expected_elements(name):
+    return 248320 if name == "logits" else 8192
+
+
+def read_raw(directory, name):
+    path = directory / (name + ".f32")
+    if path.stat().st_size != 4 * expected_elements(name):
+        raise ValueError(f"{name}: invalid shape in {path}")
+    return np.fromfile(path, dtype="<f4")
+
+
 @contextmanager
 def open_reference(reference):
     if reference.is_dir():
         meta = json.loads((reference / "metadata.json").read_text())
         names = {p.stem for p in reference.glob("*.f32")}
-        yield meta, names, lambda name: np.fromfile(reference / (name + ".f32"), dtype="<f4")
+        yield meta, names, lambda name: read_raw(reference, name)
     else:
         with safe_open(reference, framework="numpy") as source:
             meta = dict(source.metadata())
@@ -48,9 +59,8 @@ def compare(reference, candidate):
             raise ValueError("trace boundary set differs from the execution schedule")
         for name in names:
             ref = read_tensor(name).ravel().astype(np.float64)
-            got = np.fromfile(candidate / (name + ".f32"), dtype="<f4").astype(np.float64)
-            expected_elements = 248320 if name == "logits" else 8192
-            if ref.size != expected_elements or ref.shape != got.shape or not (np.isfinite(ref).all() and np.isfinite(got).all()):
+            got = read_raw(candidate, name).astype(np.float64)
+            if ref.size != expected_elements(name) or ref.shape != got.shape or not (np.isfinite(ref).all() and np.isfinite(got).all()):
                 raise ValueError(f"{name}: invalid shape or non-finite values")
             diff = got - ref
             product = np.linalg.norm(ref) * np.linalg.norm(got)
