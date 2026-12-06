@@ -1,0 +1,88 @@
+{
+  "finished": true,
+  "observed_seconds": 631.8279999999795,
+  "completed_cycles": [
+    {
+      "tool_call_count": 0,
+      "tool_stop_reason": "end_turn",
+      "tool_output_tokens": 24,
+      "sequence": 0,
+      "input_tokens": 130659,
+      "recall": true,
+      "tool": false,
+      "prefix_hit": true,
+      "erased": 130636,
+      "recall_cached_tokens": 0,
+      "tool_cached_tokens": 130654,
+      "cleanup_seconds": 0.15600000001722947,
+      "rss_after_reset_bytes": 19280965632,
+      "private_after_reset_bytes": 12148445184
+    }
+  ],
+  "concurrent_clients": [
+    {
+      "sequence": 0,
+      "clients": 2,
+      "recalled": 2,
+      "foreign_markers": 0
+    },
+    {
+      "sequence": 1,
+      "clients": 2,
+      "recalled": 2,
+      "foreign_markers": 0
+    }
+  ],
+  "fixed_history_tools": [
+    {
+      "sequence": 0,
+      "input_tokens": 130686,
+      "passed": false,
+      "stop_reason": "end_turn"
+    }
+  ],
+  "terminal_failed_checks": 2,
+  "median_cleanup_seconds": 0.15600000001722947,
+  "sustained_generations": [
+    {
+      "sequence": 0,
+      "input_tokens": 130700,
+      "emitted": 256,
+      "stop_reason": "max_tokens",
+      "passed": true
+    }
+  ],
+  "config": {
+    "mode": "T3",
+    "engine_revision": "56176f45c17c2e71fbbe645d1571e73356de9809",
+    "engine_sha256": "12e64d1919541b5cc3ab90a42484b19ff9429398030e562aa22eb9b14a72f923",
+    "model_revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+    "model_sha256": [
+      "e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76",
+      "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    ],
+    "adapter_revision": "7b08957d6bf36562a825e3c248285c37f6c361b6",
+    "adapter_sha256": "c589e2b94a15703f52f79410dc7d0029502c104d46b4e9c2e6e691ca350ac8fc",
+    "chat_template_sha256": "50383841da44f207c2963a785171af043576cd160e905140878537cf72dd4e78",
+    "model_name": "qwen4-35b-a3b",
+    "max_tokens": 1024,
+    "ctx": 131072,
+    "kv": "q8",
+    "mtp": 0,
+    "threads": 6,
+    "gpu": "RTX 4070 Ti 12 GB",
+    "cpu": "Intel Core i5-14600KF",
+    "driver": "616.56",
+    "nvrtc": "13.1",
+    "backend": "cuda",
+    "chunk": 4096,
+    "prefill_cpu": true,
+    "vram_margin_mib": 512,
+    "parallel": 1,
+    "arena": true,
+    "default_reasoning_effort": "none",
+    "os": "Windows 11 Home 10.0.26300",
+    "build": "cargo build --release --locked, target-cpu=native, rustc 1.100.0, MSVC 2022"
+  },
+  "raw_sha256": "fe764ead8f57c202f9e3b2796ce44bd9965d4b1ef9715143624d2a837fd3a067"
+}

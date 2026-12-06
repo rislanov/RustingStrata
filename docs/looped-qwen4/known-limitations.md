@@ -1,5 +1,12 @@
 # Known limitations
 
+* In one matched 128K T=3 cycle with Q8_0 KV, the model omitted the expected
+  tool call with both generated and fixed conversation history. F16 had
+  passed the fixed-history check in its corresponding cycle. Q8_0 passed
+  recall, all four client-isolation probes, the 256-token generation and
+  cleanup. These single-cycle observations leave the effect of cache precision
+  on tool reliability unresolved. [Q8_0 cycle](results/matched-tool-cycle-q8.json) · [F16 cycles](results/matched-tool-cycle.json)
+
 * The same-GGUF scalar oracle covers the final position of a 39-token input. During 127 minutes at 128K, T=3 completed 21 prefix reuses and slot resets after stream cancellation. The workload recorded two missed markers, fourteen failed tool calls and one short generation. In a separate matched cycle at each depth, T=3 missed the tool call with generated conversation history. All three depths passed with fixed history. The cause of the difference remains open. [Stability results](results/stability-t3-f16.json) · [Matched cycles](results/matched-tool-cycle.json) · [Correctness evidence](correctness.md)
 * Cold and repeated greedy coding requests returned different text in all 24 measured pairs across the three depths and two input lengths. Prefix hits and successful resets alone do not establish equivalent decode output. The cause remains open. [Streaming measurements](benchmarks.md)
 * After session reset during the 127-minute T=3 run, median process RSS rose from 18.335 GiB across the first five cycles to 18.649 GiB across the last five. Device-wide used memory at reset ranged from 11.929 to 11.932 GiB. The RSS measurements leave long-term steady-state behavior unresolved. [Per-cycle observations](results/stability-t3-f16.json)
