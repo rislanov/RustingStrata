@@ -96,6 +96,7 @@ class ContextTests(unittest.TestCase):
             ev.report(kvargs)
             comparisons = [r for r in ev.read(kvargs.output) if r["kv"] == "q8"]
             self.assertTrue(comparisons and all(r["paired_delta"] == -1 and r["control"] == "f16" for r in comparisons))
+            self.assertTrue(all(r["paired_gains"] == 0 and r["paired_losses"] == r["cases"] for r in comparisons))
             for r in q8rows:
                 r["config"]["adapter_sha256"] = "another-adapter"
             q8.write_text("\n".join(map(json.dumps, q8rows)))

@@ -278,6 +278,7 @@ def report(args):
                                "control": labels[0], "context": c, "workload": kind, "cases": len(arm),
                                "correct": correct, "infrastructure_errors": sum(r["error"] is not None for r in arm),
                                "accuracy": correct / len(arm), "paired_delta": statistics.mean(changes),
+                               "paired_gains": changes.count(1), "paired_losses": changes.count(-1),
                                "paired_bootstrap_95pct": [boot[49], boot[1949]],
                                "stopped_at_token_limit": sum((r["response"] or {}).get("stop_reason") == "max_tokens" for r in arm),
                                "output_tokens": sum((r["response"] or {}).get("usage", {}).get("output_tokens", 0) for r in arm),
